@@ -74,7 +74,7 @@ Làm tất cả trong **một** dự án tại [Google Cloud Console](https://co
 
 1. **Bật API**: Google Drive API và Google Picker API.
 2. **Data Access**: thêm `drive.file`, `userinfo.email`, `userinfo.profile`. Không thêm `drive`: đó là quyền hạn chế, app chưa xác minh sẽ bị cảnh báo và giới hạn 100 người dùng.
-3. **Tạo OAuth client ID** loại *Web application*. Ở **Authorized JavaScript origins**, thêm `http://localhost:5173` và địa chỉ web của bạn, ví dụ `https://learning-os-app.ten-ban.workers.dev` (không có dấu `/` ở cuối).
+3. **Tạo OAuth client ID** loại *Web application*. Ở **Authorized JavaScript origins**, thêm `http://localhost:5173` và địa chỉ web của bạn, ví dụ `https://learningosapp.ten-ban.workers.dev` (không có dấu `/` ở cuối).
 4. **Tạo API key**, rồi giới hạn khóa:
    - *Websites*: `http://localhost:5173/*`, `https://dia-chi-app/*` và `https://docs.google.com/*`. Thiếu địa chỉ cuối, cửa sổ chọn file sẽ báo khóa không hợp lệ.
    - *API*: chỉ Google Drive API và Google Picker API.
@@ -102,7 +102,7 @@ npm run dev
 1. Đưa repo lên GitHub.
 2. Trong [Cloudflare](https://dash.cloudflare.com), vào **Workers & Pages → Create application**, chọn GitHub rồi chọn repo.
 3. Điền:
-   - Tên: `learning-os-app`, phải trùng `name` trong [wrangler.jsonc](wrangler.jsonc).
+   - Tên: `learningosapp`, phải trùng `name` trong [wrangler.jsonc](wrangler.jsonc).
    - Build command: `npm run build`
    - Deploy command: `npx wrangler deploy`
 4. Thêm các biến ở bảng trên vào **Build variables**, không phải biến lúc chạy. Đổi biến thì phải build lại.
