@@ -1,0 +1,46 @@
+import { lazy, Suspense, type ReactNode } from 'react'
+import { createBrowserRouter, Navigate } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { ClassroomRedirect } from './components/ClassroomRedirect'
+import { Shell } from './components/Shell'
+import { HubPage } from './pages/HubPage'
+import { PrivacyPage } from './pages/PrivacyPage'
+import { ProgressPage } from './pages/ProgressPage'
+import { RoadmapPage } from './pages/RoadmapPage'
+import { SettingsPage } from './pages/SettingsPage'
+
+// These carry KaTeX and the exercise code, which the other pages do not need.
+const LessonPage = lazy(() => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })))
+const PracticePage = lazy(() =>
+  import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })),
+)
+const PracticeSessionPage = lazy(() =>
+  import('./pages/PracticeSessionPage').then((m) => ({ default: m.PracticeSessionPage })),
+)
+const loading = (page: ReactNode) => (
+  <Suspense fallback={<p className="text-muted">Đang tải.</p>}>{page}</Suspense>
+)
+
+const router = createBrowserRouter([
+  {
+    element: <Shell />,
+    children: [
+      { path: '/', element: <HubPage /> },
+      { path: '/roadmap', element: <ClassroomRedirect section="roadmap" /> },
+      { path: '/classrooms/:id/roadmap', element: <RoadmapPage /> },
+      { path: '/classrooms/:id/lessons/:lessonId', element: loading(<LessonPage />) },
+      { path: '/practice', element: <ClassroomRedirect section="practice" /> },
+      { path: '/classrooms/:id/practice', element: loading(<PracticePage />) },
+      { path: '/classrooms/:id/practice/session', element: loading(<PracticeSessionPage />) },
+      { path: '/progress', element: <ClassroomRedirect section="progress" /> },
+      { path: '/classrooms/:id/progress', element: <ProgressPage /> },
+      { path: '/settings', element: <SettingsPage /> },
+      { path: '/privacy', element: <PrivacyPage /> },
+      { path: '*', element: <Navigate replace to="/" /> },
+    ],
+  },
+])
+
+export default function App() {
+  return <RouterProvider router={router} />
+}

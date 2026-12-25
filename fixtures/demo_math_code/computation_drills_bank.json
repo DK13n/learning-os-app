@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "exercise_bank",
+  "project_id": "demo-math-code",
+  "group_slug": "computation_drills",
+  "group_title": "Math Computation & Graphs",
+  "description": "Exact vertex and discriminant computation exercises",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "items": [
+    {
+      "exercise_id": "EX_computation_drills_W01_S01_01",
+      "source_lesson_id": "W01_S01",
+      "week_number": 1,
+      "difficulty_level": 4,
+      "concept_tags": [
+        "quadratic_functions"
+      ],
+      "created_at": "2026-12-26T00:05:00Z",
+      "qa_score": 100,
+      "block": {
+        "block_id": "ord_mc_01",
+        "block_type": "ordering",
+        "instruction": "Sắp xếp các bước tìm tọa độ đỉnh của $f(x) = x^2 - 6x + 8$ bằng cách hoàn thành bình phương:",
+        "items": [
+          {
+            "id": "s1",
+            "content": "$f(x) = (x^2 - 6x + 9) - 9 + 8$"
+          },
+          {
+            "id": "s2",
+            "content": "$f(x) = (x - 3)^2 - 1$"
+          },
+          {
+            "id": "s3",
+            "content": "Suy ra đỉnh $I(3, -1)$"
+          }
+        ],
+        "correct_order": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "hint": "Thêm và bớt $(b/2)^2 = 9$ trước khi gom thành bình phương.",
+        "explanation": "Dạng chính tắc $a(x - h)^2 + k$ cho trực tiếp tọa độ đỉnh $(h, k) = (3, -1)$."
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "registry_index",
+  "project_id": "demo-english-b1",
+  "revision": 2,
+  "updated_at": "2026-12-26T00:05:00Z",
+  "manifest_file_id": "DEMO_MANIFEST_EN",
+  "current_week": 1,
+  "weeks": [
+    {
+      "week_number": 1,
+      "plan_file_id": "DEMO_W01_PLAN_EN",
+      "plan_updated_at": "2026-12-26T00:01:00Z",
+      "title": "Polite Requests & Clear Communication",
+      "lessons": [
+        {
+          "lesson_id": "W01_S01",
+          "session_number": 1,
+          "title": "Making Polite Requests Naturally",
+          "file_id": "DEMO_W01_S01_EN",
+          "updated_at": "2026-12-26T00:05:00Z",
+          "status": "published",
+          "difficulty": 3,
+          "estimated_minutes": 20
+        }
+      ]
+    }
+  ],
+  "exercise_banks": [
+    {
+      "group_slug": "vocab_flashcards",
+      "title": "Vocabulary & Collocations",
+      "file_id": "DEMO_BANK_VOCAB_EN",
+      "updated_at": "2026-12-26T00:05:00Z",
+      "item_count": 2
+    },
+    {
+      "group_slug": "speaking_roleplay",
+      "title": "Speaking & Pronunciation",
+      "file_id": "DEMO_BANK_SPEAKING_EN",
+      "updated_at": "2026-12-26T00:05:00Z",
+      "item_count": 1
+    }
+  ],
+  "logs": {
+    "content_ledger_file_id": "DEMO_LEDGER_EN",
+    "learner_progress_file_id": "DEMO_PROGRESS_EN",
+    "qa_audit_log_file_id": "DEMO_QA_EN",
+    "pipeline_config_file_id": "DEMO_PIPE_EN"
+  }
+}

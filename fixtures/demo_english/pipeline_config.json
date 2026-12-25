@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "pipeline_config",
+  "project_id": "demo-english-b1",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "status": "active",
+  "core_skills": [
+    "learning-weekly-planner",
+    "learning-lesson-author",
+    "learning-exercise-builder",
+    "learning-qa-publisher"
+  ],
+  "custom_skills": [],
+  "scheduled_tasks": [
+    {
+      "task_id": "task_weekly_plan",
+      "name": "[LearningOS] Practical English B1 - Ke hoach tuan",
+      "cadence": "weekly",
+      "days": [
+        "Sun"
+      ],
+      "prompt_summary": "Run learning-weekly-planner for DEMO_FOLDER_EN",
+      "enabled": true
+    },
+    {
+      "task_id": "task_daily_session",
+      "name": "[LearningOS] Practical English B1 - Tao bai & Thong bao hoc",
+      "cadence": "study_days",
+      "days": [
+        "Mon",
+        "Wed",
+        "Fri",
+        "Sun"
+      ],
+      "prompt_summary": "Run lesson author -> exercise builder -> QA publisher -> Gmail alert",
+      "enabled": true
+    }
+  ]
+}

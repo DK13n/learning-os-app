@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LearningOS QA Audit Log",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "file_type",
+    "project_id",
+    "updated_at",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "file_type": {
+      "const": "qa_audit_log"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "audit_id",
+          "audited_at",
+          "target_type",
+          "target_id",
+          "decision",
+          "total_score",
+          "layer_scores"
+        ],
+        "properties": {
+          "audit_id": {
+            "type": "string"
+          },
+          "audited_at": {
+            "type": "string"
+          },
+          "target_type": {
+            "enum": [
+              "lesson",
+              "exercise_bank",
+              "weekly_plan"
+            ]
+          },
+          "target_id": {
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "PASS",
+              "REVISED_PASS",
+              "REJECTED"
+            ]
+          },
+          "total_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "layer_scores": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "schema_syntax",
+              "factual_accuracy",
+              "anti_duplication",
+              "level_fit"
+            ],
+            "properties": {
+              "schema_syntax": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 25
+              },
+              "factual_accuracy": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 45
+              },
+              "anti_duplication": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              },
+              "level_fit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 15
+              }
+            }
+          },
+          "issues_found": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revisions_applied": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verifier_note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

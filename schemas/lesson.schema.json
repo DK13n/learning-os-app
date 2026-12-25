@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LearningOS Lesson",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "file_type",
+    "project_id",
+    "lesson_id",
+    "week_number",
+    "session_number",
+    "title",
+    "status",
+    "difficulty_level",
+    "estimated_minutes",
+    "topic_tags",
+    "learning_objectives",
+    "sections",
+    "inline_exercises",
+    "references",
+    "qa_metadata"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "file_type": {
+      "const": "lesson"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "published"
+      ]
+    },
+    "difficulty_level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1
+    },
+    "inline_exercises": {
+      "type": "array"
+    },
+    "references": {
+      "type": "array"
+    },
+    "qa_metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "verified_at",
+        "qa_score",
+        "checks_passed"
+      ]
+    }
+  }
+}

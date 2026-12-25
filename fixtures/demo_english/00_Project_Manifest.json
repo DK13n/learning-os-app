@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "project_manifest",
+  "project_id": "demo-english-b1",
+  "title": "Practical English B1",
+  "subtitle": "Daily speaking, listening & functional grammar",
+  "subject_domain": "language",
+  "icon": "languages",
+  "theme_color": "#2563EB",
+  "drive_root_folder_id": "DEMO_FOLDER_EN",
+  "folder_ids": {
+    "weekly_plans": "DEMO_WP_EN",
+    "lessons": "DEMO_LS_EN",
+    "visual_exercises": "DEMO_EX_EN",
+    "logs": "DEMO_LOG_EN"
+  },
+  "language": {
+    "instruction_lang": "vi",
+    "target_lang": "en"
+  },
+  "learner_profile": {
+    "current_level": "A2",
+    "target_level": "B1",
+    "learning_style": "visual_and_speaking",
+    "daily_minutes": 25,
+    "sessions_per_week": 4,
+    "preferred_days": [
+      "Mon",
+      "Wed",
+      "Fri",
+      "Sun"
+    ],
+    "strengths": [
+      "reading_short_texts"
+    ],
+    "weak_areas": [
+      "polite_requests",
+      "pronunciation_stress"
+    ]
+  },
+  "curriculum_roadmap": {
+    "total_weeks": 8,
+    "progression_strategy": "adaptive_spiral",
+    "milestones": [
+      {
+        "phase": 1,
+        "weeks": "1-4",
+        "goal": "Everyday service & workplace conversations",
+        "exit_criteria": "Accuracy >= 80%"
+      }
+    ],
+    "core_topics": [
+      "Polite Requests",
+      "Handling Issues",
+      "Past Narratives"
+    ]
+  },
+  "lesson_blueprint": {
+    "structure_sections": [
+      "warmup",
+      "concept",
+      "worked_example",
+      "guided_practice",
+      "summary"
+    ],
+    "target_duration_minutes": 25,
+    "enabled_block_types": [
+      "markdown_math",
+      "visual_diagram",
+      "audio_speech",
+      "mcq",
+      "fill_blank",
+      "matching",
+      "ordering",
+      "flashcard_deck",
+      "speaking_practice"
+    ],
+    "exercise_groups": [
+      {
+        "slug": "vocab_flashcards",
+        "title": "Vocabulary & Collocations",
+        "description": "Spaced repetition deck",
+        "preferred_block_types": [
+          "flashcard_deck",
+          "matching"
+        ]
+      },
+      {
+        "slug": "speaking_roleplay",
+        "title": "Speaking & Pronunciation",
+        "description": "Shadowing and roleplay",
+        "preferred_block_types": [
+          "speaking_practice",
+          "ordering"
+        ]
+      }
+    ]
+  },
+  "knowledge_verification_policy": {
+    "strictness_level": "strict",
+    "authoritative_sources": [
+      "Cambridge Dictionary",
+      "CEFR B1 Descriptors"
+    ],
+    "mandatory_checks": [
+      "Verify IPA and stress marks",
+      "Check natural collocations",
+      "Unambiguous answer keys"
+    ],
+    "forbidden_patterns": [
+      "Unnatural word-for-word Vietnamese-to-English calques"
+    ],
+    "require_source_citation": true,
+    "minimum_qa_score": 90
+  },
+  "notification_config": {
+    "enabled": true,
+    "channel": "gmail",
+    "recipient_email": "demo.learner@example.com",
+    "recipient_emails": [
+      "demo.learner@example.com"
+    ],
+    "auto_sync_drive_permissions": true,
+    "auto_collect_learner_emails": true,
+    "excluded_emails": [],
+    "style": "short_study_alert",
+    "app_url": ""
+  },
+  "created_at": "2026-12-26T00:00:00Z",
+  "updated_at": "2026-12-26T00:00:00Z"
+}

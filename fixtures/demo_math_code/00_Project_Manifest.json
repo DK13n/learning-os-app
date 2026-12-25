@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "project_manifest",
+  "project_id": "demo-math-code",
+  "title": "Math & Python Lab",
+  "subtitle": "Interactive Functions, Graphs & Algorithmic Coding",
+  "subject_domain": "math",
+  "icon": "sigma",
+  "theme_color": "#7C3AED",
+  "drive_root_folder_id": "DEMO_FOLDER_MC",
+  "folder_ids": {
+    "weekly_plans": "DEMO_WP_MC",
+    "lessons": "DEMO_LS_MC",
+    "visual_exercises": "DEMO_EX_MC",
+    "logs": "DEMO_LOG_MC"
+  },
+  "language": {
+    "instruction_lang": "vi",
+    "target_lang": "vi"
+  },
+  "learner_profile": {
+    "current_level": "Foundation",
+    "target_level": "Applied STEM",
+    "learning_style": "visual_graph_and_code",
+    "daily_minutes": 30,
+    "sessions_per_week": 3,
+    "preferred_days": [
+      "Tue",
+      "Thu",
+      "Sat"
+    ],
+    "strengths": [
+      "algebraic_manipulation"
+    ],
+    "weak_areas": [
+      "vertex_optimization"
+    ]
+  },
+  "curriculum_roadmap": {
+    "total_weeks": 6,
+    "progression_strategy": "adaptive_spiral",
+    "milestones": [
+      {
+        "phase": 1,
+        "weeks": "1-3",
+        "goal": "Quadratic & polynomial functions with interactive graphs",
+        "exit_criteria": "Accuracy >= 85%"
+      }
+    ],
+    "core_topics": [
+      "Quadratic Functions",
+      "Derivatives Intuition",
+      "Numerical Algorithms"
+    ]
+  },
+  "lesson_blueprint": {
+    "structure_sections": [
+      "warmup",
+      "concept",
+      "worked_example",
+      "guided_practice",
+      "summary"
+    ],
+    "target_duration_minutes": 30,
+    "enabled_block_types": [
+      "markdown_math",
+      "visual_diagram",
+      "math_graph",
+      "code_showcase",
+      "mcq",
+      "fill_blank",
+      "ordering",
+      "code_exercise"
+    ],
+    "exercise_groups": [
+      {
+        "slug": "computation_drills",
+        "title": "Math Computation & Graphs",
+        "description": "Symbolic and numerical drills",
+        "preferred_block_types": [
+          "fill_blank",
+          "mcq",
+          "ordering"
+        ]
+      },
+      {
+        "slug": "coding_labs",
+        "title": "Algorithmic Coding Labs",
+        "description": "Runnable JS & Python exercises",
+        "preferred_block_types": [
+          "code_exercise"
+        ]
+      }
+    ]
+  },
+  "knowledge_verification_policy": {
+    "strictness_level": "academic",
+    "authoritative_sources": [
+      "Standard Calculus & Algebra Curriculum",
+      "MDN Web Docs / Python 3.12 Docs"
+    ],
+    "mandatory_checks": [
+      "Re-derive all numerical results step-by-step",
+      "Verify all domain constraints",
+      "Execute all code test cases"
+    ],
+    "forbidden_patterns": [
+      "Unverified approximations when exact algebraic form exists"
+    ],
+    "require_source_citation": true,
+    "minimum_qa_score": 95
+  },
+  "notification_config": {
+    "enabled": true,
+    "channel": "gmail",
+    "recipient_email": "demo.learner@example.com",
+    "recipient_emails": [
+      "demo.learner@example.com"
+    ],
+    "auto_sync_drive_permissions": true,
+    "auto_collect_learner_emails": true,
+    "excluded_emails": [],
+    "style": "short_study_alert",
+    "app_url": ""
+  },
+  "created_at": "2026-12-26T00:00:00Z",
+  "updated_at": "2026-12-26T00:05:00Z"
+}

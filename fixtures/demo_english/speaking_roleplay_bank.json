@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "exercise_bank",
+  "project_id": "demo-english-b1",
+  "group_slug": "speaking_roleplay",
+  "group_title": "Speaking & Pronunciation",
+  "description": "Shadowing and sentence ordering drills",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "items": [
+    {
+      "exercise_id": "EX_speaking_roleplay_W01_S01_01",
+      "source_lesson_id": "W01_S01",
+      "week_number": 1,
+      "difficulty_level": 3,
+      "concept_tags": [
+        "polite_requests"
+      ],
+      "created_at": "2026-12-26T00:05:00Z",
+      "qa_score": 97,
+      "block": {
+        "block_id": "ord_en_01",
+        "block_type": "ordering",
+        "instruction": "Sắp xếp các cụm từ thành câu đề nghị lịch sự đúng trật tự:",
+        "items": [
+          {
+            "id": "i1",
+            "content": "Would you mind"
+          },
+          {
+            "id": "i2",
+            "content": "sending me"
+          },
+          {
+            "id": "i3",
+            "content": "the updated schedule"
+          },
+          {
+            "id": "i4",
+            "content": "before 5 PM?"
+          }
+        ],
+        "correct_order": [
+          "i1",
+          "i2",
+          "i3",
+          "i4"
+        ],
+        "hint": "Bắt đầu bằng cấu trúc 'Would you mind + V-ing'.",
+        "explanation": "Trật tự chuẩn: Would you mind + V-ing + tân ngữ + trạng ngữ thời gian."
+      }
+    }
+  ]
+}

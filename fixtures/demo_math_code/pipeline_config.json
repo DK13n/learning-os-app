@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "pipeline_config",
+  "project_id": "demo-math-code",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "status": "active",
+  "core_skills": [
+    "learning-weekly-planner",
+    "learning-lesson-author",
+    "learning-exercise-builder",
+    "learning-qa-publisher"
+  ],
+  "custom_skills": [],
+  "scheduled_tasks": [
+    {
+      "task_id": "task_weekly_plan_mc",
+      "name": "[LearningOS] Math & Python Lab - Ke hoach tuan",
+      "cadence": "weekly",
+      "days": [
+        "Mon"
+      ],
+      "prompt_summary": "Run learning-weekly-planner for DEMO_FOLDER_MC",
+      "enabled": true
+    }
+  ]
+}

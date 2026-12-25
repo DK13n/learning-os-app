@@ -1,0 +1,184 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LearningOS Weekly Plan",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "file_type",
+    "project_id",
+    "week_number",
+    "title",
+    "difficulty_level",
+    "adaptation_notes",
+    "remedial_focus",
+    "sessions",
+    "exercise_targets",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "file_type": {
+      "const": "weekly_plan"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "week_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 2
+    },
+    "date_range": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "difficulty_level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "adaptation_notes": {
+      "type": "string"
+    },
+    "remedial_focus": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "lesson_id",
+          "session_number",
+          "scheduled_day",
+          "title",
+          "objectives",
+          "topic_tags",
+          "is_remedial",
+          "estimated_minutes",
+          "status"
+        ],
+        "properties": {
+          "lesson_id": {
+            "type": "string"
+          },
+          "session_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scheduled_day": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "objectives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "topic_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_remedial": {
+            "type": "boolean"
+          },
+          "estimated_minutes": {
+            "type": "integer",
+            "minimum": 5
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "published",
+              "completed"
+            ]
+          },
+          "lesson_file_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "exercise_targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "group_slug",
+          "target_new_items",
+          "focus_concepts",
+          "preferred_block_types"
+        ],
+        "properties": {
+          "group_slug": {
+            "type": "string"
+          },
+          "target_new_items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "focus_concepts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferred_block_types": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "markdown_math",
+                "visual_diagram",
+                "math_graph",
+                "audio_speech",
+                "code_showcase",
+                "mcq",
+                "fill_blank",
+                "matching",
+                "ordering",
+                "flashcard_deck",
+                "speaking_practice",
+                "code_exercise"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "learner_progress",
+  "project_id": "demo-math-code",
+  "revision": 1,
+  "updated_at": "2026-12-26T00:05:00Z",
+  "registered_learners": [
+    {
+      "email": "demo.learner@example.com",
+      "name": "Demo Learner",
+      "notify": true,
+      "role": "owner",
+      "joined_at": "2026-12-26T00:00:00Z",
+      "last_active_at": "2026-12-26T00:05:00Z"
+    }
+  ],
+  "summary": {
+    "total_sessions_completed": 0,
+    "total_exercises_attempted": 0,
+    "average_accuracy_pct": 0,
+    "current_streak_days": 0,
+    "recommended_difficulty": 4,
+    "mastery_by_concept": {},
+    "weak_concepts": []
+  },
+  "lesson_logs": [],
+  "exercise_attempts": []
+}

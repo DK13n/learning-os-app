@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LearningOS Content Ledger",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "file_type",
+    "project_id",
+    "updated_at",
+    "covered_weeks",
+    "lessons_index",
+    "exercises_index"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "file_type": {
+      "const": "content_ledger"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "covered_weeks": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "lessons_index": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "lesson_id",
+          "week_number",
+          "title",
+          "topic_tags",
+          "published_at"
+        ],
+        "properties": {
+          "lesson_id": {
+            "type": "string"
+          },
+          "week_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file_id": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "exercises_index": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "exercise_id",
+          "group_slug",
+          "block_type",
+          "concept_tags",
+          "created_at"
+        ],
+        "properties": {
+          "exercise_id": {
+            "type": "string"
+          },
+          "group_slug": {
+            "type": "string"
+          },
+          "block_type": {
+            "enum": [
+              "mcq",
+              "fill_blank",
+              "matching",
+              "ordering",
+              "flashcard_deck",
+              "speaking_practice",
+              "code_exercise"
+            ]
+          },
+          "concept_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prompt_fingerprint": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

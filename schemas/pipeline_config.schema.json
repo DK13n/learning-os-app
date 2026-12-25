@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LearningOS Pipeline Config",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "file_type",
+    "project_id",
+    "updated_at",
+    "status",
+    "core_skills",
+    "custom_skills",
+    "scheduled_tasks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "file_type": {
+      "const": "pipeline_config"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pending_orchestration",
+        "active",
+        "paused"
+      ]
+    },
+    "core_skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "custom_skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scheduled_tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "task_id",
+          "name",
+          "cadence",
+          "enabled"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cadence": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prompt_summary": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "lesson",
+  "project_id": "demo-english-b1",
+  "lesson_id": "W01_S01",
+  "week_number": 1,
+  "session_number": 1,
+  "title": "Making Polite Requests Naturally",
+  "subtitle": "Using 'Could you...?' and 'Would you mind + V-ing?'",
+  "status": "published",
+  "difficulty_level": 3,
+  "estimated_minutes": 20,
+  "topic_tags": [
+    "polite_requests",
+    "modal_verbs"
+  ],
+  "prerequisites": [],
+  "learning_objectives": [
+    "Choose the right politeness level for everyday and professional situations",
+    "Use 'Would you mind + V-ing' accurately without verb-form errors"
+  ],
+  "sections": [
+    {
+      "section_id": "sec_concept",
+      "title": "Politeness Scale",
+      "section_type": "concept",
+      "blocks": [
+        {
+          "block_id": "b1",
+          "block_type": "markdown_math",
+          "callout": "grammar",
+          "markdown": "Sau **Would you mind** luôn dùng động từ đuôi **-ing** (`V-ing`), không dùng `to V`.\n\n- Đúng: *Would you mind **waiting** a moment?*\n- Sai: ~~Would you mind to wait?~~"
+        },
+        {
+          "block_id": "b2",
+          "block_type": "visual_diagram",
+          "diagram_engine": "mermaid",
+          "code": "flowchart LR\n  A[Casual: Can you...?] --> B[Polite: Could you...?]\n  B --> C[Very Polite: Would you mind + V-ing?]",
+          "alt_text": "Escalating politeness scale from Can you to Would you mind"
+        },
+        {
+          "block_id": "b3",
+          "block_type": "audio_speech",
+          "lang": "en-US",
+          "text": "Would you mind confirming your reservation name, please?",
+          "phonetic_ipa": "/wʊd juː maɪnd kənˈfɜːrmɪŋ jʊr ˌrezərˈveɪʃən neɪm pliːz/",
+          "translation": "Bạn có phiền xác nhận tên đặt chỗ của mình giúp tôi không?"
+        }
+      ]
+    }
+  ],
+  "inline_exercises": [
+    {
+      "block_id": "ex1",
+      "block_type": "mcq",
+      "prompt": "Chọn câu yêu cầu lịch sự đúng ngữ pháp nhất:",
+      "options": [
+        {
+          "id": "a",
+          "content": "Would you mind to check the bill again?",
+          "feedback": "Sau 'Would you mind' không dùng 'to V'."
+        },
+        {
+          "id": "b",
+          "content": "Would you mind checking the bill again?",
+          "feedback": "Chính xác! Would you mind + V-ing."
+        },
+        {
+          "id": "c",
+          "content": "Could you checking the bill again?",
+          "feedback": "Sau 'Could you' dùng động từ nguyên mẫu (V-inf)."
+        }
+      ],
+      "correct_ids": [
+        "b"
+      ],
+      "hint": "Kiểm tra dạng động từ theo sau 'Would you mind'.",
+      "explanation": "Cấu trúc chuẩn là 'Would you mind + V-ing?'."
+    },
+    {
+      "block_id": "ex2",
+      "block_type": "speaking_practice",
+      "mode": "shadowing",
+      "lang": "en-US",
+      "prompt": "Đọc lại câu yêu cầu lịch sự rõ ngữ điệu lên ở cuối câu:",
+      "target_transcript": "Could you please give me a moment to check that for you?",
+      "key_phrases": [
+        "Could you please",
+        "give me a moment",
+        "check that for you"
+      ],
+      "rubric_criteria": [
+        "Clear pronunciation of 'could you'",
+        "Natural rising intonation"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "title": "Cambridge Dictionary - Mind (verb)",
+      "source": "Cambridge University Press",
+      "note": "Verified 'Would you mind + -ing' usage"
+    }
+  ],
+  "qa_metadata": {
+    "verified_at": "2026-12-26T00:05:00Z",
+    "qa_score": 98,
+    "checks_passed": [
+      "schema_valid",
+      "factual_accuracy",
+      "anti_duplication",
+      "level_aligned"
+    ],
+    "verifier_note": "All grammar structures, IPA, and distractors verified."
+  }
+}

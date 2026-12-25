@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "qa_audit_log",
+  "project_id": "demo-math-code",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "entries": [
+    {
+      "audit_id": "QA_MC_W01_S01",
+      "audited_at": "2026-12-26T00:05:00Z",
+      "target_type": "lesson",
+      "target_id": "W01_S01",
+      "decision": "PASS",
+      "total_score": 100,
+      "layer_scores": {
+        "schema_syntax": 25,
+        "factual_accuracy": 45,
+        "anti_duplication": 15,
+        "level_fit": 15
+      },
+      "issues_found": [],
+      "revisions_applied": [],
+      "verifier_note": "Vertex and discriminant verified algebraically and computationally."
+    }
+  ]
+}

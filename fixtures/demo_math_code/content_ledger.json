@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "content_ledger",
+  "project_id": "demo-math-code",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "covered_weeks": [
+    1
+  ],
+  "lessons_index": [
+    {
+      "lesson_id": "W01_S01",
+      "week_number": 1,
+      "title": "Quadratic Functions & Vertex Formula",
+      "topic_tags": [
+        "quadratic_functions",
+        "python_functions"
+      ],
+      "file_id": "DEMO_W01_S01_MC",
+      "published_at": "2026-12-26T00:05:00Z"
+    }
+  ],
+  "exercises_index": [
+    {
+      "exercise_id": "EX_computation_drills_W01_S01_01",
+      "group_slug": "computation_drills",
+      "block_type": "ordering",
+      "concept_tags": [
+        "quadratic_functions"
+      ],
+      "prompt_fingerprint": "complete_square_x2_minus_6x_plus_8",
+      "created_at": "2026-12-26T00:05:00Z"
+    }
+  ]
+}

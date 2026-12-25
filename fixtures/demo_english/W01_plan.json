@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "weekly_plan",
+  "project_id": "demo-english-b1",
+  "week_number": 1,
+  "title": "Polite Requests & Clear Communication",
+  "date_range": {
+    "start": "2026-12-28",
+    "end": "2027-01-03"
+  },
+  "difficulty_level": 3,
+  "adaptation_notes": "Week 1 baseline set to Level 3 (A2->B1 transition), emphasizing polite request patterns and sentence stress.",
+  "remedial_focus": [
+    "polite_requests",
+    "pronunciation_stress"
+  ],
+  "sessions": [
+    {
+      "lesson_id": "W01_S01",
+      "session_number": 1,
+      "scheduled_day": "Mon",
+      "title": "Making Polite Requests Naturally",
+      "objectives": [
+        "Choose the right politeness level for everyday and professional situations",
+        "Use 'Would you mind + V-ing' accurately without verb-form errors"
+      ],
+      "topic_tags": [
+        "polite_requests",
+        "modal_verbs"
+      ],
+      "is_remedial": false,
+      "estimated_minutes": 20,
+      "status": "published",
+      "lesson_file_id": "DEMO_W01_S01_EN"
+    },
+    {
+      "lesson_id": "W01_S02",
+      "session_number": 2,
+      "scheduled_day": "Wed",
+      "title": "Softening Disagreements & Clarifying Details",
+      "objectives": [
+        "Use polite hedging phrases to ask for confirmation",
+        "Stress key information words cleanly"
+      ],
+      "topic_tags": [
+        "clarification",
+        "pronunciation_stress"
+      ],
+      "is_remedial": false,
+      "estimated_minutes": 25,
+      "status": "planned",
+      "lesson_file_id": null
+    }
+  ],
+  "exercise_targets": [
+    {
+      "group_slug": "vocab_flashcards",
+      "target_new_items": 2,
+      "focus_concepts": [
+        "polite_requests",
+        "modal_verbs"
+      ],
+      "preferred_block_types": [
+        "flashcard_deck",
+        "matching"
+      ]
+    },
+    {
+      "group_slug": "speaking_roleplay",
+      "target_new_items": 2,
+      "focus_concepts": [
+        "polite_requests",
+        "pronunciation_stress"
+      ],
+      "preferred_block_types": [
+        "speaking_practice",
+        "ordering"
+      ]
+    }
+  ],
+  "created_at": "2026-12-26T00:01:00Z",
+  "updated_at": "2026-12-26T00:05:00Z"
+}

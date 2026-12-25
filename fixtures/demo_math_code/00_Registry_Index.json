@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "registry_index",
+  "project_id": "demo-math-code",
+  "revision": 2,
+  "updated_at": "2026-12-26T00:05:00Z",
+  "manifest_file_id": "DEMO_MANIFEST_MC",
+  "current_week": 1,
+  "weeks": [
+    {
+      "week_number": 1,
+      "plan_file_id": "DEMO_W01_PLAN_MC",
+      "plan_updated_at": "2026-12-26T00:01:00Z",
+      "title": "Quadratic Functions & Vertex Computation",
+      "lessons": [
+        {
+          "lesson_id": "W01_S01",
+          "session_number": 1,
+          "title": "Quadratic Functions & Vertex Formula",
+          "file_id": "DEMO_W01_S01_MC",
+          "updated_at": "2026-12-26T00:05:00Z",
+          "status": "published",
+          "difficulty": 4,
+          "estimated_minutes": 30
+        }
+      ]
+    }
+  ],
+  "exercise_banks": [
+    {
+      "group_slug": "computation_drills",
+      "title": "Math Computation & Graphs",
+      "file_id": "DEMO_BANK_COMP_MC",
+      "updated_at": "2026-12-26T00:05:00Z",
+      "item_count": 1
+    },
+    {
+      "group_slug": "coding_labs",
+      "title": "Algorithmic Coding Labs",
+      "file_id": "DEMO_BANK_CODE_MC",
+      "updated_at": "2026-12-26T00:05:00Z",
+      "item_count": 1
+    }
+  ],
+  "logs": {
+    "content_ledger_file_id": "DEMO_LEDGER_MC",
+    "learner_progress_file_id": "DEMO_PROGRESS_MC",
+    "qa_audit_log_file_id": "DEMO_QA_MC",
+    "pipeline_config_file_id": "DEMO_PIPE_MC"
+  }
+}

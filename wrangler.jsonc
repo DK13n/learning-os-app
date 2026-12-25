@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "learning-os-app",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": "./dist",
+    // Every page address opens the app.
+    "not_found_handling": "single-page-application"
+  }
+}

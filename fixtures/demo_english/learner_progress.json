@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "learner_progress",
+  "project_id": "demo-english-b1",
+  "revision": 2,
+  "updated_at": "2026-12-26T00:15:00Z",
+  "registered_learners": [
+    {
+      "email": "demo.learner@example.com",
+      "name": "Demo Learner",
+      "notify": true,
+      "role": "owner",
+      "joined_at": "2026-12-26T00:00:00Z",
+      "last_active_at": "2026-12-26T00:15:00Z"
+    }
+  ],
+  "summary": {
+    "total_sessions_completed": 1,
+    "total_exercises_attempted": 1,
+    "average_accuracy_pct": 100,
+    "current_streak_days": 1,
+    "recommended_difficulty": 3,
+    "mastery_by_concept": {
+      "polite_requests": {
+        "score_pct": 100,
+        "attempts": 1,
+        "last_practiced_at": "2026-12-26T00:15:00Z"
+      }
+    },
+    "weak_concepts": []
+  },
+  "lesson_logs": [
+    {
+      "lesson_id": "W01_S01",
+      "week_number": 1,
+      "status": "completed",
+      "started_at": "2026-12-26T00:06:00Z",
+      "completed_at": "2026-12-26T00:15:00Z",
+      "time_spent_seconds": 540,
+      "inline_accuracy_pct": 100,
+      "confidence_rating": 4,
+      "notes": "Remembered V-ing after Would you mind.",
+      "learner_email": "demo.learner@example.com"
+    }
+  ],
+  "exercise_attempts": [
+    {
+      "attempt_id": "att_en_001",
+      "exercise_id": "ex1",
+      "source_type": "inline_lesson",
+      "source_id": "W01_S01",
+      "block_type": "mcq",
+      "concept_tags": [
+        "polite_requests",
+        "modal_verbs"
+      ],
+      "is_correct": true,
+      "score_pct": 100,
+      "time_spent_seconds": 18,
+      "attempted_at": "2026-12-26T00:12:00Z",
+      "learner_email": "demo.learner@example.com"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "exercise_bank",
+  "project_id": "demo-math-code",
+  "group_slug": "coding_labs",
+  "group_title": "Algorithmic Coding Labs",
+  "description": "Runnable JS and Python math exercises",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "items": [
+    {
+      "exercise_id": "EX_coding_labs_W01_S01_01",
+      "source_lesson_id": "W01_S01",
+      "week_number": 1,
+      "difficulty_level": 4,
+      "concept_tags": [
+        "quadratic_functions",
+        "python_functions"
+      ],
+      "created_at": "2026-12-26T00:05:00Z",
+      "qa_score": 100,
+      "block": {
+        "block_id": "code_mc_01",
+        "block_type": "code_exercise",
+        "language": "javascript",
+        "prompt": "Viết hàm `discriminant(a, b, c)` tính biệt thức $\\Delta = b^2 - 4ac$.",
+        "starter_code": "function discriminant(a, b, c) {\n  // TODO\n}",
+        "test_cases": [
+          {
+            "id": "t1",
+            "description": "x^2 - 5x + 6",
+            "input": "discriminant(1, -5, 6)",
+            "expected_output": "1"
+          },
+          {
+            "id": "t2",
+            "description": "x^2 - 4x + 4",
+            "input": "discriminant(1, -4, 4)",
+            "expected_output": "0"
+          }
+        ],
+        "solution_code": "function discriminant(a, b, c) {\n  return b * b - 4 * a * c;\n}",
+        "hints": [
+          "Trả về `b * b - 4 * a * c`."
+        ],
+        "explanation": "Với $a=1, b=-5, c=6$: $(-5)^2 - 4(1)(6) = 25 - 24 = 1$."
+      }
+    }
+  ]
+}

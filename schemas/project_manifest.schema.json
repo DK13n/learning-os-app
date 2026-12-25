@@ -1,0 +1,222 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LearningOS Project Manifest",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "file_type",
+    "project_id",
+    "title",
+    "subject_domain",
+    "drive_root_folder_id",
+    "folder_ids",
+    "language",
+    "learner_profile",
+    "curriculum_roadmap",
+    "lesson_blueprint",
+    "knowledge_verification_policy",
+    "notification_config"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "file_type": {
+      "const": "project_manifest"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 2
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "subject_domain": {
+      "enum": [
+        "language",
+        "math",
+        "programming",
+        "science",
+        "business",
+        "general"
+      ]
+    },
+    "icon": {
+      "type": "string"
+    },
+    "theme_color": {
+      "type": "string"
+    },
+    "drive_root_folder_id": {
+      "type": "string"
+    },
+    "folder_ids": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "weekly_plans",
+        "lessons",
+        "visual_exercises",
+        "logs"
+      ],
+      "properties": {
+        "weekly_plans": {
+          "type": "string"
+        },
+        "lessons": {
+          "type": "string"
+        },
+        "visual_exercises": {
+          "type": "string"
+        },
+        "logs": {
+          "type": "string"
+        }
+      }
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "instruction_lang",
+        "target_lang"
+      ],
+      "properties": {
+        "instruction_lang": {
+          "type": "string"
+        },
+        "target_lang": {
+          "type": "string"
+        }
+      }
+    },
+    "learner_profile": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "current_level",
+        "target_level",
+        "daily_minutes",
+        "sessions_per_week",
+        "preferred_days"
+      ]
+    },
+    "curriculum_roadmap": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "total_weeks",
+        "progression_strategy",
+        "milestones"
+      ]
+    },
+    "lesson_blueprint": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "structure_sections",
+        "target_duration_minutes",
+        "enabled_block_types",
+        "exercise_groups"
+      ]
+    },
+    "knowledge_verification_policy": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "strictness_level",
+        "authoritative_sources",
+        "mandatory_checks",
+        "forbidden_patterns",
+        "require_source_citation",
+        "minimum_qa_score"
+      ],
+      "properties": {
+        "strictness_level": {
+          "enum": [
+            "standard",
+            "strict",
+            "academic"
+          ]
+        },
+        "authoritative_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "mandatory_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "forbidden_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "require_source_citation": {
+          "type": "boolean"
+        },
+        "minimum_qa_score": {
+          "type": "integer",
+          "minimum": 70,
+          "maximum": 100
+        }
+      }
+    },
+    "notification_config": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "enabled",
+        "channel",
+        "style"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "channel": {
+          "type": "string"
+        },
+        "recipient_email": {
+          "type": "string"
+        },
+        "recipient_emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "auto_sync_drive_permissions": {
+          "type": "boolean"
+        },
+        "auto_collect_learner_emails": {
+          "type": "boolean"
+        },
+        "excluded_emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "style": {
+          "type": "string"
+        },
+        "app_url": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

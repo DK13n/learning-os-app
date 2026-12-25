@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "qa_audit_log",
+  "project_id": "demo-english-b1",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "entries": [
+    {
+      "audit_id": "QA_EN_W01_S01",
+      "audited_at": "2026-12-26T00:05:00Z",
+      "target_type": "lesson",
+      "target_id": "W01_S01",
+      "decision": "PASS",
+      "total_score": 98,
+      "layer_scores": {
+        "schema_syntax": 25,
+        "factual_accuracy": 44,
+        "anti_duplication": 15,
+        "level_fit": 14
+      },
+      "issues_found": [],
+      "revisions_applied": [],
+      "verifier_note": "Verified against Cambridge Dictionary and CEFR B1 descriptors."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "exercise_bank",
+  "project_id": "demo-english-b1",
+  "group_slug": "vocab_flashcards",
+  "group_title": "Vocabulary & Collocations",
+  "description": "Spaced repetition deck and collocation matching for polite English",
+  "updated_at": "2026-12-26T00:05:00Z",
+  "items": [
+    {
+      "exercise_id": "EX_vocab_flashcards_W01_S01_01",
+      "source_lesson_id": "W01_S01",
+      "week_number": 1,
+      "difficulty_level": 3,
+      "concept_tags": [
+        "polite_requests"
+      ],
+      "created_at": "2026-12-26T00:05:00Z",
+      "qa_score": 98,
+      "block": {
+        "block_id": "fc_en_01",
+        "block_type": "flashcard_deck",
+        "title": "Polite Request Starters",
+        "cards": [
+          {
+            "id": "c1",
+            "front": "Would you mind + V-ing...?",
+            "front_sub": "/wʊd juː maɪnd/",
+            "back": "Bạn có phiền làm gì đó không? (Rất lịch sự)",
+            "example": "Would you mind waiting a moment?",
+            "tts_lang": "en-US",
+            "tag": "polite_requests"
+          },
+          {
+            "id": "c2",
+            "front": "Could you possibly + V-inf...?",
+            "front_sub": "/kʊd juː ˈpɒsəbli/",
+            "back": "Bạn có thể giúp tôi ... được không? (Trang trọng, mềm mỏng)",
+            "example": "Could you possibly send the receipt by email?",
+            "tts_lang": "en-US",
+            "tag": "polite_requests"
+          }
+        ]
+      }
+    },
+    {
+      "exercise_id": "EX_vocab_flashcards_W01_S01_02",
+      "source_lesson_id": "W01_S01",
+      "week_number": 1,
+      "difficulty_level": 3,
+      "concept_tags": [
+        "polite_requests",
+        "modal_verbs"
+      ],
+      "created_at": "2026-12-26T00:05:00Z",
+      "qa_score": 96,
+      "block": {
+        "block_id": "mt_en_01",
+        "block_type": "matching",
+        "instruction": "Ghép câu trực tiếp với cách nói lịch sự tự nhiên hơn:",
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Wait here.",
+            "right": "Would you mind waiting here for a moment?"
+          },
+          {
+            "id": "p2",
+            "left": "Check the bill.",
+            "right": "Could you please double-check the bill?"
+          },
+          {
+            "id": "p3",
+            "left": "Repeat your name.",
+            "right": "Could you confirm your name again, please?"
+          }
+        ],
+        "explanation": "Dùng 'Could you...' hoặc 'Would you mind + V-ing' giúp giảm cảm giác ra lệnh."
+      }
+    }
+  ]
+}

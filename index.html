@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Runs before the first paint so dark mode does not flash white. See src/lib/theme.ts.
+      try {
+        var theme = localStorage.getItem('learning-os.theme')
+        var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('dark', dark)
+      } catch (e) {}
+    </script>
+    <meta
+      name="description"
+      content="Learning OS mở lớp học lưu trên Google Drive thành bài học, bài tập và biểu đồ tiến độ."
+    />
+    <title>Learning OS</title>
+  </head>
+  <body class="bg-page text-ink">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
