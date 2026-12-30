@@ -23,6 +23,7 @@ export const blockTypeSchema = z.enum([
   'markdown_math',
   'visual_diagram',
   'math_graph',
+  'visual_lab',
   'audio_speech',
   'code_showcase',
   ...interactiveBlockTypeSchema.options,

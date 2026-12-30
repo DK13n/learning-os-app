@@ -35,7 +35,7 @@ Brainstorm chi tiết chương trình cho một lớp học tự học mới tro
 Hỏi rõ các thông tin còn thiếu theo **4 nhóm nội dung**, đặc biệt **không được bỏ qua nhóm 4 (Kiểm định kiến thức)**:
 
 1. **Mục tiêu & Hồ sơ người học**: Tên lớp (`title`), phụ đề (`subtitle`), môn học (`subject_domain`: `language` | `math` | `programming` | `science` | `business` | `general`), ngôn ngữ giảng dạy và ngôn ngữ mục tiêu (`instruction_lang`, `target_lang`), trình độ hiện tại (`current_level`), trình độ mục tiêu (`target_level`), số phút/ngày (`daily_minutes`), số buổi/tuần (`sessions_per_week`), các ngày học cố định (`preferred_days` dạng `Mon`..`Sun`), điểm mạnh/yếu ban đầu.
-2. **Lộ trình & Cấu trúc bài học**: Tổng số tuần (`total_weeks`, số nguyên từ 1-52), chiến lược tăng tiến (`progression_strategy`: `adaptive_spiral`, `mastery_gated`, ...), các cột mốc (`milestones` là mảng object), các phần của bài học (`structure_sections`), danh sách `enabled_block_types` (chọn trong 12 loại block chuẩn), và **định hướng nội dung chi tiết cho toàn bộ các tuần và các buổi** (vì `course_plan.json` phải liệt kê đủ mọi tuần và mọi buổi ngay từ đầu).
+2. **Lộ trình & Cấu trúc bài học**: Tổng số tuần (`total_weeks`, số nguyên từ 1-52), chiến lược tăng tiến (`progression_strategy`: `adaptive_spiral`, `mastery_gated`, ...), các cột mốc (`milestones` là mảng object), các phần của bài học (`structure_sections`), danh sách `enabled_block_types` (chọn trong 13 loại block chuẩn: `markdown_math`, `visual_diagram`, `math_graph`, `visual_lab`, `audio_speech`, `code_showcase`, `mcq`, `fill_blank`, `matching`, `ordering`, `flashcard_deck`, `speaking_practice`, `code_exercise`; bật `visual_lab` cho lớp Toán có giới hạn hàm số, dãy số, chuỗi số hoặc hội tụ đều, và không hứa mô hình tương tác nào khác), và **định hướng nội dung chi tiết cho toàn bộ các tuần và các buổi** (vì `course_plan.json` phải liệt kê đủ mọi tuần và mọi buổi ngay từ đầu).
 3. **Các nhóm bài tập trực quan (`exercise_groups`)**: Xác định 2-4 nhóm bài tập phù hợp môn học (tối đa 20 nhóm; ví dụ: `vocab_flashcards`, `speaking_roleplay`, `computation_drills`, `coding_labs`), mỗi nhóm có `slug` (`snake_case` chỉ gồm `a-z`, `0-9`, `_`), `title`, `description`, `preferred_block_types`.
 4. **Chính sách kiểm định kiến thức bắt buộc (`knowledge_verification_policy`)**: Bắt buộc hỏi chủ lớp chốt rõ:
 
@@ -62,7 +62,7 @@ Tóm tắt ngắn gọn và rõ ràng: tên lớp, `project_id` (`a-z`, `0-9`, `
 - **Trường hợp sửa kế hoạch đã có:**
 
   1. Đọc bản mới nhất của `course_plan.json` từ Drive. Không dùng bản trong trí nhớ.
-  2. Giữ nguyên `project_id`, tăng `plan_revision` thêm `1`, cập nhật `updated_at` (ISO 8601 UTC). Không dùng lại `lesson_id` cũ cho nội dung khác. Nếu thêm nhóm bài tập mới (ví dụ khi `exercise_bank` cũ gần đầy), thêm phần tử mới vào `lesson_blueprint.exercise_groups` với `slug` mới chưa trùng.
+  2. Giữ nguyên `project_id`, tăng `plan_revision` thêm `1`, cập nhật `updated_at` (ISO 8601 UTC). Không dùng lại `lesson_id` cũ cho nội dung khác. Nếu thêm nhóm bài tập mới (ví dụ khi `exercise_bank` cũ gần đầy), thêm phần tử mới vào `lesson_blueprint.exercise_groups` với `slug` mới chưa trùng. Muốn bật `visual_lab` cho lớp đang có, thêm nó vào `enabled_block_types`, giữ nguyên các loại cũ. `preferred_block_types` của nhóm bài tập chỉ dùng 7 loại tương tác, không ghi `visual_lab`.
   3. Chạy hết danh sách kiểm tra ở Mục 5, **ghi đè toàn bộ** lên đúng file `course_plan.json` cũ (giữ nguyên file ID), đồng thời cập nhật lại file **Kế hoạch khóa học (bản đọc)**.
 
 ### Bước 4: Đọc lại xác minh từ Drive
@@ -133,7 +133,7 @@ Trả về mẫu báo cáo ở Mục 6 và kết thúc bằng đúng câu nhắc
   }
   lesson_blueprint: {
     structure_sections: string[], target_duration_minutes: number
-    enabled_block_types: BlockType[]  // chỉ 12 giá trị ở mục 3
+    enabled_block_types: BlockType[]  // chỉ 13 giá trị ở mục 3
     exercise_groups: { slug: string, title: string, description?: string, preferred_block_types?: BlockType[] }[]
   }
   knowledge_verification_policy: {
@@ -276,7 +276,7 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 3. Đủ mọi trường bắt buộc ở mục 4.2, đúng tên từng chữ (`slug` trong `exercise_groups[]`, `difficulty` trong `sessions[]`, `milestones` là mảng object)?
 4. Không có `null` ở bất kỳ đâu?
 5. Số không nằm trong ngoặc kép; Boolean là `true`/`false`; mảng rỗng là `[]`?
-6. Mọi giá trị enum đúng từng chữ (`subject_domain`, `strictness_level`, `enabled_block_types` chỉ thuộc 12 loại chuẩn)?
+6. Mọi giá trị enum đúng từng chữ (`subject_domain`, `strictness_level`, `enabled_block_types` chỉ thuộc 13 loại chuẩn)?
 7. Mọi dấu `\` của LaTeX (nếu có) đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
 8. Không có `lesson_id` hoặc `slug` trùng; `total_weeks` bằng số phần tử `weeks`; `lesson_id` khớp `week_number` và `session_number`; không vượt quá 52 tuần, 7 buổi/tuần, 20 nhóm bài tập, 300 file?
 9. Không có bất kỳ ID Drive nào trong `course_plan.json`?

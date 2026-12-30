@@ -29,6 +29,7 @@ export type BlockType =
   | "markdown_math"
   | "visual_diagram"
   | "math_graph"
+  | "visual_lab"
   | "audio_speech"
   | "code_showcase"
   | "mcq"
@@ -76,6 +77,57 @@ export interface MathGraphBlock extends BaseBlock {
   caption?: string;
 }
 
+interface Range { min: number; max: number; step: number; default: number } // min > 0
+
+/** A model built into the app. Rules of the parameters: VISUAL_LAB_SPEC.md. */
+export type VisualLabBlock = BaseBlock & {
+  block_type: "visual_lab";
+  tasks?: string[]; // up to 5
+  hide_conclusion?: boolean; // must be true in mcq.media_block
+  caption?: string;
+  alt_text: string;
+} & (
+  | { lab: "epsilon_delta"; params: EpsilonDeltaParams }
+  | { lab: "sequence_limit"; params: SequenceLimitParams }
+  | { lab: "function_sequence"; params: FunctionSequenceParams }
+);
+
+// Every expression has up to 200 characters. `holds` says whether the claim is really true.
+interface EpsilonDeltaParams {
+  expr: string; // f(x)
+  a: number;
+  limit: number;
+  mode: "limit" | "continuity";
+  holds: boolean;
+  x_domain: [number, number];
+  y_domain: [number, number];
+  epsilon: Range;
+  delta: Range;
+  delta_expr?: string; // the proof's delta, in terms of epsilon
+}
+
+type SequenceLimitParams = {
+  expr: string; // the n-th term, n >= 1
+  accumulate?: boolean; // true: partial sums of the terms
+  n_max: number; // integer 10-500
+  y_domain: [number, number];
+} & (
+  | { view: "limit"; limit: number; holds: boolean; epsilon: Range; n_expr?: string }
+  | { view: "cauchy"; holds: boolean; epsilon: Range; n_expr?: string }
+  | { view: "limsup"; limsup: number; liminf: number }
+);
+
+interface FunctionSequenceParams {
+  expr: string; // f_n(x), in terms of x and n
+  limit_expr: string; // the pointwise limit f(x)
+  domain: { from: number; to: number; open_from?: boolean; open_to?: boolean };
+  y_domain: [number, number];
+  n_max: number; // integer 5-100
+  holds: boolean; // whether convergence is uniform
+  epsilon: Range;
+  sup_expr?: string; // exact sup |f_n - f|, in terms of n
+}
+
 export interface AudioSpeechBlock extends BaseBlock {
   block_type: "audio_speech";
   lang: string; // e.g., "en-US", "en-GB"
@@ -98,7 +150,7 @@ export interface McqBlock extends BaseBlock {
   block_type: "mcq";
   prompt: string;
   multi_select?: boolean;
-  media_block?: VisualDiagramBlock | MathGraphBlock | AudioSpeechBlock | CodeShowcaseBlock;
+  media_block?: VisualDiagramBlock | MathGraphBlock | VisualLabBlock | AudioSpeechBlock | CodeShowcaseBlock;
   options: Array<{ id: string; content: string; feedback?: string }>;
   correct_ids: string[];
   hint?: string;
@@ -247,8 +299,8 @@ These arrays and objects are untyped in `schemas/`. The Zod schemas in `src/sche
 - `registry_index.weeks[]`: `week_number`, `plan_file_id`, `plan_updated_at?`, `title?`, `lessons[]`
 - `registry_index.weeks[].lessons[]`: `lesson_id`, `session_number`, `title`, `file_id` (string or null), `status`, `updated_at?`, `difficulty?`, `estimated_minutes?`
 - `registry_index.exercise_banks[]`: `group_slug`, `title`, `file_id`, `updated_at?`, `item_count?`
-- `lesson.sections[]`: `section_id`, `title`, `section_type`, `blocks[]` (any of the 12 block types)
-- `lesson.inline_exercises[]`: any of the 12 block types
+- `lesson.sections[]`: `section_id`, `title`, `section_type`, `blocks[]` (any of the 13 block types)
+- `lesson.inline_exercises[]`: any of the 13 block types
 - `lesson.references[]`: `title`, `source?`, `url?`, `note?`
 - `project_manifest.lesson_blueprint.exercise_groups[]`: `slug`, `title`, `description?`, `preferred_block_types?`
 

@@ -161,6 +161,7 @@ Bài học có JSON hỏng: sửa chính file đó theo quy tắc 6, giữ nguy�
      - Tự tính lại độc lập từng bước mọi công thức toán học và đáp án.
      - Với mọi `code_exercise`: chạy thật (dùng Python sandbox khi khả dụng) hoặc đối chiếu chặt `solution_code` với toàn bộ `test_cases`.
      - Với `math_graph`: kiểm tra mọi `expr` có dấu nhân rõ ràng (`a * x^2`) và đủ slider.
+     - Với `visual_lab` (kể cả trong `mcq.media_block`): `lab` là `epsilon_delta`, `sequence_limit` hoặc `function_sequence`; biểu thức chỉ dùng đúng biến của nó, không dùng LaTeX. Tự chứng minh lại `holds`, không tin theo hình. Tính lại (dùng Python sandbox khi khả dụng) ở `epsilon.min`, `epsilon.default`, `epsilon.max`: `delta_expr` phải làm mọi x thử trong 0 < |x - a| < δ thỏa |f(x) - limit| < ε, và `n_expr` đúng với quy ước `n >= N`, dấu `<`. `sup_expr` không nhỏ hơn sai số tìm được. Khi `holds` là `false`, `epsilon.default` phải là ε không thể đạt. `epsilon`, `delta` có `0 < min <= default <= max`, `min < max`; khoảng `a ± delta.max` nằm trong `x_domain`. Trong `mcq.media_block` phải có `hide_conclusion: true`. Sai `holds` hoặc biểu thức là lỗi kiến thức, **không đạt** cho đến khi sửa.
      - Với `speaking_practice`: `shadowing` phải có `target_transcript`; `prompt_response` và `roleplay` không ghi `target_transcript` nhưng có ít nhất 1 `key_phrases` và 1-2 `sample_answers` dạng `{ "text": string, "translation"?: string }`. Từng câu mẫu phải tự nhiên, đúng ngữ pháp, trả lời đủ ý của `prompt` và chứa nguyên văn mọi `key_phrases`. Thiếu hoặc sai thì viết lại câu mẫu trong vòng sửa; còn thiếu thì **không đạt**. Áp dụng cho cả bài học (Việc 1) và bài tập (Việc 3).
    - **`anti_duplication` (0-15 điểm)**: Đảm bảo không trùng `lesson_id`, `block_id`, không lặp câu hỏi cũ (đối chiếu `content_ledger.json` khi cần).
    - **`level_fit` (0-15 điểm)**: Đúng `difficulty_level`, hợp thời lượng `estimated_minutes`, thẻ khái niệm `snake_case` khớp thống nhất với `next_lesson_brief` (hoặc kế hoạch tuần `plan:{n}`).
@@ -311,7 +312,7 @@ Ngoài lệnh LaTeX và code, trong file không được có hai dấu `\` liề
     section_id: string
     title: string
     section_type: string              // warmup | concept | worked_example | guided_practice | summary
-    blocks: Block[]                   // cả 12 loại block, mục 3
+    blocks: Block[]                   // cả 13 loại block, mục 3
   }[]
   inline_exercises: Block[]           // nên chỉ dùng 7 loại tương tác
   references: { title: string, source?: string, url?: string, note?: string }[]
@@ -542,6 +543,7 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 7. Mọi dấu `\` của LaTeX đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
 8. Không có ID trùng; `correct_ids`, `correct_order`, `{{id}}` đều trỏ tới ID có thật; giữ nguyên mọi ID cũ khi sửa?
 9. `expr` của đồ thị có dấu nhân rõ ràng và đủ slider? `solution_code` đã qua mọi test?
+   Mỗi `visual_lab` đã tính thử biểu thức, `holds` đúng sự thật, `Range` hợp lệ, và có `hide_conclusion: true` nếu nằm trong `mcq.media_block`?
    Mỗi `speaking_practice` kiểu `prompt_response` hoặc `roleplay` có `sample_answers`, và mỗi câu mẫu chứa nguyên văn mọi `key_phrases`?
 10. `file_id` lấy từ `00_Write_Map.json`, đúng slot, đúng loại file; `lesson_id`, `week_number`, `session_number`, `group_slug` khớp nhau?
 11. (Trong chuỗi, áp dụng câu của việc tương ứng với từng bước.) Trong Việc 3: bộ bài tập còn đủ mọi `exercise_id` cũ (chỉ sửa và điền `qa_score` cho bài chưa có `qa_score`)? Trong Việc 1: bài học vẫn giữ `status: "draft"`? Trong Việc 2: bài học chỉ chuyển sang `published` ở bước **sau cùng** (sau khi xác nhận `qa_score` đạt ngưỡng và cập nhật `log:ledger`, không tạo mục trùng và giữ `notified_at` nếu có)? File không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?

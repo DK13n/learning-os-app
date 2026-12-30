@@ -103,7 +103,7 @@ QUY TẮC GHI FILE LEARNING OS
 ### Bước 3: Thiết kế bài tập mới và nối vào cuối `items[]`
 
 1. `group_slug` phải trùng khớp hoàn toàn với `manifest.lesson_blueprint.exercise_groups[].slug` và slot `bank:{slug}`.
-2. **Chỉ sử dụng 7 loại block tương tác** cho `items[].block.block_type`: `mcq`, `fill_blank`, `matching`, `ordering`, `flashcard_deck`, `speaking_practice`, `code_exercise`. (Nếu cần hình ảnh/đồ thị/audio/code đi kèm câu hỏi trắc nghiệm, nhúng trong `mcq.media_block` bằng 1 trong 4 loại hiển thị: `visual_diagram`, `math_graph`, `audio_speech`, `code_showcase`.)
+2. **Chỉ sử dụng 7 loại block tương tác** cho `items[].block.block_type`: `mcq`, `fill_blank`, `matching`, `ordering`, `flashcard_deck`, `speaking_practice`, `code_exercise`. (Nếu cần hình ảnh/đồ thị/audio/code đi kèm câu hỏi trắc nghiệm, nhúng trong `mcq.media_block` bằng 1 trong 5 loại hiển thị: `visual_diagram`, `math_graph`, `visual_lab`, `audio_speech`, `code_showcase`. `visual_lab` chỉ dùng khi có trong `enabled_block_types` của manifest, và phải có `hide_conclusion: true`; câu hỏi và `tasks` không được nói sẵn đáp án.)
 3. Áp dụng các định hướng đang bật (`applies_to` là `"all"` hoặc `"exercise"`) đã lọc ở Bước 1.
 4. Đặt `exercise_id` duy nhất toàn lớp trên mọi bộ bài tập theo mẫu `EX_{group_slug}_{lesson_id}_{số thứ tự 2 số}` (nếu bài học đã có bài trong bộ thì đánh số tiếp sau số lớn nhất), đặt `source_lesson_id` là `lesson_id` có thật, và giữ `block.block_id` duy nhất.
 5. **Bỏ hẳn trường `qa_score`** đối với mọi bài tập mới (không ghi `qa_score: 0` hay `null`; `learning-qa-publisher-v2` sẽ kiểm định và điền `qa_score`).
@@ -207,7 +207,7 @@ QUY TẮC GHI FILE LEARNING OS
 
 ### 5.3 Các loại block skill này dùng (chép nguyên văn từ mục 3 của `02_CHUAN_JSON.md`)
 
-Mọi block có `block_id: string`, `block_type` và `title?: string`. **[LỖI]** với `block_type` ngoài 12 loại chuẩn. Các trường nằm trực tiếp trong block, không bọc trong `content` hay `data`.
+Mọi block có `block_id: string`, `block_type` và `title?: string`. **[LỖI]** với `block_type` ngoài 13 loại chuẩn. Các trường nằm trực tiếp trong block, không bọc trong `content` hay `data`.
 
 #### 5.3.2 `visual_diagram` (chỉ dùng trong `mcq.media_block`)
 
@@ -280,7 +280,7 @@ correct_ids: string[]                 // luôn là mảng
 explanation: string
 multi_select?: boolean
 hint?: string
-media_block?: Block                   // chỉ visual_diagram, math_graph, audio_speech, code_showcase
+media_block?: Block                   // chỉ visual_diagram, math_graph, visual_lab, audio_speech, code_showcase
 ```
 
 - **[HỎNG]** `correct_ids` có ít nhất 1 phần tử và mọi phần tử phải là `id` có trong `options`. Không dùng chỉ số hay nội dung đáp án.
@@ -491,6 +491,68 @@ Mỗi test chạy riêng với trạng thái mới:
 }
 ```
 
+#### 5.3.13 `visual_lab` (chỉ dùng trong `mcq.media_block`)
+
+```ts
+lab: "epsilon_delta" | "sequence_limit" | "function_sequence"
+params: object                        // theo từng lab, xem dưới
+alt_text: string                      // bắt buộc, chữ thường, không LaTeX
+tasks?: string[]                      // tối đa 5 việc cần thử, được dùng $...$
+hide_conclusion?: boolean             // true thì ẩn nút "Xem kết luận"
+caption?: string                      // chữ thường, không LaTeX
+
+Range = { min: number, max: number, step: number, default: number }
+
+// lab "epsilon_delta": 0 < |x - a| < δ thì |f(x) - limit| < ε
+params: {
+  expr: string                        // f(x), biến x
+  a: number, limit: number
+  mode: "limit" | "continuity"        // continuity: xét cả x = a
+  holds: boolean                      // phát biểu thực sự đúng hay sai
+  x_domain: [number, number], y_domain: [number, number]
+  epsilon: Range, delta: Range
+  delta_expr?: string                 // δ của chứng minh, biến epsilon
+}
+
+// lab "sequence_limit": chọn một view
+params: {
+  view: "limit" | "cauchy" | "limsup"
+  expr: string                        // số hạng a_n, biến n, bắt đầu từ n = 1
+  accumulate?: boolean                // true: xét tổng riêng s_n của các số hạng
+  n_max: số nguyên 10-500
+  y_domain: [number, number]
+  limit: number                       // chỉ và bắt buộc với view "limit"
+  holds: boolean                      // bắt buộc với "limit" và "cauchy"
+  epsilon: Range                      // bắt buộc với "limit" và "cauchy"
+  n_expr?: string                     // N của chứng minh, biến epsilon; "limit" và "cauchy"
+  limsup: number, liminf: number      // chỉ và bắt buộc với view "limsup"
+}
+
+// lab "function_sequence": so sánh hội tụ điểm và hội tụ đều
+params: {
+  expr: string                        // f_n(x), biến x và n
+  limit_expr: string                  // hàm giới hạn điểm f(x), biến x
+  domain: { from: number, to: number, open_from?: boolean, open_to?: boolean }
+  y_domain: [number, number]
+  n_max: số nguyên 5-100
+  holds: boolean                      // hội tụ có đều trên domain không
+  epsilon: Range
+  sup_expr?: string                   // giá trị đúng của sup|f_n - f|, biến n
+}
+```
+
+- Đây là mô hình dựng sẵn trong app: chỉ chọn `lab` và điền `params`, không viết code hay SVG. Không tự nghĩ ra `lab` khác.
+- Chỉ dùng khi `lesson_blueprint.enabled_block_types` có `visual_lab`. Khối này để xem, không chấm điểm và không thay cho chứng minh.
+- **[LỖI]** Mọi `Range` cần `0 < min < max`, `step > 0` và `default` nằm trong `[min, max]`. Hai số của mỗi `domain`, `x_domain`, `y_domain` phải tăng dần. `liminf` không lớn hơn `limsup`.
+- **[LỖI]** Với `epsilon_delta`, khoảng từ `a - delta.max` đến `a + delta.max` phải nằm trong `x_domain`.
+- **[LỖI]** Trong `mcq.media_block` phải có `hide_conclusion: true`, vì kết luận làm lộ đáp án.
+- **[HỎNG]** Biểu thức viết như `expr` của `math_graph`, tối đa 200 ký tự, chỉ dùng đúng các biến ghi ở trên. Viết rõ dấu nhân: `2 * n * x`. Hàm từng khúc: `x >= 0 ? 1 : 0`. Không dùng LaTeX; app tự hiện thành công thức. Số hạng phải có giá trị với mọi `n` từ 1 đến `n_max`.
+- **Sai kiến thức nếu làm sai:** `holds` phải là sự thật đã chứng minh, không suy từ hình. Khi `holds` là `false`, `epsilon.default` phải là một ε mà không δ hay N nào đạt được.
+- **Quy ước là `n >= N`**, dấu `<` là nhỏ hơn hẳn. Với `1/n` phải viết `floor(1/epsilon) + 1`; `ceil(1/epsilon)` sai khi ε = 0.5.
+- `delta_expr` nên cho kết quả từ 0 đến `delta.max`, và `n_expr` nên cho kết quả không quá `n_max / 2`, với mọi ε trên thanh trượt. Vượt quá thì app không dùng được giá trị đó.
+- Chọn `y_domain` đủ chứa dải ε và đồ thị. `view: "limsup"` chỉ dùng cho dãy bị chặn.
+- Hàm Dirichlet và Thomae không dùng được với khối này, vì máy không phân biệt số hữu tỷ và vô tỷ.
+
 ---
 
 ## 6. Danh sách kiểm tra trước và sau khi ghi
@@ -506,6 +568,7 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 7. Mọi dấu `\` của LaTeX đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
 8. Không có `exercise_id`, `block_id` hoặc `id` con bị trùng; `correct_ids`, `correct_order`, `{{id}}` đều trỏ tới ID có thật?
 9. `expr` của `math_graph` (trong `mcq.media_block`) có dấu nhân rõ ràng và đủ slider? `solution_code` của `code_exercise` đã qua mọi test?
+   Mỗi `visual_lab` đã tính thử biểu thức, `holds` đúng sự thật, `Range` hợp lệ, và có `hide_conclusion: true` nếu nằm trong `mcq.media_block`?
    Mỗi `speaking_practice` kiểu `prompt_response` hoặc `roleplay` có `sample_answers`, và mỗi câu mẫu chứa nguyên văn mọi `key_phrases`?
 10. `file_id` lấy từ `00_Write_Map.json`, đúng slot `bank:{slug}`, `group_slug` và `source_lesson_id` khớp nhau?
 11. Đã đếm số bài trước và sau (`count_after === count_before + số_bài_mới`), giữ nguyên toàn bộ `exercise_id` cũ, bộ này chưa có bài nào của bài học đang xử lý trước khi nối (trừ khi chủ lớp yêu cầu bổ sung), và file không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?

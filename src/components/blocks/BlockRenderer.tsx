@@ -17,6 +17,7 @@ import type { BlockProps } from './types'
 import { VisualDiagram } from './VisualDiagram'
 
 const MathGraph = lazy(() => import('./MathGraph'))
+const VisualLab = lazy(() => import('./VisualLab'))
 
 function renderBlock(props: BlockProps<Block>): ReactNode {
   const { block, ...rest } = props
@@ -29,6 +30,12 @@ function renderBlock(props: BlockProps<Block>): ReactNode {
       return (
         <Suspense fallback={<p className="py-8 text-center text-sm text-muted">Đang tải đồ thị</p>}>
           <MathGraph block={block} />
+        </Suspense>
+      )
+    case 'visual_lab':
+      return (
+        <Suspense fallback={<p className="py-8 text-center text-sm text-muted">Đang tải mô hình</p>}>
+          <VisualLab block={block} />
         </Suspense>
       )
     case 'audio_speech':

@@ -21,7 +21,7 @@ Web app chỉ đọc được file do chính nó tạo. **File Gemini tự tạo
 
 - Phương pháp sư phạm, phong cách soạn, tiêu chuẩn nguồn và cách kiểm định 4 lớp.
 - Mọi tùy chỉnh riêng của chủ lớp không trái với tài liệu này.
-- 12 loại block, tên trường, kiểu dữ liệu và `schema_version: "1.0.0"`.
+- 13 loại block, tên trường, kiểu dữ liệu và `schema_version: "1.0.0"`.
 - Tên và vai trò của từng skill.
 
 **Chỉ được đổi**

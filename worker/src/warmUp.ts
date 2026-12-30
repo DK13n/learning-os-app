@@ -33,6 +33,52 @@ const BLOCKS = [
     sliders: [{ param: 'a', min: 0, max: 1, step: 1, default: 0 }],
   },
   {
+    block_type: 'visual_lab',
+    lab: 'epsilon_delta',
+    params: {
+      expr: 'x',
+      a: 0,
+      limit: 0,
+      mode: 'limit',
+      holds: true,
+      x_domain: [-1, 1],
+      y_domain: [-1, 1],
+      epsilon: { min: 0.1, max: 1, step: 0.1, default: 1 },
+      delta: { min: 0.1, max: 1, step: 0.1, default: 1 },
+      delta_expr: 'epsilon',
+    },
+    tasks: ['a'],
+    alt_text: 'a',
+  },
+  {
+    block_type: 'visual_lab',
+    lab: 'sequence_limit',
+    params: {
+      expr: 'n',
+      view: 'limit',
+      n_max: 10,
+      y_domain: [0, 1],
+      limit: 0,
+      holds: true,
+      epsilon: { min: 0.1, max: 1, step: 0.1, default: 1 },
+    },
+    alt_text: 'a',
+  },
+  {
+    block_type: 'visual_lab',
+    lab: 'function_sequence',
+    params: {
+      expr: 'x',
+      limit_expr: 'x',
+      domain: { from: 0, to: 1, open_to: true },
+      y_domain: [0, 1],
+      n_max: 10,
+      holds: true,
+      epsilon: { min: 0.1, max: 1, step: 0.1, default: 1 },
+    },
+    alt_text: 'a',
+  },
+  {
     block_type: 'audio_speech',
     lang: 'en-US',
     text: 'a',
@@ -162,7 +208,7 @@ const COURSE_PLAN = {
   ],
 }
 
-const INTERACTIVE = BLOCKS.slice(5).map((block, i) => ({ block_id: `b${i}`, ...block }))
+const INTERACTIVE = BLOCKS.slice(BLOCKS.findIndex((block) => block.block_type === 'mcq')).map((block, i) => ({ block_id: `b${i}`, ...block }))
 
 const OTHER_FILES = [
   {

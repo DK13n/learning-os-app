@@ -84,6 +84,172 @@
           "caption": "Kéo thanh trượt a, b, c để quan sát sự thay đổi của đồ thị parabol."
         }
       ]
+    },
+    {
+      "section_id": "sec_limit",
+      "title": "Mở rộng: giới hạn của parabol tại một điểm",
+      "section_type": "concept",
+      "blocks": [
+        {
+          "block_id": "lab1",
+          "block_type": "visual_lab",
+          "lab": "epsilon_delta",
+          "title": "Giới hạn của $x^2$ tại 2",
+          "params": {
+            "expr": "x^2",
+            "a": 2,
+            "limit": 4,
+            "mode": "limit",
+            "holds": true,
+            "x_domain": [0, 4],
+            "y_domain": [0, 10],
+            "epsilon": { "min": 0.1, "max": 3, "step": 0.1, "default": 1 },
+            "delta": { "min": 0.01, "max": 1.5, "step": 0.01, "default": 1 },
+            "delta_expr": "min(1, epsilon / 5)"
+          },
+          "tasks": [
+            "Giữ $\\varepsilon = 1$, tìm một $\\delta$ không còn điểm vi phạm.",
+            "Vì sao chứng minh cần $\\delta \\le 1$?"
+          ],
+          "alt_text": "Parabol x bình phương với dải epsilon quanh 4 và dải delta quanh 2"
+        },
+        {
+          "block_id": "lab2",
+          "block_type": "visual_lab",
+          "lab": "epsilon_delta",
+          "title": "Hàm bậc thang tại 0",
+          "params": {
+            "expr": "x >= 0 ? 1 : 0",
+            "a": 0,
+            "limit": 1,
+            "mode": "limit",
+            "holds": false,
+            "x_domain": [-2, 2],
+            "y_domain": [-1, 2],
+            "epsilon": { "min": 0.1, "max": 1.5, "step": 0.1, "default": 0.5 },
+            "delta": { "min": 0.01, "max": 1.5, "step": 0.01, "default": 1 }
+          },
+          "tasks": ["Thu nhỏ $\\delta$ hết mức. Điểm vi phạm có biến mất không?"],
+          "alt_text": "Hàm bằng 0 khi x âm và bằng 1 khi x không âm, với dải epsilon quanh 1"
+        }
+      ]
+    },
+    {
+      "section_id": "sec_sequences",
+      "title": "Mở rộng: dãy số và dãy hàm",
+      "section_type": "concept",
+      "blocks": [
+        {
+          "block_id": "lab3",
+          "block_type": "visual_lab",
+          "lab": "sequence_limit",
+          "title": "Dãy $1/n$ hội tụ về 0",
+          "params": {
+            "expr": "1/n",
+            "view": "limit",
+            "limit": 0,
+            "holds": true,
+            "n_max": 100,
+            "y_domain": [
+              -0.2,
+              1.2
+            ],
+            "epsilon": {
+              "min": 0.05,
+              "max": 1,
+              "step": 0.05,
+              "default": 0.3
+            },
+            "n_expr": "floor(1/epsilon) + 1"
+          },
+          "tasks": [
+            "Đặt $\\varepsilon = 0.5$ và $N = 2$. Vì sao $N = 2$ chưa đạt?"
+          ],
+          "alt_text": "Các điểm 1/n giảm dần về 0, với dải epsilon quanh 0 và phần đuôi từ N"
+        },
+        {
+          "block_id": "lab4",
+          "block_type": "visual_lab",
+          "lab": "sequence_limit",
+          "title": "Tổng điều hòa có phải dãy Cauchy?",
+          "params": {
+            "expr": "1/n",
+            "accumulate": true,
+            "view": "cauchy",
+            "holds": false,
+            "n_max": 200,
+            "y_domain": [
+              0,
+              7
+            ],
+            "epsilon": {
+              "min": 0.1,
+              "max": 1,
+              "step": 0.05,
+              "default": 0.5
+            }
+          },
+          "tasks": [
+            "Tìm $N$ để không còn cặp vi phạm khi $\\varepsilon = 0.7$.",
+            "So sánh $s_{2N}$ với $s_N$. Vì sao hình ở trên chưa đủ để kết luận?"
+          ],
+          "alt_text": "Tổng riêng của chuỗi điều hòa tăng chậm dần nhưng không dừng"
+        },
+        {
+          "block_id": "lab5",
+          "block_type": "visual_lab",
+          "lab": "sequence_limit",
+          "title": "Giới hạn trên và giới hạn dưới",
+          "params": {
+            "expr": "(-1)^n * (1 + 1/n)",
+            "view": "limsup",
+            "limsup": 1,
+            "liminf": -1,
+            "n_max": 60,
+            "y_domain": [
+              -2.2,
+              2.2
+            ]
+          },
+          "tasks": [
+            "Kéo $N$ sang phải. Hai đường biên của phần đuôi tiến về đâu?"
+          ],
+          "alt_text": "Dãy đổi dấu, hai nhánh tiến về 1 và âm 1"
+        },
+        {
+          "block_id": "lab6",
+          "block_type": "visual_lab",
+          "lab": "function_sequence",
+          "title": "$x^n$ trên $[0, 1)$",
+          "params": {
+            "expr": "x^n",
+            "limit_expr": "0",
+            "domain": {
+              "from": 0,
+              "to": 1,
+              "open_to": true
+            },
+            "y_domain": [
+              -0.5,
+              1.2
+            ],
+            "n_max": 60,
+            "holds": false,
+            "epsilon": {
+              "min": 0.05,
+              "max": 0.9,
+              "step": 0.05,
+              "default": 0.3
+            },
+            "sup_expr": "1"
+          },
+          "tasks": [
+            "Chọn $x_0 = 0.5$ rồi $x_0 = 0.9$. $N$ thay đổi thế nào?",
+            "Chuyển sang hội tụ đều. Có $n$ nào đưa cả đồ thị vào trong ống không?"
+          ],
+          "alt_text": "Các đường x mũ n trên nửa khoảng từ 0 đến 1, luôn có phần gần 1 nằm ngoài ống epsilon"
+        }
+      ]
     }
   ],
   "inline_exercises": [

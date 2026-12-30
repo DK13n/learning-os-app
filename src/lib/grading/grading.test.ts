@@ -1,5 +1,6 @@
+import katex from 'katex'
 import { describe, expect, it } from 'vitest'
-import { compileFunction, mathEquivalent } from './math'
+import { compileFunction, mathEquivalent, toLatex } from './math'
 import { outputMatches } from './output'
 import { scoreDeck, scoreMcq, scoreOrder, shuffled } from './score'
 import { compareSpeech, sameText, saysPhrase } from './text'
@@ -39,6 +40,24 @@ describe('compileFunction', () => {
 
   it('does not run JavaScript', () => {
     expect(() => compileFunction('globalThis.process.exit()')({ x: 1 })).toThrow()
+  })
+})
+
+describe('toLatex', () => {
+  const plain = (expr: string) => toLatex(expr)?.replace(/\s+/g, '')
+
+  it.each([
+    ['a * x^2 + b * x + c', 'a{x}^{2}+bx+c'],
+    ['f(x) = 2 * 3', '2\\cdot3'],
+    ['min(1, epsilon / 5)', '\\min\\left(1,\\frac{\\varepsilon}{5}\\right)'],
+    ['ln(x)', '\\ln\\left(x\\right)'],
+    ['x +* 2', undefined],
+  ])('%s', (expr, latex) => expect(plain(expr)).toBe(latex))
+
+  it('gives KaTeX something it can set, with cases in Vietnamese', () => {
+    const latex = toLatex('x >= 0 ? 1 : 0')!
+    expect(latex).toContain('nếu')
+    expect(() => katex.renderToString(latex, { throwOnError: true })).not.toThrow()
   })
 })
 

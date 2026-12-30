@@ -37,7 +37,7 @@ beforeAll(async () => {
     },
   )
   // Load the lazy parts up front so slow first imports do not run into query timeouts.
-  await Promise.all([import('./MathGraph'), import('../CodeEditor'), import('../../lib/grading/math')])
+  await Promise.all([import('./MathGraph'), import('./VisualLab'), import('../CodeEditor'), import('../../lib/grading/math')])
 }, 30_000)
 afterEach(cleanup)
 
@@ -53,6 +53,23 @@ const samples: Record<BlockType, object> = {
     y_domain: [-5, 5],
     functions: [{ expr: 'a * x', label: 'f' }, { expr: 'x +* 2', label: 'g' }],
     sliders: [{ param: 'a', min: 0, max: 5, step: 1, default: 1 }],
+  },
+  visual_lab: {
+    lab: 'epsilon_delta',
+    params: {
+      expr: 'x^2',
+      a: 2,
+      limit: 4,
+      mode: 'limit',
+      holds: true,
+      x_domain: [0, 4],
+      y_domain: [0, 10],
+      epsilon: { min: 0.1, max: 3, step: 0.1, default: 1 },
+      delta: { min: 0.01, max: 1.5, step: 0.01, default: 1 },
+      delta_expr: 'min(1, epsilon / 5)',
+    },
+    tasks: ['Tìm một $\\delta$ phù hợp'],
+    alt_text: 'parabol',
   },
   audio_speech: { lang: 'en-US', text: 'Hello there', audio_url: 'https://x.test/a.mp3', translation: 'Xin chào' },
   code_showcase: { language: 'python', code: 'x = 1', annotations: [{ line: 1, note: 'gán giá trị' }] },
@@ -121,6 +138,7 @@ describe('every block type renders', () => {
     markdown_math: 'Công thức',
     visual_diagram: '',
     math_graph: /Không vẽ được/,
+    visual_lab: /Vi phạm tại x = 2.9/,
     audio_speech: 'Hello there',
     code_showcase: 'gán giá trị',
     mcq: 'Chọn số chẵn',
@@ -136,6 +154,124 @@ describe('every block type renders', () => {
     if (type === 'visual_diagram') await screen.findByRole('img', { name: 'hình tròn' })
     else expect(await screen.findByText(expected[type])).toBeTruthy()
     expect(screen.queryByText(/Không hiển thị được phần/)).toBeNull()
+  })
+})
+
+it('sets the formula of a graph as maths, not as code', async () => {
+  const { container } = show('math_graph', {
+    functions: [{ expr: 'a * x^2', label: 'f(x)' }],
+  })
+  await screen.findByRole('img')
+  expect(container.querySelector('li .katex annotation')!.textContent!.replace(/\s/g, '')).toBe('f(x)=a{x}^{2}')
+  expect(container.querySelector('li code')).toBeNull()
+})
+
+describe('visual_lab', () => {
+  const params = samples.visual_lab as { params: object }
+  const withParams = (extra: object) => ({ params: { ...params.params, ...extra } })
+
+  it('answers the sliders and the delta of the proof', async () => {
+    const { container, onAttempt } = show('visual_lab')
+    expect(await screen.findByRole('img', { name: 'parabol' })).toBeTruthy()
+    fireEvent.change(screen.getByRole('slider', { name: 'δ' }), { target: { value: '0.23' } })
+    expect(screen.getByText(/Chưa thấy điểm vi phạm/)).toBeTruthy()
+    await click('Tăng δ')
+    expect(screen.getByText(/Vi phạm tại/)).toBeTruthy()
+    await click('Dùng δ của chứng minh')
+    expect(screen.getByRole<HTMLInputElement>('slider', { name: 'δ' }).value).toBe('0.2')
+    fireEvent.change(screen.getByRole('slider', { name: 'ε' }), { target: { value: '0.5' } })
+    expect(screen.getByRole<HTMLInputElement>('slider', { name: 'δ' }).value).toBe('0.1')
+    expect(screen.getByText(/Chưa thấy điểm vi phạm/)).toBeTruthy()
+    expect(container.querySelector('svg[role=img]')!.innerHTML).not.toContain('NaN')
+    expect(onAttempt).not.toHaveBeenCalled()
+  })
+
+  it('shows the conclusion only when asked, and never where it is hidden', async () => {
+    show('visual_lab')
+    await screen.findByText(/Vi phạm/)
+    expect(screen.queryByText(/Phát biểu/)).toBeNull()
+    await click('Xem kết luận')
+    expect(screen.getByText(/Phát biểu/)).toBeTruthy()
+    cleanup()
+    show('visual_lab', { hide_conclusion: true })
+    await screen.findByText(/Vi phạm/)
+    expect(screen.queryByRole('button', { name: 'Xem kết luận' })).toBeNull()
+  })
+
+  it('says when the lesson contradicts itself', async () => {
+    show('visual_lab', withParams({ delta_expr: 'epsilon' }))
+    await screen.findByText(/Vi phạm/)
+    expect(screen.queryByText(/có thể sai/)).toBeNull()
+    await click('Dùng δ của chứng minh')
+    expect(screen.getByText(/Tham số của bài có thể sai/)).toBeTruthy()
+  })
+
+  const range = { min: 0.1, max: 1, step: 0.1, default: 0.5 }
+  const slide = (name: string, value: string) =>
+    fireEvent.change(screen.getByRole('slider', { name }), { target: { value } })
+  const sequence = {
+    lab: 'sequence_limit',
+    params: {
+      expr: '1/n',
+      view: 'limit',
+      limit: 0,
+      holds: true,
+      n_max: 100,
+      y_domain: [0, 1.2],
+      epsilon: range,
+      n_expr: 'floor(1/epsilon) + 1',
+    },
+  }
+
+  it('looks at the tail of a sequence', async () => {
+    const { container } = show('visual_lab', sequence)
+    await screen.findByText(/Vi phạm tại n = 1:/)
+    slide('N', '2')
+    expect(screen.getByText(/Chạm biên tại n = 2/)).toBeTruthy()
+    await click('Dùng N của chứng minh')
+    expect(screen.getByRole<HTMLInputElement>('slider', { name: 'N' }).value).toBe('3')
+    expect(screen.getByText(/App chưa xem các số hạng sau đó/)).toBeTruthy()
+    expect(container.querySelector('svg[role=img]')!.innerHTML).not.toMatch(/NaN|Infinity/)
+  })
+
+  it('looks at pairs, and at the range of the tail', async () => {
+    show('visual_lab', { ...sequence, params: { ...sequence.params, view: 'cauchy', accumulate: true, holds: false } })
+    await screen.findByText(/Vi phạm tại m = 1, n = 100/)
+    await click('Xem kết luận')
+    expect(screen.getByText(/không là dãy Cauchy/)).toBeTruthy()
+    cleanup()
+    const { expr, n_max, y_domain } = sequence.params
+    show('visual_lab', { ...sequence, params: { expr, n_max, y_domain, view: 'limsup', limsup: 0, liminf: 0 } })
+    await screen.findByText(/số lớn nhất của phần đuôi ≈ 1, số nhỏ nhất ≈ 0.01/)
+    expect(screen.queryByRole('slider', { name: 'ε' })).toBeNull()
+  })
+
+  it('compares pointwise with uniform convergence', async () => {
+    const { container } = show('visual_lab', {
+      lab: 'function_sequence',
+      params: {
+        expr: 'x^n',
+        limit_expr: '0',
+        domain: { from: 0, to: 1, open_to: true },
+        y_domain: [-0.5, 1.2],
+        n_max: 60,
+        holds: false,
+        epsilon: { min: 0.05, max: 0.9, step: 0.05, default: 0.3 },
+        sup_expr: '1',
+      },
+    })
+    await screen.findByText(/Tại x₀ = 0.5: .* từ N = 2 đến 60/)
+    slide('x₀', '0.9')
+    expect(screen.getByText(/từ N = 12 đến 60/)).toBeTruthy()
+    await click('Hội tụ đều')
+    slide('n', '60')
+    expect(screen.getByText(/ra khỏi ống tại x = 0.99:/)).toBeTruthy()
+    expect(container.querySelector('svg[role=img]')!.innerHTML).not.toMatch(/NaN|Infinity/)
+  })
+
+  it.each(['x +* 2', 'k * x'])('explains an expression it cannot read: %s', async (expr) => {
+    show('visual_lab', withParams({ expr }))
+    expect(await screen.findByText(/Không đọc được biểu thức/)).toBeTruthy()
   })
 })
 

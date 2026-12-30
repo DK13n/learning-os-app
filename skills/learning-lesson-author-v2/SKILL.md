@@ -1,10 +1,10 @@
 ---
 name: learning-lesson-author-v2
-description: Process approved class feedback into teaching_guidelines.json (slot log:guidelines) and author or revise exactly one pre-created Learning OS lesson JSON file (slot lesson:{id}, status draft) on Google Drive using 00_Write_Map.json and the 12 official visual and interactive block types strictly compliant with schema_version 1.0.0. Use when authoring the next study session lesson, fixing an invalid lesson in next.fix, or resolving a pending fix_lesson feedback decision.
+description: Process approved class feedback into teaching_guidelines.json (slot log:guidelines) and author or revise exactly one pre-created Learning OS lesson JSON file (slot lesson:{id}, status draft) on Google Drive using 00_Write_Map.json and the 13 official visual and interactive block types strictly compliant with schema_version 1.0.0. Use when authoring the next study session lesson, fixing an invalid lesson in next.fix, or resolving a pending fix_lesson feedback decision.
 ---
 # learning-lesson-author-v2
 
-Xử lý feedback lớp học vào `04_Logs/teaching_guidelines.json` (slot `log:guidelines`) và soạn hoặc sửa **đúng một** bài giảng (`02_Lessons/W{XX}/W{XX}_S{YY}_lesson.json`, slot `lesson:{id}`) trên Google Drive thông qua `00_Write_Map.json`, sử dụng 12 loại block chuẩn và tuân thủ nghiêm ngặt `schema_version: "1.0.0"` của **Learning OS**.
+Xử lý feedback lớp học vào `04_Logs/teaching_guidelines.json` (slot `log:guidelines`) và soạn hoặc sửa **đúng một** bài giảng (`02_Lessons/W{XX}/W{XX}_S{YY}_lesson.json`, slot `lesson:{id}`) trên Google Drive thông qua `00_Write_Map.json`, sử dụng 13 loại block chuẩn và tuân thủ nghiêm ngặt `schema_version: "1.0.0"` của **Learning OS**.
 
 **Công cụ cần có:** skill này không phụ thuộc agent hay MCP cụ thể. Agent phải đọc được toàn bộ Google Docs theo `file_id` và ghi đè toàn bộ nội dung file có sẵn bằng văn bản thuần, giữ nguyên `file_id`. Thiếu khả năng nào thì DỪNG và báo rõ. Không thay bằng cách tạo file mới trên Drive hay lưu file trên máy.
 
@@ -92,7 +92,7 @@ XỬ LÝ FEEDBACK LEARNING OS (làm trước khi chọn bài hoặc soạn kế 
   1. `00_Write_Map.json` (bắt buộc đọc đầu tiên).
   2. `feedback_inbox.json` (`feedback_file_id`, CHỈ ĐỌC — bỏ qua nếu `pending_feedback === 0`).
   3. `04_Logs/teaching_guidelines.json` (slot `log:guidelines` — bỏ qua nếu `pending_feedback === 0`).
-  4. `00_Project_Manifest.json` (`manifest_file_id`, CHỈ ĐỌC — bỏ qua nếu dùng `next_lesson_brief`): lấy `lesson_blueprint.structure_sections`, `enabled_block_types`, `language`, `learner_profile`, và toàn bộ `knowledge_verification_policy`.
+  4. `00_Project_Manifest.json` (`manifest_file_id`, CHỈ ĐỌC — bỏ qua nếu dùng `next_lesson_brief`, trừ khi muốn dùng `visual_lab`): lấy `lesson_blueprint.structure_sections`, `enabled_block_types`, `language`, `learner_profile`, và toàn bộ `knowledge_verification_policy`.
   5. `01_Weekly_Plans/W{XX}_plan.json` (slot `plan:{n}` tương ứng với bài học — bỏ qua nếu dùng `next_lesson_brief`): lấy `objectives`, `topic_tags`, `difficulty_level`, `is_remedial`, `estimated_minutes`.
   6. `04_Logs/content_ledger.json` (slot `log:ledger`, CHỈ ĐỌC trong skill này — bỏ qua nếu dùng `next_lesson_brief`): tránh lặp ví dụ/câu hỏi đã dùng ở các buổi trước.
   7. `04_Logs/learner_progress.json` (`progress_file_id`, CHỈ ĐỌC — bỏ qua nếu dùng `next_lesson_brief`): bỏ qua các bản ghi thử `connection-test` và `attempt_id` bắt đầu bằng `test-`.
@@ -129,18 +129,20 @@ Chọn đúng 1 slot `lesson:{id}` theo thứ tự ưu tiên sau:
    - Đọc nội dung file đích theo `file_id`. Nếu file có `file_type: "slot_placeholder"` hoặc trống: nghĩa là chưa soạn (kiểm tra `slot_key` khớp `lesson:{id}`, rồi thay toàn bộ nội dung, không giữ lại phần nào của đoạn giữ chỗ). Nếu file có nội dung nhưng JSON hỏng: sửa chính file đó trước, không chuyển sang slot khác. Nếu file đã có bài học hợp lệ (kể cả bản nháp `status: "draft"`), bỏ qua và chuyển sang slot `lesson:` kế tiếp trong `slots[]`.
    - Nếu không còn slot `lesson:` nào chưa soạn (trống hoặc là `slot_placeholder`): báo khóa học đã soạn xong, dừng và **không tự thêm buổi**.
 4. **Kiểm tra `next_lesson_brief` và kế hoạch tuần:**
-   - Nếu `next_lesson_brief` có `slot_key` đúng bài này và `weekly_plan_ready` là `true` thì dùng nó, **không mở** kế hoạch tuần, manifest hay file nào khác.
+   - Nếu `next_lesson_brief` có `slot_key` đúng bài này và `weekly_plan_ready` là `true` thì dùng nó, **không mở** kế hoạch tuần, manifest hay file nào khác. Ngoại lệ duy nhất: được đọc manifest một lần khi muốn dùng `visual_lab` (Bước 3).
    - Nếu không: đọc file kế hoạch tuần (`plan:{n}`) của bài đó. Nếu chưa soạn (đoạn giữ chỗ `slot_placeholder` hoặc trống) thì **dừng ngay và báo cần chạy `learning-weekly-planner-v2`** (tác vụ B đã xử lý trường hợp này trước khi gọi skill).
 
 ### Bước 3: Thiết kế nội dung bài giảng và kiểm chứng kiến thức
 
-1. Bám đúng các phần trong `structure_sections` (ví dụ `warmup`, `concept`, `worked_example`, `guided_practice`, `summary`) và chỉ dùng các `block_type` có trong `enabled_block_types` (thuộc 12 loại block ở Mục 5.4).
+1. Bám đúng các phần trong `structure_sections` (ví dụ `warmup`, `concept`, `worked_example`, `guided_practice`, `summary`) và chỉ dùng các `block_type` có trong `enabled_block_types` (thuộc 13 loại block ở Mục 5.4).
 2. Áp dụng đầy đủ các định hướng đang bật (`applies_to` là `"all"` hoặc `"lesson"`) đã lọc ở Bước 1.
 3. `topic_tags` của bài học là thẻ khái niệm cho toàn bộ `inline_exercises`, phải dùng `snake_case` tiếng Anh không dấu và thống nhất với kế hoạch tuần và `content_ledger.json`.
 4. Thực thi đầy đủ `knowledge_verification_policy`:
    - Đối chiếu nguồn chuẩn (`authoritative_sources`), ghi đủ `references[]` (mảng object có `title`, `source`, `url` bắt đầu bằng `http://` hoặc `https://` nếu có).
    - Nếu có công thức Toán: tự tính lại độc lập từng bước và nhân đôi mọi dấu `\\` trong JSON (`\\frac`, `\\times`).
    - Nếu có `math_graph`: viết rõ dấu nhân (`a * x^2`, không viết `ax^2`), đủ slider cho mọi tham số khác `x`.
+   - `visual_lab`: nên dùng khi bài dạy giới hạn hàm số hoặc liên tục tại một điểm (`epsilon_delta`), giới hạn dãy, dãy Cauchy, chuỗi số, limsup/liminf (`sequence_limit`), hội tụ điểm và hội tụ đều (`function_sequence`). Chỉ dùng khi `enabled_block_types` của manifest có `visual_lab`; nếu đang soạn theo `next_lesson_brief` thì đọc `00_Project_Manifest.json` một lần để biết. Không có thì dùng `math_graph` hoặc `visual_diagram`.
+   - Khi dùng `visual_lab`: đặt sau phát biểu và chứng minh, không thay chứng minh. `delta_expr`, `n_expr`, `sup_expr` phải trùng với chứng minh trong bài. Tính thử ở `epsilon.min`, `epsilon.default` và `epsilon.max` theo Mục 5.4.13.
    - Nếu có `code_exercise`: tự chạy thử `solution_code` với từng `test_cases` (dùng Python sandbox khi khả dụng hoặc kiểm tra tay từng dòng) đảm bảo vượt qua 100% test theo đúng quy ước Mục 5.4.12.
    - Nếu có `speaking_practice`: `shadowing` bắt buộc có `target_transcript`; `prompt_response` và `roleplay` tuyệt đối không ghi `target_transcript` nhưng bắt buộc có ít nhất 1 `key_phrases` nguyên văn và 1-2 `sample_answers`. Đọc lại từng câu mẫu: phải tự nhiên, trả lời đúng `prompt`, và chứa nguyên văn mọi `key_phrases` (Mục 5.4.11).
    - Nên có ít nhất 5 block tương tác trong một bài, vì app chỉ tính một ngày vào chuỗi ngày học khi học viên làm đủ 5 bài khác nhau. Không thêm bài lặp ý chỉ để đủ số.
@@ -158,7 +160,7 @@ Chọn đúng 1 slot `lesson:{id}` theo thứ tự ưu tiên sau:
 
 ---
 
-## 5. Ràng buộc JSON bắt buộc (`lesson`, `teaching_guidelines` và 12 loại block)
+## 5. Ràng buộc JSON bắt buộc (`lesson`, `teaching_guidelines` và 13 loại block)
 
 ### 5.1 Các lỗi hay gặp cần tránh
 
@@ -202,7 +204,7 @@ Chọn đúng 1 slot `lesson:{id}` theo thứ tự ưu tiên sau:
     section_id: string
     title: string
     section_type: string              // warmup | concept | worked_example | guided_practice | summary
-    blocks: Block[]                   // cả 12 loại block, mục 3
+    blocks: Block[]                   // cả 13 loại block, mục 3
   }[]
   inline_exercises: Block[]           // nên chỉ dùng 7 loại tương tác
   references: { title: string, source?: string, url?: string, note?: string }[]
@@ -369,9 +371,9 @@ Chọn đúng 1 slot `lesson:{id}` theo thứ tự ưu tiên sau:
 }
 ```
 
-### 5.4 12 loại block (chép nguyên văn từ mục 3 của `02_CHUAN_JSON.md`)
+### 5.4 13 loại block (chép nguyên văn từ mục 3 của `02_CHUAN_JSON.md`)
 
-Mọi block có `block_id: string`, `block_type` và `title?: string`. **[LỖI]** với `block_type` ngoài 12 loại dưới đây. Các trường nằm trực tiếp trong block, không bọc trong `content` hay `data`.
+Mọi block có `block_id: string`, `block_type` và `title?: string`. **[LỖI]** với `block_type` ngoài 13 loại dưới đây. Các trường nằm trực tiếp trong block, không bọc trong `content` hay `data`.
 
 #### 5.4.1 `markdown_math` (hiển thị)
 
@@ -521,7 +523,7 @@ correct_ids: string[]                 // luôn là mảng
 explanation: string
 multi_select?: boolean
 hint?: string
-media_block?: Block                   // chỉ visual_diagram, math_graph, audio_speech, code_showcase
+media_block?: Block                   // chỉ visual_diagram, math_graph, visual_lab, audio_speech, code_showcase
 ```
 
 - **[HỎNG]** `correct_ids` có ít nhất 1 phần tử và mọi phần tử phải là `id` có trong `options`. Không dùng chỉ số hay nội dung đáp án.
@@ -732,6 +734,132 @@ Mỗi test chạy riêng với trạng thái mới:
 }
 ```
 
+#### 5.4.13 `visual_lab` (hiển thị)
+
+```ts
+lab: "epsilon_delta" | "sequence_limit" | "function_sequence"
+params: object                        // theo từng lab, xem dưới
+alt_text: string                      // bắt buộc, chữ thường, không LaTeX
+tasks?: string[]                      // tối đa 5 việc cần thử, được dùng $...$
+hide_conclusion?: boolean             // true thì ẩn nút "Xem kết luận"
+caption?: string                      // chữ thường, không LaTeX
+
+Range = { min: number, max: number, step: number, default: number }
+
+// lab "epsilon_delta": 0 < |x - a| < δ thì |f(x) - limit| < ε
+params: {
+  expr: string                        // f(x), biến x
+  a: number, limit: number
+  mode: "limit" | "continuity"        // continuity: xét cả x = a
+  holds: boolean                      // phát biểu thực sự đúng hay sai
+  x_domain: [number, number], y_domain: [number, number]
+  epsilon: Range, delta: Range
+  delta_expr?: string                 // δ của chứng minh, biến epsilon
+}
+
+// lab "sequence_limit": chọn một view
+params: {
+  view: "limit" | "cauchy" | "limsup"
+  expr: string                        // số hạng a_n, biến n, bắt đầu từ n = 1
+  accumulate?: boolean                // true: xét tổng riêng s_n của các số hạng
+  n_max: số nguyên 10-500
+  y_domain: [number, number]
+  limit: number                       // chỉ và bắt buộc với view "limit"
+  holds: boolean                      // bắt buộc với "limit" và "cauchy"
+  epsilon: Range                      // bắt buộc với "limit" và "cauchy"
+  n_expr?: string                     // N của chứng minh, biến epsilon; "limit" và "cauchy"
+  limsup: number, liminf: number      // chỉ và bắt buộc với view "limsup"
+}
+
+// lab "function_sequence": so sánh hội tụ điểm và hội tụ đều
+params: {
+  expr: string                        // f_n(x), biến x và n
+  limit_expr: string                  // hàm giới hạn điểm f(x), biến x
+  domain: { from: number, to: number, open_from?: boolean, open_to?: boolean }
+  y_domain: [number, number]
+  n_max: số nguyên 5-100
+  holds: boolean                      // hội tụ có đều trên domain không
+  epsilon: Range
+  sup_expr?: string                   // giá trị đúng của sup|f_n - f|, biến n
+}
+```
+
+- Đây là mô hình dựng sẵn trong app: chỉ chọn `lab` và điền `params`, không viết code hay SVG. Không tự nghĩ ra `lab` khác.
+- Chỉ dùng khi `lesson_blueprint.enabled_block_types` có `visual_lab`. Khối này để xem, không chấm điểm và không thay cho chứng minh.
+- **[LỖI]** Mọi `Range` cần `0 < min < max`, `step > 0` và `default` nằm trong `[min, max]`. Hai số của mỗi `domain`, `x_domain`, `y_domain` phải tăng dần. `liminf` không lớn hơn `limsup`.
+- **[LỖI]** Với `epsilon_delta`, khoảng từ `a - delta.max` đến `a + delta.max` phải nằm trong `x_domain`.
+- **[LỖI]** Trong `mcq.media_block` phải có `hide_conclusion: true`, vì kết luận làm lộ đáp án.
+- **[HỎNG]** Biểu thức viết như `expr` của `math_graph`, tối đa 200 ký tự, chỉ dùng đúng các biến ghi ở trên. Viết rõ dấu nhân: `2 * n * x`. Hàm từng khúc: `x >= 0 ? 1 : 0`. Không dùng LaTeX; app tự hiện thành công thức. Số hạng phải có giá trị với mọi `n` từ 1 đến `n_max`.
+- **Sai kiến thức nếu làm sai:** `holds` phải là sự thật đã chứng minh, không suy từ hình. Khi `holds` là `false`, `epsilon.default` phải là một ε mà không δ hay N nào đạt được.
+- **Quy ước là `n >= N`**, dấu `<` là nhỏ hơn hẳn. Với `1/n` phải viết `floor(1/epsilon) + 1`; `ceil(1/epsilon)` sai khi ε = 0.5.
+- `delta_expr` nên cho kết quả từ 0 đến `delta.max`, và `n_expr` nên cho kết quả không quá `n_max / 2`, với mọi ε trên thanh trượt. Vượt quá thì app không dùng được giá trị đó.
+- Chọn `y_domain` đủ chứa dải ε và đồ thị. `view: "limsup"` chỉ dùng cho dãy bị chặn.
+- Hàm Dirichlet và Thomae không dùng được với khối này, vì máy không phân biệt số hữu tỷ và vô tỷ.
+
+```json
+{
+  "block_id": "lab1",
+  "block_type": "visual_lab",
+  "lab": "epsilon_delta",
+  "title": "Giới hạn của $x^2$ tại 2",
+  "params": {
+    "expr": "x^2",
+    "a": 2,
+    "limit": 4,
+    "mode": "limit",
+    "holds": true,
+    "x_domain": [0, 4],
+    "y_domain": [0, 10],
+    "epsilon": { "min": 0.1, "max": 3, "step": 0.1, "default": 1 },
+    "delta": { "min": 0.01, "max": 1.5, "step": 0.01, "default": 1 },
+    "delta_expr": "min(1, epsilon / 5)"
+  },
+  "tasks": ["Giữ $\\varepsilon = 1$, tìm một $\\delta$ không còn điểm vi phạm."],
+  "alt_text": "Parabol với dải epsilon quanh 4 và dải delta quanh 2"
+}
+```
+
+```json
+{
+  "block_id": "lab2",
+  "block_type": "visual_lab",
+  "lab": "sequence_limit",
+  "title": "Tổng điều hòa có phải dãy Cauchy?",
+  "params": {
+    "view": "cauchy",
+    "expr": "1/n",
+    "accumulate": true,
+    "holds": false,
+    "n_max": 200,
+    "y_domain": [0, 7],
+    "epsilon": { "min": 0.1, "max": 1, "step": 0.05, "default": 0.5 }
+  },
+  "tasks": ["So sánh $s_{2N}$ với $s_N$. Vì sao hình chưa đủ để kết luận?"],
+  "alt_text": "Tổng riêng của chuỗi điều hòa tăng chậm dần nhưng không dừng"
+}
+```
+
+```json
+{
+  "block_id": "lab3",
+  "block_type": "visual_lab",
+  "lab": "function_sequence",
+  "title": "$x^n$ trên $[0, 1)$",
+  "params": {
+    "expr": "x^n",
+    "limit_expr": "0",
+    "domain": { "from": 0, "to": 1, "open_to": true },
+    "y_domain": [-0.5, 1.2],
+    "n_max": 60,
+    "holds": false,
+    "epsilon": { "min": 0.05, "max": 0.9, "step": 0.05, "default": 0.3 },
+    "sup_expr": "1"
+  },
+  "tasks": ["Có $n$ nào đưa cả đồ thị vào trong ống không?"],
+  "alt_text": "Các đường x mũ n, luôn có phần gần 1 nằm ngoài ống epsilon"
+}
+```
+
 ---
 
 ## 6. Danh sách kiểm tra trước và sau khi ghi
@@ -743,10 +871,11 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 3. Đủ mọi trường bắt buộc ở mục 5.2 (hoặc 5.3) và mục 5.4, đúng tên từng chữ (`learning_objectives` trong `lesson`, `qa_metadata` có mặt với `status: "draft"`, `qa_score: 0`, `checks_passed: []`)?
 4. Không có `null` ở bất kỳ đâu?
 5. Số không nằm trong ngoặc kép; đáp án và `expected_output` là chuỗi?
-6. Mọi giá trị enum đúng từng chữ, `block_type` thuộc 12 loại cho phép và nằm trong `enabled_block_types`?
+6. Mọi giá trị enum đúng từng chữ, `block_type` thuộc 13 loại cho phép và nằm trong `enabled_block_types`?
 7. Mọi dấu `\` của LaTeX đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
 8. Không có `block_id` hoặc `id` con bị trùng; `correct_ids`, `correct_order`, `{{id}}` đều trỏ tới ID có thật; giữ nguyên mọi ID cũ nếu đang sửa bài?
 9. `expr` của `math_graph` có dấu nhân rõ ràng và đủ slider? `solution_code` của `code_exercise` đã qua mọi test?
+   Mỗi `visual_lab` đã tính thử biểu thức, `holds` đúng sự thật, `Range` hợp lệ, và có `hide_conclusion: true` nếu nằm trong `mcq.media_block`?
    Mỗi `speaking_practice` kiểu `prompt_response` hoặc `roleplay` có `sample_answers`, và mỗi câu mẫu chứa nguyên văn mọi `key_phrases`?
 10. `file_id` lấy từ `00_Write_Map.json`, đúng slot (`lesson:{id}` hoặc `log:guidelines`), đúng loại file; `lesson_id`, `week_number`, `session_number` khớp slot?
 11. File không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?

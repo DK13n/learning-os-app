@@ -40,6 +40,7 @@ Khi skill trong repo thay đổi, hãy cài lại bản mới ở **mọi** nơi
 
 | Ngày | Skill cần cài lại | Thay đổi |
 |---|---|---|
+| 2026-12-31 | `learning-project-architect-v2`, `learning-lesson-author-v2`, `learning-exercise-builder-v2`, `learning-qa-publisher-v2` | Thêm khối `visual_lab` (mô hình giới hạn, dãy số, hội tụ đều). **Chỉ cài sau khi app có khối này đã phát hành** |
 | 2026-12-31 | `learning-guide-v2` | Skill mới: hướng dẫn từng bước |
 | 2026-12-31 | `learning-qa-publisher-v2`, `learning-exercise-builder-v2`, `learning-pipeline-orchestrator-v2` | Gộp các lịch B2 đến B5 và gửi email thành một lệnh chạy tiếp; mỗi lớp còn 4 lịch. Tắt bộ lịch cũ trước khi bật bộ mới |
 | 2026-12-30 | `learning-lesson-author-v2`, `learning-exercise-builder-v2`, `learning-qa-publisher-v2` | Bài nói trả lời tự do phải có câu mẫu `sample_answers` |

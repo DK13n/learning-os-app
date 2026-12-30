@@ -158,6 +158,22 @@ const blocks: Record<string, Json> = {
     functions: [{ expr: 'x', label: 'f' }],
     vectors: [{ from: [0, 0], to: [1, 1] }],
   },
+  visual_lab: {
+    lab: 'epsilon_delta',
+    params: {
+      expr: 'x',
+      a: 0,
+      limit: 0,
+      mode: 'limit',
+      holds: true,
+      x_domain: [-1, 1],
+      y_domain: [-1, 1],
+      epsilon: { min: 0.1, max: 1, step: 0.1, default: 1 },
+      delta: { min: 0.1, max: 1, step: 0.1, default: 1 },
+      delta_expr: 'epsilon',
+    },
+    alt_text: 'lab',
+  },
   audio_speech: { lang: 'en-US', text: 'Hi', dialogue_turns: [{ speaker: 'A', text: 'Hi' }] },
   code_showcase: { language: 'python', code: 'x = 1', annotations: [{ line: 1, note: 'assign' }] },
   mcq: {

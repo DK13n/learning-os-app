@@ -27,13 +27,34 @@ export function toMathJs(source: string): string {
   return text.trim()
 }
 
+/** The right-hand side of `f(x) = sin(x)`; other expressions unchanged. */
+const bodyOf = (expr: string) =>
+  toMathJs(expr).replace(/^\s*(?:y|[a-zA-Z]\w*\s*\(\s*x\s*\))\s*=/, '')
+
 /** Compiles a plotted expression such as `a * x^2` or `f(x) = sin(x)`; throws if unreadable. */
 export function compileFunction(expr: string): (scope: Record<string, number>) => number {
-  const body = toMathJs(expr).replace(/^\s*(?:y|[a-zA-Z]\w*\s*\(\s*x\s*\))\s*=/, '')
-  const code: EvalFunction = parse(body).compile()
+  const code: EvalFunction = parse(bodyOf(expr)).compile()
   return (scope) => {
     const value: unknown = code.evaluate({ ...extras, ...scope })
     return typeof value === 'number' ? value : NaN
+  }
+}
+
+/** The expression as people write it, `ax^2` for `a * x^2`; undefined if unreadable. */
+export function toLatex(expr: string): string | undefined {
+  try {
+    return parse(bodyOf(expr))
+      .toTex({ parenthesis: 'auto', implicit: 'hide' })
+      // A dot stays only in front of a number: 2 · 3, but 2x.
+      .replace(/\\cdot(?=\s*\{*\s*[a-zA-Z\\])/g, ' ')
+      .replace(/\\text\{if \}/g, '\\text{nếu }')
+      .replace(/\\text\{otherwise\}/g, '\\text{còn lại}')
+      .replace(/\\epsilon/g, '\\varepsilon')
+      .replace(/\\mathrm\{ln\}/g, '\\ln')
+      .replace(/\\_(\w+)/g, '_{$1}')
+      .trim()
+  } catch {
+    return undefined
   }
 }
 

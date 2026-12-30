@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-/** Zod mirror of the 12 block interfaces in docs/JSON_SCHEMAS.md. */
+/** Zod mirror of the 13 block interfaces in docs/JSON_SCHEMAS.md. */
 
 const base = <T extends string>(blockType: T) => ({
   block_id: z.string(),
@@ -74,6 +74,92 @@ export const mathGraphBlockSchema = z
   })
   .passthrough()
 
+const rangeSchema = z
+  .object({ min: z.number(), max: z.number(), step: z.number(), default: z.number() })
+  .passthrough()
+
+const labExprSchema = z.string().min(1).max(200)
+
+const visualLab = <L extends string, P extends z.ZodType>(lab: L, params: P) =>
+  z
+    .object({
+      ...base('visual_lab'),
+      lab: z.literal(lab),
+      params,
+      tasks: z.array(z.string()).max(5).optional(),
+      hide_conclusion: z.boolean().optional(),
+      caption: z.string().optional(),
+      alt_text: z.string(),
+    })
+    .passthrough()
+
+const epsilonDeltaSchema = visualLab(
+  'epsilon_delta',
+  z
+    .object({
+      expr: labExprSchema,
+      a: z.number(),
+      limit: z.number(),
+      mode: z.enum(['limit', 'continuity']),
+      holds: z.boolean(),
+      x_domain: pointTuple,
+      y_domain: pointTuple,
+      epsilon: rangeSchema,
+      delta: rangeSchema,
+      delta_expr: labExprSchema.optional(),
+    })
+    .passthrough(),
+)
+
+const sequence = {
+  expr: labExprSchema,
+  accumulate: z.boolean().optional(),
+  n_max: z.number().int().min(10).max(500),
+  y_domain: pointTuple,
+}
+const tailClaim = { holds: z.boolean(), epsilon: rangeSchema, n_expr: labExprSchema.optional() }
+
+const sequenceLimitSchema = visualLab(
+  'sequence_limit',
+  z.discriminatedUnion('view', [
+    z.object({ view: z.literal('limit'), ...sequence, ...tailClaim, limit: z.number() }).passthrough(),
+    z.object({ view: z.literal('cauchy'), ...sequence, ...tailClaim }).passthrough(),
+    z
+      .object({ view: z.literal('limsup'), ...sequence, limsup: z.number(), liminf: z.number() })
+      .passthrough(),
+  ]),
+)
+
+const functionSequenceSchema = visualLab(
+  'function_sequence',
+  z
+    .object({
+      expr: labExprSchema,
+      limit_expr: labExprSchema,
+      domain: z
+        .object({
+          from: z.number(),
+          to: z.number(),
+          open_from: z.boolean().optional(),
+          open_to: z.boolean().optional(),
+        })
+        .passthrough(),
+      y_domain: pointTuple,
+      n_max: z.number().int().min(5).max(100),
+      holds: z.boolean(),
+      epsilon: rangeSchema,
+      sup_expr: labExprSchema.optional(),
+    })
+    .passthrough(),
+)
+
+/** A model built into the app, see docs/VISUAL_LAB_SPEC.md. Lessons choose it and set its parameters. */
+export const visualLabBlockSchema = z.discriminatedUnion('lab', [
+  epsilonDeltaSchema,
+  sequenceLimitSchema,
+  functionSequenceSchema,
+])
+
 export const audioSpeechBlockSchema = z
   .object({
     ...base('audio_speech'),
@@ -113,6 +199,7 @@ export const mcqBlockSchema = z
       .discriminatedUnion('block_type', [
         visualDiagramBlockSchema,
         mathGraphBlockSchema,
+        visualLabBlockSchema,
         audioSpeechBlockSchema,
         codeShowcaseBlockSchema,
       ])
@@ -252,6 +339,7 @@ export const blockSchema = z.discriminatedUnion('block_type', [
   markdownMathBlockSchema,
   visualDiagramBlockSchema,
   mathGraphBlockSchema,
+  visualLabBlockSchema,
   audioSpeechBlockSchema,
   codeShowcaseBlockSchema,
   ...interactiveBlockSchema.options,
@@ -262,6 +350,9 @@ export type InteractiveBlock = z.infer<typeof interactiveBlockSchema>
 export type MarkdownMathBlock = z.infer<typeof markdownMathBlockSchema>
 export type VisualDiagramBlock = z.infer<typeof visualDiagramBlockSchema>
 export type MathGraphBlock = z.infer<typeof mathGraphBlockSchema>
+export type VisualLabBlock = z.infer<typeof visualLabBlockSchema>
+/** One of the models, by name. */
+export type LabBlock<L extends VisualLabBlock['lab']> = Extract<VisualLabBlock, { lab: L }>
 export type AudioSpeechBlock = z.infer<typeof audioSpeechBlockSchema>
 export type CodeShowcaseBlock = z.infer<typeof codeShowcaseBlockSchema>
 export type McqBlock = z.infer<typeof mcqBlockSchema>

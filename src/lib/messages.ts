@@ -84,6 +84,7 @@ export const allBlockLabels: Record<BlockType, string> = {
   markdown_math: 'Nội dung',
   visual_diagram: 'Sơ đồ',
   math_graph: 'Đồ thị',
+  visual_lab: 'Mô hình',
   audio_speech: 'Bài nghe',
   code_showcase: 'Code mẫu',
 }

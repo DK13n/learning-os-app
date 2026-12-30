@@ -1,7 +1,7 @@
 # Đặc tả: Kho online và file tạo sẵn cho Gemini
 
 - **Trạng thái:** đã đạt Giai đoạn 0 và Giai đoạn 1. Code Giai đoạn 2 nằm trong `worker/`, mới kiểm thử trên máy. Ngày soạn: 2026-12-29.
-- **Quan hệ với tài liệu khác:** khi triển khai, tài liệu này thay các phần nêu ở [mục 11](#11-tài-liệu-phải-sửa-khi-triển-khai). Trước đó, `SPEC.md` và `GEMINI_JSON_STANDARD.md` vẫn có hiệu lực. Nội dung bên trong bài học, bài tập và 12 loại block **không đổi**.
+- **Quan hệ với tài liệu khác:** khi triển khai, tài liệu này thay các phần nêu ở [mục 11](#11-tài-liệu-phải-sửa-khi-triển-khai). Trước đó, `SPEC.md` và `GEMINI_JSON_STANDARD.md` vẫn có hiệu lực. Nội dung bên trong bài học, bài tập và 13 loại block **không đổi**.
 
 > **Lớp riêng tư** dùng chung `course_plan.json`, `00_Write_Map.json` và bộ skill `-v2`, nhưng trình duyệt làm phần việc của Worker khi app đang mở. Xem `SPEC.md` mục 3.5. Sửa `worker/src/content/` là sửa cho cả hai.
 

@@ -130,7 +130,7 @@ Dùng cùng một thẻ cho cùng một khái niệm ở mọi file. App tính �
   }
   lesson_blueprint: {
     structure_sections: string[], target_duration_minutes: number
-    enabled_block_types: BlockType[]  // chỉ 12 giá trị ở mục 3
+    enabled_block_types: BlockType[]  // chỉ 13 giá trị ở mục 3
     exercise_groups: { slug: string, title: string, description?: string, preferred_block_types?: BlockType[] }[]
   }
   knowledge_verification_policy: {
@@ -429,7 +429,7 @@ Dùng cùng một thẻ cho cùng một khái niệm ở mọi file. App tính �
     section_id: string
     title: string
     section_type: string              // warmup | concept | worked_example | guided_practice | summary
-    blocks: Block[]                   // cả 12 loại block, mục 3
+    blocks: Block[]                   // cả 13 loại block, mục 3
   }[]
   inline_exercises: Block[]           // nên chỉ dùng 7 loại tương tác
   references: { title: string, source?: string, url?: string, note?: string }[]
@@ -764,9 +764,9 @@ Bản trống khi lập lớp (`mastery_by_concept` là `{}`, không phải `[]`
 
 ---
 
-## 3. 12 loại block
+## 3. 13 loại block
 
-Mọi block có `block_id: string`, `block_type` và `title?: string`. **[LỖI]** với `block_type` ngoài 12 loại dưới đây. Các trường nằm trực tiếp trong block, không bọc trong `content` hay `data`.
+Mọi block có `block_id: string`, `block_type` và `title?: string`. **[LỖI]** với `block_type` ngoài 13 loại dưới đây. Các trường nằm trực tiếp trong block, không bọc trong `content` hay `data`.
 
 ### 3.1 `markdown_math` (hiển thị)
 
@@ -916,7 +916,7 @@ correct_ids: string[]                 // luôn là mảng
 explanation: string
 multi_select?: boolean
 hint?: string
-media_block?: Block                   // chỉ visual_diagram, math_graph, audio_speech, code_showcase
+media_block?: Block                   // chỉ visual_diagram, math_graph, visual_lab, audio_speech, code_showcase
 ```
 
 - **[HỎNG]** `correct_ids` có ít nhất 1 phần tử và mọi phần tử phải là `id` có trong `options`. Không dùng chỉ số hay nội dung đáp án.
@@ -1127,6 +1127,132 @@ Mỗi test chạy riêng với trạng thái mới:
 }
 ```
 
+### 3.13 `visual_lab` (hiển thị)
+
+```ts
+lab: "epsilon_delta" | "sequence_limit" | "function_sequence"
+params: object                        // theo từng lab, xem dưới
+alt_text: string                      // bắt buộc, chữ thường, không LaTeX
+tasks?: string[]                      // tối đa 5 việc cần thử, được dùng $...$
+hide_conclusion?: boolean             // true thì ẩn nút "Xem kết luận"
+caption?: string                      // chữ thường, không LaTeX
+
+Range = { min: number, max: number, step: number, default: number }
+
+// lab "epsilon_delta": 0 < |x - a| < δ thì |f(x) - limit| < ε
+params: {
+  expr: string                        // f(x), biến x
+  a: number, limit: number
+  mode: "limit" | "continuity"        // continuity: xét cả x = a
+  holds: boolean                      // phát biểu thực sự đúng hay sai
+  x_domain: [number, number], y_domain: [number, number]
+  epsilon: Range, delta: Range
+  delta_expr?: string                 // δ của chứng minh, biến epsilon
+}
+
+// lab "sequence_limit": chọn một view
+params: {
+  view: "limit" | "cauchy" | "limsup"
+  expr: string                        // số hạng a_n, biến n, bắt đầu từ n = 1
+  accumulate?: boolean                // true: xét tổng riêng s_n của các số hạng
+  n_max: số nguyên 10-500
+  y_domain: [number, number]
+  limit: number                       // chỉ và bắt buộc với view "limit"
+  holds: boolean                      // bắt buộc với "limit" và "cauchy"
+  epsilon: Range                      // bắt buộc với "limit" và "cauchy"
+  n_expr?: string                     // N của chứng minh, biến epsilon; "limit" và "cauchy"
+  limsup: number, liminf: number      // chỉ và bắt buộc với view "limsup"
+}
+
+// lab "function_sequence": so sánh hội tụ điểm và hội tụ đều
+params: {
+  expr: string                        // f_n(x), biến x và n
+  limit_expr: string                  // hàm giới hạn điểm f(x), biến x
+  domain: { from: number, to: number, open_from?: boolean, open_to?: boolean }
+  y_domain: [number, number]
+  n_max: số nguyên 5-100
+  holds: boolean                      // hội tụ có đều trên domain không
+  epsilon: Range
+  sup_expr?: string                   // giá trị đúng của sup|f_n - f|, biến n
+}
+```
+
+- Đây là mô hình dựng sẵn trong app: chỉ chọn `lab` và điền `params`, không viết code hay SVG. Không tự nghĩ ra `lab` khác.
+- Chỉ dùng khi `lesson_blueprint.enabled_block_types` có `visual_lab`. Khối này để xem, không chấm điểm và không thay cho chứng minh.
+- **[LỖI]** Mọi `Range` cần `0 < min < max`, `step > 0` và `default` nằm trong `[min, max]`. Hai số của mỗi `domain`, `x_domain`, `y_domain` phải tăng dần. `liminf` không lớn hơn `limsup`.
+- **[LỖI]** Với `epsilon_delta`, khoảng từ `a - delta.max` đến `a + delta.max` phải nằm trong `x_domain`.
+- **[LỖI]** Trong `mcq.media_block` phải có `hide_conclusion: true`, vì kết luận làm lộ đáp án.
+- **[HỎNG]** Biểu thức viết như `expr` của `math_graph`, tối đa 200 ký tự, chỉ dùng đúng các biến ghi ở trên. Viết rõ dấu nhân: `2 * n * x`. Hàm từng khúc: `x >= 0 ? 1 : 0`. Không dùng LaTeX; app tự hiện thành công thức. Số hạng phải có giá trị với mọi `n` từ 1 đến `n_max`.
+- **Sai kiến thức nếu làm sai:** `holds` phải là sự thật đã chứng minh, không suy từ hình. Khi `holds` là `false`, `epsilon.default` phải là một ε mà không δ hay N nào đạt được.
+- **Quy ước là `n >= N`**, dấu `<` là nhỏ hơn hẳn. Với `1/n` phải viết `floor(1/epsilon) + 1`; `ceil(1/epsilon)` sai khi ε = 0.5.
+- `delta_expr` nên cho kết quả từ 0 đến `delta.max`, và `n_expr` nên cho kết quả không quá `n_max / 2`, với mọi ε trên thanh trượt. Vượt quá thì app không dùng được giá trị đó.
+- Chọn `y_domain` đủ chứa dải ε và đồ thị. `view: "limsup"` chỉ dùng cho dãy bị chặn.
+- Hàm Dirichlet và Thomae không dùng được với khối này, vì máy không phân biệt số hữu tỷ và vô tỷ.
+
+```json
+{
+  "block_id": "lab1",
+  "block_type": "visual_lab",
+  "lab": "epsilon_delta",
+  "title": "Giới hạn của $x^2$ tại 2",
+  "params": {
+    "expr": "x^2",
+    "a": 2,
+    "limit": 4,
+    "mode": "limit",
+    "holds": true,
+    "x_domain": [0, 4],
+    "y_domain": [0, 10],
+    "epsilon": { "min": 0.1, "max": 3, "step": 0.1, "default": 1 },
+    "delta": { "min": 0.01, "max": 1.5, "step": 0.01, "default": 1 },
+    "delta_expr": "min(1, epsilon / 5)"
+  },
+  "tasks": ["Giữ $\\varepsilon = 1$, tìm một $\\delta$ không còn điểm vi phạm."],
+  "alt_text": "Parabol với dải epsilon quanh 4 và dải delta quanh 2"
+}
+```
+
+```json
+{
+  "block_id": "lab2",
+  "block_type": "visual_lab",
+  "lab": "sequence_limit",
+  "title": "Tổng điều hòa có phải dãy Cauchy?",
+  "params": {
+    "view": "cauchy",
+    "expr": "1/n",
+    "accumulate": true,
+    "holds": false,
+    "n_max": 200,
+    "y_domain": [0, 7],
+    "epsilon": { "min": 0.1, "max": 1, "step": 0.05, "default": 0.5 }
+  },
+  "tasks": ["So sánh $s_{2N}$ với $s_N$. Vì sao hình chưa đủ để kết luận?"],
+  "alt_text": "Tổng riêng của chuỗi điều hòa tăng chậm dần nhưng không dừng"
+}
+```
+
+```json
+{
+  "block_id": "lab3",
+  "block_type": "visual_lab",
+  "lab": "function_sequence",
+  "title": "$x^n$ trên $[0, 1)$",
+  "params": {
+    "expr": "x^n",
+    "limit_expr": "0",
+    "domain": { "from": 0, "to": 1, "open_to": true },
+    "y_domain": [-0.5, 1.2],
+    "n_max": 60,
+    "holds": false,
+    "epsilon": { "min": 0.05, "max": 0.9, "step": 0.05, "default": 0.3 },
+    "sup_expr": "1"
+  },
+  "tasks": ["Có $n$ nào đưa cả đồ thị vào trong ống không?"],
+  "alt_text": "Các đường x mũ n, luôn có phần gần 1 nằm ngoài ống epsilon"
+}
+```
+
 ---
 
 ## 4. Quy trình ghi file
@@ -1195,6 +1321,7 @@ Trường `updated_at` của mục nào phải dùng thời điểm ghi thật. 
 | `mcq`, `fill_blank`, `ordering` | `hint: ""` | `hints` |
 | `markdown_math` | `markdown` | `content`, `text` |
 | `visual_diagram` | `diagram_engine`, `code`, `alt_text` | `engine`, `mermaid`, `alt` |
+| `visual_lab` | `lab`, `params`, `limit_expr` | `model`, `config`, `limit_function` |
 | `audio_speech`, `speaking_practice` | `lang` | `language` |
 | `code_showcase`, `code_exercise` | `language` | `lang` |
 
@@ -1213,6 +1340,7 @@ Skill phải tự kiểm tra và sửa cho đến khi mọi câu đều đúng. 
 7. Mọi dấu `\` của LaTeX đã nhân đôi?
 8. Không có ID trùng; `correct_ids`, `correct_order`, `{{id}}` đều trỏ tới ID có thật?
 9. `expr` của đồ thị có dấu nhân rõ ràng và đủ slider? `solution_code` đã qua mọi test?
+   Mỗi `visual_lab` đã tính thử biểu thức, `holds` đúng sự thật, `Range` hợp lệ, và có `hide_conclusion: true` nếu nằm trong `mcq.media_block`?
 10. File ID là ID thật trên Drive, các giá trị ở mục 4.3 khớp nhau?
 11. Registry được ghi sau cùng, `revision` đã tăng, `updated_at` của mục thay đổi đã đổi?
 12. Sau khi ghi, đọc lại file từ Drive và kiểm tra lại câu 1?

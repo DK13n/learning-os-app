@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Block } from '../../../src/schemas/blocks'
+import type { Block, LabBlock, VisualLabBlock } from '../../../src/schemas/blocks'
 import {
   exerciseBankSchema,
   lessonSchema,
@@ -71,6 +71,45 @@ function read<T>(text: string, schema: z.ZodType<T>, slotKey?: string): Read<T> 
 
 const duplicates = (ids: string[]) => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))]
 
+type Range = LabBlock<'epsilon_delta'>['params']['epsilon']
+
+/** Parameters a model cannot be drawn with. Expressions are not run: they would not fit in the CPU limit. */
+function labIssues(block: VisualLabBlock, path: string): FileIssue[] {
+  const issues: FileIssue[] = []
+  const issue = (field: string, message: string) =>
+    issues.push({ path: `${path}.params.${field}`, message })
+  const ascending = (field: string, from: number, to: number) => {
+    if (from >= to) issue(field, 'Số đầu phải nhỏ hơn số sau')
+  }
+  const range = (field: string, { min, max, step, default: start }: Range) => {
+    if (!(min > 0 && min < max && step > 0)) issue(field, 'Cần 0 < min < max và step > 0')
+    else if (start < min || start > max) issue(field, 'default phải nằm trong [min, max]')
+  }
+  ascending('y_domain', ...block.params.y_domain)
+  switch (block.lab) {
+    case 'epsilon_delta': {
+      const { a, epsilon, delta, x_domain: x } = block.params
+      ascending('x_domain', ...x)
+      range('epsilon', epsilon)
+      range('delta', delta)
+      if (a - delta.max < x[0] || a + delta.max > x[1]) {
+        issue('delta', 'Khoảng từ a - max đến a + max phải nằm trong x_domain')
+      }
+      break
+    }
+    case 'sequence_limit':
+      if (block.params.view !== 'limsup') range('epsilon', block.params.epsilon)
+      else if (block.params.liminf > block.params.limsup) {
+        issue('liminf', 'Không được lớn hơn limsup')
+      }
+      break
+    case 'function_sequence':
+      ascending('domain', block.params.domain.from, block.params.domain.to)
+      range('epsilon', block.params.epsilon)
+  }
+  return issues
+}
+
 /** Mistakes the schema cannot see: repeated IDs and answers that point nowhere. */
 function blockIssues(block: Block, path: string): FileIssue[] {
   const issues: FileIssue[] = []
@@ -93,6 +132,13 @@ function blockIssues(block: Block, path: string): FileIssue[] {
       if (!block.correct_ids.length) {
         issues.push({ path: `${path}.correct_ids`, message: 'Cần ít nhất một đáp án đúng' })
       }
+      if (block.media_block?.block_type === 'visual_lab') {
+        issues.push(...labIssues(block.media_block, `${path}.media_block`))
+        if (!block.media_block.hide_conclusion) {
+          const message = 'Phải là true, vì kết luận của mô hình làm lộ đáp án'
+          issues.push({ path: `${path}.media_block.hide_conclusion`, message })
+        }
+      }
       break
     case 'fill_blank': {
       unique('blanks', block.blanks)
@@ -105,6 +151,9 @@ function blockIssues(block: Block, path: string): FileIssue[] {
       }
       break
     }
+    case 'visual_lab':
+      issues.push(...labIssues(block, path))
+      break
     case 'matching':
       unique('pairs', block.pairs)
       break

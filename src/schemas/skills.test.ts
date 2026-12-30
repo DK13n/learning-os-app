@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { saysPhrase } from '../lib/grading/text'
-import { speakingPracticeBlockSchema } from './blocks'
+import { speakingPracticeBlockSchema, visualLabBlockSchema } from './blocks'
+import { blockTypeSchema } from './common'
 
 /** The skills carry their own copy of the standard, so that they work in Gemini and any other agent. */
 const standard = 'docs/gemini/02_CHUAN_JSON.md'
@@ -11,12 +12,13 @@ const copies = [
   'skills/learning-exercise-builder-v2/SKILL.md',
 ]
 
-const speakingSection = (path: string) => {
+const sectionOf = (type: string, path: string) => {
   const text = readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
-  const section = /^#+ [\d.]+ `speaking_practice`.*\n([\s\S]+?)^#/m.exec(text)?.[1]
-  if (!section) throw new Error(`No speaking_practice section in ${path}`)
+  const section = new RegExp(`^#+ [\\d.]+ \`${type}\`.*\\n([\\s\\S]+?)^(?:#|---$)`, 'm').exec(text)?.[1]
+  if (!section) throw new Error(`No ${type} section in ${path}`)
   return section
 }
+const speakingSection = (path: string) => sectionOf('speaking_practice', path)
 
 it.each(copies)('%s has the same rules for speaking exercises', (path) => {
   expect(speakingSection(path)).toBe(speakingSection(standard))
@@ -33,6 +35,31 @@ it('gives an example that follows its own rules', () => {
 
 it.each([...copies.slice(1), 'skills/learning-qa-publisher-v2/SKILL.md'])('%s asks for model answers', (path) => {
   expect(readFileSync(path, 'utf8')).toContain('có `sample_answers`, và mỗi câu mẫu')
+})
+
+describe('visual_lab', () => {
+  const section = sectionOf('visual_lab', standard)
+  const examples = [...section.matchAll(/```json\n([\s\S]+?)```/g)].map(([, json]) => JSON.parse(json!))
+
+  it.each(copies)('%s has the same rules', (path) => {
+    // Exercises use it only inside a question, so that skill leaves out the examples.
+    const expected = path.includes('exercise-builder') ? section.slice(0, section.indexOf('```json')) : section
+    expect(sectionOf('visual_lab', path).trim()).toBe(expected.trim())
+  })
+
+  it('gives one valid example of each model', () => {
+    for (const example of examples) expect(visualLabBlockSchema.parse(example)).toEqual(example)
+    expect(examples.map((example) => example.lab)).toEqual(
+      visualLabBlockSchema.options.map((option) => option.shape.lab.value),
+    )
+  })
+
+  it.each([...copies.slice(1), 'skills/learning-qa-publisher-v2/SKILL.md'])('%s checks it before writing', (path) =>
+    expect(readFileSync(path, 'utf8')).toContain('Mỗi `visual_lab` đã tính thử biểu thức'))
+})
+
+it.each([standard, copies[0]!, copies[1]!])('%s describes every block type', (path) => {
+  for (const type of blockTypeSchema.options) expect(sectionOf(type, path)).toBeTruthy()
 })
 
 /** One command runs again and again until a lesson is done, so the skills must agree on it. */

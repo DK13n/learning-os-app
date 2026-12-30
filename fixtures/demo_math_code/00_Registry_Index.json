@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "file_type": "registry_index",
   "project_id": "demo-math-code",
-  "revision": 2,
-  "updated_at": "2026-12-26T00:05:00Z",
+  "revision": 4,
+  "updated_at": "2026-12-31T01:00:00Z",
   "manifest_file_id": "DEMO_MANIFEST_MC",
   "current_week": 1,
   "weeks": [
@@ -18,7 +18,7 @@
           "session_number": 1,
           "title": "Quadratic Functions & Vertex Formula",
           "file_id": "DEMO_W01_S01_MC",
-          "updated_at": "2026-12-26T00:05:00Z",
+          "updated_at": "2026-12-31T01:00:00Z",
           "status": "published",
           "difficulty": 4,
           "estimated_minutes": 30
