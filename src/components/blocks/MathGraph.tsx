@@ -100,7 +100,7 @@ export default function MathGraph({ block }: { block: MathGraphBlock }) {
   })
 
   return (
-    <figure className="@container rounded-2xl border border-line bg-card p-4">
+    <figure className="@container panel p-4">
       {block.title && <h3 className="mb-3 font-semibold">{block.title}</h3>}
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}

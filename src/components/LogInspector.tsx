@@ -1,16 +1,20 @@
+import { ChevronRight } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { blockTypeLabels, errorMessage, formatDateTime, tagLabel, weekdayLabel } from '../lib/messages'
+import { blockTypeLabels, errorMessage, tagLabel, timeAgo } from '../lib/messages'
+import { auditTitle, lessonTitle, taskTime, taskTitle } from '../lib/plainNames'
+import { practiceGroups } from '../lib/practice'
 import { useAuthState } from '../lib/sync'
 import type { ClassroomView } from '../lib/useClassroom'
-import type { FileProblem } from '../services/cache/db'
+import type { FileProblem as Problem } from '../services/cache/db'
 import { useCloudAccount } from '../services/cloud/account'
-import { hasSession, syncsProgress } from '../services/drive/progressSync'
+import { hasSession } from '../services/drive/progressSync'
 import { fetchLogs } from '../services/drive/classroomSync'
+import { FileProblem } from './FileProblem'
 import { Badge, ErrorNote } from './ui'
 
 const RECENT = 10
 
-/** Read-only look at the files in 04_Logs. */
+/** What was studied, and for the owner how the lessons are made. */
 export function LogInspector({ view }: { view: ClassroomView }) {
   const { classroom, registry, logs } = view
   const { id, mode } = classroom
@@ -21,7 +25,7 @@ export function LogInspector({ view }: { view: ClassroomView }) {
   const isAllowed = classroom.cloud?.role !== 'learner'
   const isReachable =
     isAllowed && (mode === 'cloud' ? hasSession(classroom) : mode !== 'google' || auth === 'connected')
-  const [problems, setProblems] = useState<FileProblem[]>([])
+  const [problems, setProblems] = useState<Problem[]>([])
   const [error, setError] = useState<unknown>()
 
   useEffect(() => {
@@ -43,36 +47,39 @@ export function LogInspector({ view }: { view: ClassroomView }) {
   /** What to say about a file that is not on this device. */
   const absent = (filename: string) => {
     const problem = problems.find((p) => p.filename === filename)
-    if (problem) {
-      return (
-        <ErrorNote>
-          {problem.issues.map((issue, i) => (
-            <p key={i}>
-              {issue.path && <code>{issue.path}: </code>}
-              {issue.message}
-            </p>
-          ))}
-        </ErrorNote>
-      )
-    }
+    if (problem) return <FileProblem problem={problem} />
     if (error !== undefined) return <ErrorNote>{errorMessage(error)}</ErrorNote>
-    return <p className="text-muted">Chưa tải file này.</p>
+    return <p className="text-muted">Chưa có thông tin.</p>
   }
+  const groups = new Map(
+    practiceGroups(view.manifest, registry, view.banks, view.progress).map((g) => [g.slug, g.title]),
+  )
   return (
-    <section className="mt-6">
-      <h2 className="font-semibold">Nhật ký lớp học</h2>
-      <p className="mt-1 text-sm text-muted">
-        {mode === 'cloud'
-          ? 'Ứng dụng chỉ hiện tiến độ của bạn. Chủ lớp xem được tiến độ của mọi thành viên.'
-          : classroom.planned
-            ? 'Các file trong thư mục 04_Logs.'
-            : 'Các file trong thư mục 04_Logs. Ứng dụng chỉ ghi vào learner_progress.json và chỉ hiện phần của bạn.'}
-      </p>
-      <div className="mt-3 space-y-3">
-        <ProgressLog view={view} />
+    <section className="mt-8">
+      <h2 className="title text-lg font-semibold">Nhật ký lớp học</h2>
+      {mode === 'cloud' && (
+        <p className="mt-1 text-sm text-muted">
+          Bạn chỉ thấy tiến độ của mình. Chủ lớp xem được tiến độ của mọi thành viên.
+        </p>
+      )}
+      <div className="mt-3 space-y-4">
+        <Activity view={view} />
         {isAllowed && (
           <>
-            <LogFile name="Kiểm định chất lượng" filename="qa_audit_log.json">
+            <Log name="Bài đã soạn">
+              {logs.ledger ? (
+                <Facts
+                  facts={[
+                    ['Tuần', logs.ledger.covered_weeks.join(', ') || 'Chưa có'],
+                    ['Bài học', logs.ledger.lessons_index.length],
+                    ['Bài tập', logs.ledger.exercises_index.length],
+                  ]}
+                />
+              ) : (
+                absent('content_ledger.json')
+              )}
+            </Log>
+            <Log name="Kiểm định chất lượng">
               {logs.qa ? (
                 <Rows
                   empty="Chưa có lượt kiểm định nào."
@@ -81,8 +88,11 @@ export function LogInspector({ view }: { view: ClassroomView }) {
                     .slice(0, RECENT)
                     .map((e) => ({
                       key: e.audit_id,
-                      title: e.target_id,
-                      detail: [formatDateTime(e.audited_at), e.verifier_note].filter(Boolean).join('. '),
+                      title: auditTitle(e, registry, groups),
+                      // The note matters only when something was wrong.
+                      detail: [timeAgo(e.audited_at), e.decision !== 'PASS' && e.verifier_note]
+                        .filter(Boolean)
+                        .join('. '),
                       value: `${e.total_score}/100`,
                       badge: decisions[e.decision],
                     }))}
@@ -90,36 +100,19 @@ export function LogInspector({ view }: { view: ClassroomView }) {
               ) : (
                 absent('qa_audit_log.json')
               )}
-            </LogFile>
-            <LogFile name="Nội dung đã soạn" filename="content_ledger.json">
-              {logs.ledger ? (
-                <Facts
-                  facts={[
-                    ['Tuần đã soạn', logs.ledger.covered_weeks.join(', ') || 'Chưa có'],
-                    ['Bài học', logs.ledger.lessons_index.length],
-                    ['Bài tập', logs.ledger.exercises_index.length],
-                    ['Cập nhật', formatDateTime(logs.ledger.updated_at)],
-                  ]}
-                />
-              ) : (
-                absent('content_ledger.json')
-              )}
-            </LogFile>
-            <LogFile name="Lịch soạn bài của Gemini" filename="pipeline_config.json">
+            </Log>
+            <Log name="Lịch soạn bài">
               {logs.pipeline ? (
                 <>
-                  <Facts
-                    facts={[
-                      ['Trạng thái', pipelineStatus[logs.pipeline.status]],
-                      ['Cập nhật', formatDateTime(logs.pipeline.updated_at)],
-                    ]}
-                  />
+                  {logs.pipeline.status !== 'active' && (
+                    <p className="text-muted">{pipelineStatus[logs.pipeline.status]}</p>
+                  )}
                   <Rows
-                    empty="Chưa có lịch chạy nào."
+                    empty="Chưa đặt lịch nào."
                     rows={logs.pipeline.scheduled_tasks.map((t) => ({
                       key: t.task_id,
-                      title: t.name,
-                      detail: [t.cadence, t.days?.map(weekdayLabel).join(', ')].filter(Boolean).join(', '),
+                      title: taskTitle(t, classroom.title),
+                      detail: taskTime(t),
                       value: t.enabled ? 'Đang bật' : 'Đang tắt',
                     }))}
                   />
@@ -127,7 +120,7 @@ export function LogInspector({ view }: { view: ClassroomView }) {
               ) : (
                 absent('pipeline_config.json')
               )}
-            </LogFile>
+            </Log>
           </>
         )}
       </div>
@@ -141,36 +134,15 @@ const decisions = {
   REJECTED: <Badge tone="warn">Bị loại</Badge>,
 }
 const pipelineStatus = {
-  pending_orchestration: 'Chờ thiết lập',
-  active: 'Đang chạy',
-  paused: 'Tạm dừng',
+  pending_orchestration: 'Lịch chưa được thiết lập xong.',
+  paused: 'Lịch đang tạm dừng.',
 }
 
-function ProgressLog({ view }: { view: ClassroomView }) {
-  const { classroom, progress, registry, unsent } = view
-  const titles = new Map(
-    registry?.weeks.flatMap((w) => w.lessons).map((l) => [l.lesson_id, l.title]),
-  )
-  const isSynced = syncsProgress(classroom)
+/** The learner's own latest lessons and exercises. */
+function Activity({ view: { progress, registry } }: { view: ClassroomView }) {
   return (
-    <LogFile name="Tiến độ của bạn" filename="learner_progress.json" open>
-      <Facts
-        facts={
-          isSynced
-            ? [
-                [
-                  classroom.mode === 'cloud' ? 'Đồng bộ với kho online' : 'Đồng bộ với Drive',
-                  classroom.progressSyncedAt
-                    ? formatDateTime(classroom.progressSyncedAt)
-                    : 'Chưa lần nào',
-                ],
-                ['Chờ gửi', unsent ? `${unsent} thay đổi` : 'Không có'],
-                ['Phiên bản', progress.revision],
-              ]
-            : [['Nơi lưu', 'Chỉ trên máy này']]
-        }
-      />
-      <h4 className="mt-4 font-medium">Buổi học</h4>
+    <Log name="Hoạt động gần đây" open>
+      <h4 className="font-medium">Buổi học</h4>
       <Rows
         empty="Chưa học buổi nào."
         rows={[...progress.lesson_logs]
@@ -178,18 +150,12 @@ function ProgressLog({ view }: { view: ClassroomView }) {
           .slice(0, RECENT)
           .map((log) => ({
             key: log.lesson_id,
-            title: titles.get(log.lesson_id) ?? log.lesson_id,
-            detail: [
-              formatDateTime(log.completed_at ?? log.started_at),
-              `${Math.max(1, Math.round(log.time_spent_seconds / 60))} phút`,
-              log.confidence_rating && `tự tin ${log.confidence_rating}/5`,
-            ]
-              .filter(Boolean)
-              .join(', '),
+            title: lessonTitle(registry, log.lesson_id),
+            detail: `${timeAgo(log.completed_at ?? log.started_at)}, học ${Math.max(1, Math.round(log.time_spent_seconds / 60))} phút`,
             value: log.status === 'completed' ? 'Đã học' : 'Đang học',
           }))}
       />
-      <h4 className="mt-4 font-medium">Lượt làm bài gần đây</h4>
+      <h4 className="mt-4 font-medium">Bài tập</h4>
       <Rows
         empty="Chưa làm bài tập nào."
         rows={progress.exercise_attempts
@@ -197,31 +163,23 @@ function ProgressLog({ view }: { view: ClassroomView }) {
           .reverse()
           .map((a) => ({
             key: a.attempt_id,
-            title: `${blockTypeLabels[a.block_type]}: ${a.concept_tags.map(tagLabel).join(', ')}`,
-            detail: formatDateTime(a.attempted_at),
+            title: [blockTypeLabels[a.block_type], a.concept_tags.map(tagLabel).join(', ')]
+              .filter(Boolean)
+              .join(': '),
+            detail: timeAgo(a.attempted_at),
             value: `${Math.round(a.score_pct)}%`,
           }))}
       />
-    </LogFile>
+    </Log>
   )
 }
 
-function LogFile({
-  name,
-  filename,
-  open,
-  children,
-}: {
-  name: string
-  filename: string
-  open?: boolean
-  children: ReactNode
-}) {
+function Log({ name, open, children }: { name: string; open?: boolean; children: ReactNode }) {
   return (
-    <details open={open} className="rounded-2xl border border-line bg-card px-4 text-sm">
-      <summary className="min-h-11 cursor-pointer py-3">
-        <h3 className="inline font-medium">{name}</h3>{' '}
-        <span className="break-all text-muted">{filename}</span>
+    <details open={open} className="panel px-4 text-sm">
+      <summary className="flex min-h-12 cursor-pointer items-center gap-2">
+        <ChevronRight size={18} aria-hidden className="fold shrink-0 text-muted" />
+        <h3 className="font-medium">{name}</h3>
       </summary>
       <div className="pb-4">{children}</div>
     </details>
@@ -257,7 +215,7 @@ function Rows({ rows, empty }: { rows: Row[]; empty: string }) {
         <li key={key} className="flex items-start gap-3 py-2">
           <div className="min-w-0 flex-1">
             <p className="break-words">{title}</p>
-            <p className="break-words text-muted">{detail}</p>
+            {detail && <p className="break-words text-muted">{detail}</p>}
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1 tabular-nums">
             {value}

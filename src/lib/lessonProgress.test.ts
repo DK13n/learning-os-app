@@ -7,7 +7,7 @@ import { latestScores, lessonExercises, meanScore, toLessonAttempt } from './les
 const lesson = lessonSchema.parse(lessonJson)
 
 it('finds the exercises of a lesson', () => {
-  expect(lessonExercises(lesson).map((e) => e.block_id)).toEqual(['ex1', 'ex2'])
+  expect(lessonExercises(lesson).map((e) => e.block_id)).toEqual(['ex1', 'ex2', 'ex3'])
 })
 
 it('builds valid attempts and keeps the latest score', () => {

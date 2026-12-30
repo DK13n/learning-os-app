@@ -206,6 +206,10 @@ export const speakingPracticeBlockSchema = z
     prompt: z.string(),
     target_transcript: z.string().optional(),
     phonetic_ipa: z.string().optional(),
+    /** Model answers for the free modes. Lessons from before they existed have none. */
+    sample_answers: z
+      .array(z.object({ text: z.string(), translation: z.string().optional() }).passthrough())
+      .optional(),
     key_phrases: z.array(z.string()),
     rubric_criteria: z.array(z.string()),
   })

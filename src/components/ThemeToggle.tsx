@@ -8,15 +8,29 @@ const options: { value: Theme; label: string; Icon: typeof Sun }[] = [
 ]
 
 export function ThemeToggle() {
-  const theme = useTheme()
+  return <Choice label="Sáng và tối" options={options} value={useTheme()} onChange={setTheme} />
+}
+
+/** A few options side by side, one of them on. */
+export function Choice<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  options: { value: T; label: string; Icon: typeof Sun }[]
+  value: T
+  onChange: (value: T) => void
+}) {
   return (
-    <div role="group" aria-label="Giao diện" className="inline-flex rounded-lg bg-soft p-1">
-      {options.map(({ value, label, Icon }) => (
+    <div role="group" aria-label={label} className="inline-flex rounded-lg bg-soft p-1">
+      {options.map(({ value: option, label, Icon }) => (
         <button
-          key={value}
+          key={option}
           type="button"
-          aria-pressed={theme === value}
-          onClick={() => setTheme(value)}
+          aria-pressed={value === option}
+          onClick={() => onChange(option)}
           className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-muted aria-pressed:bg-card aria-pressed:font-medium aria-pressed:text-ink aria-pressed:shadow-sm"
         >
           <Icon size={16} aria-hidden />

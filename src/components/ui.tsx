@@ -1,13 +1,14 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { InfoTip } from './Popover'
 
 const buttonStyles = {
-  primary: 'bg-accent text-white hover:brightness-110',
+  primary: 'bg-accent text-on-accent hover:brightness-110',
   secondary: 'border border-line bg-card text-ink hover:bg-soft',
   danger: 'bg-bad-soft text-bad-ink hover:brightness-95',
 }
 
 export const buttonClass = (variant: keyof typeof buttonStyles = 'primary') =>
-  `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium disabled:opacity-60 ${buttonStyles[variant]}`
+  `btn btn-${variant} inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium disabled:opacity-60 ${buttonStyles[variant]}`
 
 export function Button({
   variant,
@@ -36,7 +37,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeStyles[tone]}`}
+      className={`badge inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-medium ${badgeStyles[tone]}`}
     >
       {children}
     </span>
@@ -52,10 +53,21 @@ export function ErrorNote({ children }: { children: ReactNode }) {
 }
 
 /** A titled group in a side pane. */
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({
+  title,
+  tip,
+  children,
+}: {
+  title: string
+  tip?: ReactNode
+  children: ReactNode
+}) {
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold">{title}</h3>
+      <div className="flex items-center">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {tip && <InfoTip about={title}>{tip}</InfoTip>}
+      </div>
       {children}
     </section>
   )

@@ -10,10 +10,11 @@ import { clearCachedContent, removeClassroom } from '../services/cache/db'
 import { ClassroomBadges } from './ClassroomBadges'
 import { GoogleConnectButton } from './GoogleConnect'
 import { ClassNotifications, LearnerNotifications } from './NotificationSettings'
+import { FileProblem } from './FileProblem'
 import { SyncStatus } from './SyncStatus'
 import { LeaveClass } from './cloud/LeaveClass'
 import { PlannedPanel } from './planned/PlannedPanel'
-import { Button, buttonClass, ErrorNote, iconButtonClass, Section } from './ui'
+import { Button, buttonClass, iconButtonClass, Section } from './ui'
 
 /** Split pane beside the page on desktop, bottom sheet on mobile. */
 export function ClassroomDetails() {
@@ -43,7 +44,7 @@ export function ClassroomDetails() {
       <aside
         aria-labelledby="details-title"
         onKeyDown={(e) => e.key === 'Escape' && close()}
-        className="fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] animate-sheet overflow-y-auto rounded-t-2xl border-line bg-card pb-[env(safe-area-inset-bottom)] motion-reduce:animate-none md:static md:z-auto md:max-h-none md:w-96 md:shrink-0 md:animate-none md:rounded-none md:border-l"
+        className="fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] animate-sheet overflow-y-auto rounded-t-[22px] border-line bg-card pb-[env(safe-area-inset-bottom)] motion-reduce:animate-none md:static md:z-auto md:max-h-none md:w-96 md:shrink-0 md:animate-none md:rounded-none md:border-l"
       >
         <header className="sticky top-0 flex items-start justify-between gap-2 bg-card py-3 pr-2 pl-5">
           <h2
@@ -105,19 +106,19 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
         </Section>
       )}
 
-      <Section title="Đồng bộ">
+      <Section
+        title="Đồng bộ"
+        tip={
+          <p>
+            App tự đồng bộ khi bạn mở lớp. Làm mới lớp học sẽ tải lại mọi file
+            {mode === 'cloud' ? '' : ' và kiểm tra lại quyền ghi tiến độ'}.
+          </p>
+        }
+      >
         <SyncStatus view={view} />
         {needsSession(classroom) && signedOut && <GoogleConnectButton />}
         {problems.map((problem) => (
-          <ErrorNote key={problem.filename}>
-            <p className="font-medium break-all">{problem.filename}</p>
-            {problem.issues.map((issue, i) => (
-              <p key={i}>
-                {issue.path && <code>{issue.path}: </code>}
-                {issue.message}
-              </p>
-            ))}
-          </ErrorNote>
+          <FileProblem key={problem.filename} problem={problem} />
         ))}
         <Button
           variant="secondary"
@@ -128,13 +129,20 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
           <RefreshCw size={16} aria-hidden className={syncing ? 'animate-spin' : ''} />
           Làm mới lớp học
         </Button>
-        <p className="text-sm text-muted">Tải lại mọi file{mode === 'cloud' ? '' : ' và kiểm tra lại quyền ghi tiến độ'}.</p>
       </Section>
 
       <LearnerNotifications view={view} />
       <ClassNotifications view={view} />
 
-      <Section title="Dung lượng trên máy">
+      <Section
+        title="Dung lượng trên máy"
+        tip={
+          <p>
+            Bài học được lưu sẵn trên máy để học khi mất mạng. Xóa nội dung đã tải không làm mất tiến
+            độ, và nội dung sẽ tải lại khi bạn mở lớp.
+          </p>
+        }
+      >
         <p className="text-2xl font-semibold tabular-nums">{formatBytes(bytes)}</p>
         <Button
           variant="secondary"
@@ -144,7 +152,6 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
         >
           Xóa nội dung đã tải
         </Button>
-        <p className="text-sm text-muted">Tiến độ được giữ lại. Nội dung sẽ tải lại khi mở lớp.</p>
       </Section>
 
       {/* The owner's class comes back with the account, so there is nothing to remove here. */}

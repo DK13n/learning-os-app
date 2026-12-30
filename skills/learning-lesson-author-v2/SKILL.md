@@ -142,7 +142,8 @@ Chọn đúng 1 slot `lesson:{id}` theo thứ tự ưu tiên sau:
    - Nếu có công thức Toán: tự tính lại độc lập từng bước và nhân đôi mọi dấu `\\` trong JSON (`\\frac`, `\\times`).
    - Nếu có `math_graph`: viết rõ dấu nhân (`a * x^2`, không viết `ax^2`), đủ slider cho mọi tham số khác `x`.
    - Nếu có `code_exercise`: tự chạy thử `solution_code` với từng `test_cases` (dùng Python sandbox khi khả dụng hoặc kiểm tra tay từng dòng) đảm bảo vượt qua 100% test theo đúng quy ước Mục 5.4.12.
-   - Nếu có `speaking_practice`: `shadowing` bắt buộc có `target_transcript`; `prompt_response` và `roleplay` tuyệt đối không ghi `target_transcript` nhưng bắt buộc có ít nhất 1 `key_phrases` nguyên văn.
+   - Nếu có `speaking_practice`: `shadowing` bắt buộc có `target_transcript`; `prompt_response` và `roleplay` tuyệt đối không ghi `target_transcript` nhưng bắt buộc có ít nhất 1 `key_phrases` nguyên văn và 1-2 `sample_answers`. Đọc lại từng câu mẫu: phải tự nhiên, trả lời đúng `prompt`, và chứa nguyên văn mọi `key_phrases` (Mục 5.4.11).
+   - Nên có ít nhất 5 block tương tác trong một bài, vì app chỉ tính một ngày vào chuỗi ngày học khi học viên làm đủ 5 bài khác nhau. Không thêm bài lặp ý chỉ để đủ số.
 5. Khi ghi bài học chờ kiểm định: đặt `"status": "draft"`, `qa_metadata` bắt buộc có `verified_at` (ISO 8601 UTC hiện tại), `qa_score: 0`, `checks_passed: []`. Không tự ý bỏ `qa_metadata`.
 
 ### Bước 4: Kiểm tra, ghi đè và đọc lại xác minh
@@ -659,11 +660,16 @@ key_phrases: string[]                 // bắt buộc, có thể []
 rubric_criteria: string[]             // bắt buộc, có thể []
 target_transcript?: string
 phonetic_ipa?: string
+sample_answers?: { text: string, translation?: string }[]   // bắt buộc với prompt_response và roleplay
 ```
 
-- Có `target_transcript` thì app chấm theo từng từ của câu đó; không có thì chấm theo `key_phrases`. Đạt từ 70%.
-- **[HỎNG]** `shadowing` phải có `target_transcript`. `prompt_response` và `roleplay` **không** ghi `target_transcript`, nếu không câu trả lời tự do bị chấm như đọc theo mẫu, nhưng phải có ít nhất 1 `key_phrases`, nếu không ai cũng được 100%.
-- `key_phrases` là cụm từ đúng nguyên văn cần nói, không phải mô tả.
+- `shadowing`: phải có `target_transcript`, không ghi `sample_answers`. App chấm theo từng từ của câu đó, đạt từ 70%.
+- `prompt_response` và `roleplay`: **không** ghi `target_transcript`. Phải có ít nhất 1 `key_phrases` và 1-2 `sample_answers`.
+- App chỉ chấm câu trả lời tự do khi có đủ `key_phrases` và là câu trọn vẹn; đọc riêng các cụm từ thì chưa được chấm. Sau đó AI của học viên chấm, hoặc học viên tự so với câu mẫu.
+- `key_phrases` là cụm từ đúng nguyên văn cần nói, không phải mô tả. Chọn 1-3 cụm ngắn, không ghép lại thành cả câu trả lời.
+- `sample_answers[].text` là câu trả lời hoàn chỉnh, tự nhiên, đúng trình độ, trả lời đủ ý của `prompt` và chứa **nguyên văn mọi** `key_phrases`. `translation` là bản dịch sang ngôn ngữ giảng dạy. App chỉ hiện câu mẫu sau khi học viên trả lời, nên không chép câu mẫu vào `prompt`.
+- `prompt` nêu rõ tình huống và những ý cần nói, để câu trả lời có thể đúng hoặc sai.
+- `rubric_criteria` của hai kiểu trả lời tự do: 1-3 tiêu chí kiểm tra được từ câu chữ. App không nghe được phát âm hay ngữ điệu.
 
 ```json
 {
@@ -671,9 +677,15 @@ phonetic_ipa?: string
   "block_type": "speaking_practice",
   "mode": "roleplay",
   "lang": "en-US",
-  "prompt": "Bạn ở nhà hàng. Hãy nhờ phục vụ kiểm tra lại hóa đơn.",
+  "prompt": "Bạn ở nhà hàng và thấy hóa đơn tính thừa một món. Hãy nhờ phục vụ kiểm tra lại và nói lý do.",
   "key_phrases": ["would you mind", "the bill"],
-  "rubric_criteria": ["Lên giọng ở cuối câu hỏi"]
+  "sample_answers": [
+    {
+      "text": "Excuse me, would you mind checking the bill again? I think there is one extra dish.",
+      "translation": "Xin lỗi, bạn kiểm tra lại hóa đơn giúp tôi được không? Tôi nghĩ có thừa một món."
+    }
+  ],
+  "rubric_criteria": ["Dùng động từ đuôi -ing sau 'would you mind'", "Có nói lý do"]
 }
 ```
 
@@ -735,6 +747,7 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 7. Mọi dấu `\` của LaTeX đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
 8. Không có `block_id` hoặc `id` con bị trùng; `correct_ids`, `correct_order`, `{{id}}` đều trỏ tới ID có thật; giữ nguyên mọi ID cũ nếu đang sửa bài?
 9. `expr` của `math_graph` có dấu nhân rõ ràng và đủ slider? `solution_code` của `code_exercise` đã qua mọi test?
+   Mỗi `speaking_practice` kiểu `prompt_response` hoặc `roleplay` có `sample_answers`, và mỗi câu mẫu chứa nguyên văn mọi `key_phrases`?
 10. `file_id` lấy từ `00_Write_Map.json`, đúng slot (`lesson:{id}` hoặc `log:guidelines`), đúng loại file; `lesson_id`, `week_number`, `session_number` khớp slot?
 11. File không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?
 12. Sau khi ghi, đã đọc lại file từ Drive và kiểm tra lại câu 1 cùng `project_id`?

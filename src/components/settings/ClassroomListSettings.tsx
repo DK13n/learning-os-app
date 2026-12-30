@@ -54,10 +54,6 @@ export function ClassroomListSettings() {
 
   return (
     <>
-      <p className="text-sm text-muted">
-        Chuyển các lớp sang máy khác bằng một file. File chỉ chứa tên và link lớp, không có tiến độ
-        hay khóa API.
-      </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" disabled={!exported.classrooms.length} onClick={download}>
           <Download size={16} aria-hidden />

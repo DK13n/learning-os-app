@@ -280,10 +280,29 @@ describe('progress', () => {
       total_sessions_completed: 1,
       total_exercises_attempted: 2,
       average_accuracy_pct: 50,
-      current_streak_days: 1,
+      current_streak_days: 0,
       mastery_by_concept: { present_simple: { score_pct: 50, attempts: 2 } },
       weak_concepts: ['present_simple'],
     })
+  })
+
+  it('counts days with five different exercises towards the streak', async () => {
+    const day = (date: string, count: number, change: object = {}) =>
+      Array.from({ length: count }, (_, i) =>
+        attempt(`${date}-${i}`, { exercise_id: `EX_${i}`, attempted_at: `${date}T02:00:00.000Z`, ...change }),
+      )
+    const streakAfter = async (...ops: unknown[]) => {
+      expect((await push(...ops)).status).toBe(200)
+      return (await progress()).summary.current_streak_days
+    }
+    actAs(an)
+    expect(await streakAfter(studied(), ...day('2026-12-01', 5), ...day('2026-12-02', 5))).toBe(2)
+    // Too few, the same one again, and one whose answer was only looked at.
+    const few = day('2026-12-03', 4)
+    expect(await streakAfter(...few, attempt('again', { ...few[0]!.attempt, attempt_id: 'again' }))).toBe(2)
+    const seen = { exercise_id: 'EX_9', attempted_at: '2026-12-03T03:00:00.000Z' }
+    expect(await streakAfter(attempt('seen', { ...seen, solution_viewed: true }))).toBe(2)
+    expect(await streakAfter(attempt('done', seen))).toBe(3)
   })
 
   it('keeps a finished lesson finished, whatever order devices send in', async () => {

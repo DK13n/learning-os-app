@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-look="shapes">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,11 +7,13 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
-      // Runs before the first paint so dark mode does not flash white. See src/lib/theme.ts.
+      // Runs before the first paint so dark mode and the chosen look do not flash. See src/lib/theme.ts and look.ts.
       try {
         var theme = localStorage.getItem('learning-os.theme')
         var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
         document.documentElement.classList.toggle('dark', dark)
+        var look = localStorage.getItem('learning-os.look')
+        if (look) document.documentElement.dataset.look = look
       } catch (e) {}
     </script>
     <meta

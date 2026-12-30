@@ -1,29 +1,18 @@
-import { Cloud, Download, Eye, FlaskConical, Lock, Pause } from 'lucide-react'
+import { Download, Eye, Pause } from 'lucide-react'
+import { classKind } from '../lib/classKind'
 import type { ClassroomView } from '../lib/useClassroom'
-import { domainLabels } from '../lib/messages'
+import { domainLabels, tagLabel } from '../lib/messages'
 import { Badge } from './ui'
 
 export function ClassroomBadges({ view }: { view: ClassroomView }) {
   const { classroom, offlineReady } = view
+  const kind = classKind(classroom)
   return (
     <div className="flex flex-wrap gap-1.5">
-      <Badge>{domainLabels[classroom.subjectDomain] ?? classroom.subjectDomain}</Badge>
-      {classroom.mode === 'demo' && (
-        <Badge tone="accent">
-          <FlaskConical size={12} aria-hidden /> Lớp mẫu
-        </Badge>
-      )}
-      {classroom.planned && (
-        <Badge tone="accent">
-          <Lock size={12} aria-hidden /> Lớp riêng tư
-        </Badge>
-      )}
-      {classroom.cloud && (
-        <Badge tone="accent">
-          <Cloud size={12} aria-hidden />{' '}
-          {classroom.cloud.role === 'owner' ? 'Lớp của bạn' : 'Lớp online'}
-        </Badge>
-      )}
+      <Badge>{domainLabels[classroom.subjectDomain] ?? tagLabel(classroom.subjectDomain)}</Badge>
+      <Badge tone="accent">
+        <kind.Icon size={12} aria-hidden /> {kind.label}
+      </Badge>
       {classroom.cloud?.isPaused && (
         <Badge tone="warn">
           <Pause size={12} aria-hidden /> Tạm dừng cập nhật

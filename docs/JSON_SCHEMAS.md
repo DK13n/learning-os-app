@@ -162,6 +162,8 @@ export interface SpeakingPracticeBlock extends BaseBlock {
   prompt: string;
   target_transcript?: string;
   phonetic_ipa?: string;
+  /** Model answers, shown after answering. Agents must write them for prompt_response and roleplay; older lessons have none. */
+  sample_answers?: { text: string; translation?: string }[];
   key_phrases: string[];
   rubric_criteria: string[];
 }

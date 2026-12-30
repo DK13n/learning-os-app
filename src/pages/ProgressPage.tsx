@@ -1,10 +1,13 @@
-import { TriangleAlert, Zap } from 'lucide-react'
+import { BookCheck, Gauge, PencilLine, Target, TriangleAlert, Zap } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
+import { Tile } from '../components/Art'
 import { ClassroomHeader, useOpenClassroom } from '../components/ClassroomHeader'
 import { LogInspector } from '../components/LogInspector'
+import { StreakCard } from '../components/Streak'
 import { Badge, buttonClass } from '../components/ui'
 import { calendarWeeks, conceptMastery } from '../lib/dashboard'
+import { DAILY_GOAL } from '../services/drive/progressMerge'
 import { PASS_PCT } from '../lib/grading/score'
 import { tagLabel, timeAgo } from '../lib/messages'
 import { filterItems, pickSprint, practiceGroups, sessionPath } from '../lib/practice'
@@ -21,6 +24,9 @@ export function ProgressPage() {
   return (
     <>
       <ClassroomHeader view={view} title="Tiến độ" />
+      <div className="mt-5">
+        <StreakCard view={view} />
+      </div>
       <Stats view={view} />
       {/* Sized by container: the details pane narrows this grid without changing the viewport. */}
       <div className="@container mt-6">
@@ -40,18 +46,22 @@ function Stats({ view }: { view: ClassroomView }) {
   const { total } = courseCompletion(view.manifest, completed)
   const tried = summary.total_exercises_attempted
   const stats = [
-    ['Chuỗi ngày học', `${view.streak} ngày`],
-    ['Buổi đã học', total ? `${completed}/${total}` : String(completed)],
-    ['Lượt làm bài', String(tried)],
-    ['Điểm trung bình', tried ? `${Math.round(summary.average_accuracy_pct)}%` : 'Chưa có'],
-    ['Độ khó đề xuất', `${summary.recommended_difficulty}/10`],
-  ]
+    [BookCheck, 'Buổi đã học', total ? `${completed}/${total}` : String(completed)],
+    [PencilLine, 'Lượt làm bài', String(tried)],
+    [Target, 'Điểm trung bình', tried ? `${Math.round(summary.average_accuracy_pct)}%` : 'Chưa có'],
+    [Gauge, 'Độ khó đề xuất', `${summary.recommended_difficulty}/10`],
+  ] as const
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {stats.map(([label, value]) => (
-        <div key={label} className="flex flex-col rounded-2xl border border-line bg-card p-4">
-          <dt className="text-sm text-muted">{label}</dt>
-          <dd className="mt-1 text-xl font-semibold">{value}</dd>
+    <dl className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {stats.map(([Icon, label, value], i) => (
+        <div key={label} className="flex flex-col panel p-4">
+          <dt className="text-sm text-muted">
+            <Tile tone={i + 1} className="mb-3">
+              <Icon size={20} aria-hidden />
+            </Tile>
+            <span className="block">{label}</span>
+          </dt>
+          <dd className="display mt-0.5 text-2xl">{value}</dd>
         </div>
       ))}
     </dl>
@@ -60,8 +70,8 @@ function Stats({ view }: { view: ClassroomView }) {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-line bg-card p-4 md:p-5">
-      <h2 className="font-semibold">{title}</h2>
+    <section className="min-w-0 panel p-4 md:p-5">
+      <h2 className="title text-lg font-semibold">{title}</h2>
       {children}
     </section>
   )
@@ -108,10 +118,10 @@ function Mastery({ view }: { view: ClassroomView }) {
                 )}
                 <span className="ml-auto font-semibold tabular-nums">{score}%</span>
               </div>
-              <div aria-hidden className="relative mt-2 h-2 rounded-full bg-soft">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${score}%` }} />
+              <div aria-hidden className="bar relative mt-2">
+                <div className="bar-fill" style={{ width: `${score}%` }} />
                 <div
-                  className="absolute -inset-y-1 w-0.5 bg-muted"
+                  className="absolute inset-y-0 w-0.75 bg-ink"
                   style={{ left: `${PASS_PCT}%` }}
                 />
               </div>
@@ -144,11 +154,14 @@ const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
 function Calendar({ view }: { view: ClassroomView }) {
   const weeks = calendarWeeks(view.progress, CALENDAR_WEEKS)
-  const active = weeks.flat().filter((d) => d.count > 0).length
+  const days = weeks.flat()
+  const active = days.filter((d) => d.count > 0).length
+  const full = days.filter((d) => d.metGoal).length
   return (
     <Panel title="Lịch học">
       <p className="mt-1 text-sm text-muted">
-        {active} ngày có học trong {CALENDAR_WEEKS} tuần gần đây
+        {active} ngày có học trong {CALENDAR_WEEKS} tuần gần đây, {full} ngày đủ {DAILY_GOAL} bài để tính
+        chuỗi
       </p>
       <table className="mt-3 w-full table-fixed text-center text-sm tabular-nums">
         <thead>
@@ -166,7 +179,7 @@ function Calendar({ view }: { view: ClassroomView }) {
               {week.map(({ date, count, isToday, isFuture }) => {
                 const label = date.toLocaleDateString('vi', { day: 'numeric', month: 'numeric' })
                 const look = count
-                  ? 'bg-accent font-semibold text-white'
+                  ? 'day-done'
                   : isFuture
                     ? 'text-muted opacity-50'
                     : 'bg-soft'
@@ -175,7 +188,7 @@ function Calendar({ view }: { view: ClassroomView }) {
                     <span
                       title={`${label}: ${count} hoạt động`}
                       aria-current={isToday ? 'date' : undefined}
-                      className={`flex h-9 items-center justify-center rounded-lg ${look} ${isToday ? 'outline-2 outline-offset-1 outline-ink' : ''}`}
+                      className={`day flex h-9 items-center justify-center ${look} ${isToday ? 'outline-2 outline-offset-1 outline-ink' : ''}`}
                     >
                       {date.getDate()}
                       {count > 0 && <span className="sr-only"> ({count} hoạt động)</span>}
@@ -189,7 +202,7 @@ function Calendar({ view }: { view: ClassroomView }) {
       </table>
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="size-3 rounded bg-accent" /> Có học
+          <span aria-hidden className="day-done size-3.5" /> Có học
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-3 rounded border-2 border-ink" /> Hôm nay

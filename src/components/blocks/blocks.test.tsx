@@ -1,11 +1,21 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import 'fake-indexeddb/auto'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { aiSettings } from '../../lib/settings'
 import { blockSchema, blockTypeSchema, type Block, type BlockType } from '../../schemas'
 import type { AttemptResult } from '../../lib/grading/score'
 import { BlockRenderer } from './BlockRenderer'
 import { liftBlanksOutOfMath } from './blankTemplate'
+import { streamChat } from '../../services/tools/ai'
+
+vi.mock('../../services/tools/ai', async (original) => ({
+  ...(await original<typeof import('../../services/tools/ai')>()),
+  streamChat: vi.fn(),
+}))
+const chat = vi.mocked(streamChat)
 
 beforeAll(async () => {
   const ignore = () => undefined
@@ -100,6 +110,7 @@ function show(type: BlockType, extra: object = {}) {
       classroomContext={{ classroomId: 'c', targetLang: 'en' }}
       onAttempt={onAttempt}
     />,
+    { wrapper: MemoryRouter },
   )
   return { ...view, onAttempt, user: userEvent.setup() }
 }
@@ -201,20 +212,56 @@ describe('exercises report one result', () => {
     expect(onAttempt).toHaveBeenCalledWith({ scorePct: 100, isCorrect: true })
   })
 
-  it('flashcard_deck repeats forgotten cards but scores the first rating', async () => {
+  it('flashcard_deck turns cards without marks and then records nothing', async () => {
     const { onAttempt, user } = show('flashcard_deck')
-    await click(/Mặt trước: one/)
-    await user.keyboard('1')
-    await click(/Mặt trước: two/)
-    await click(/^Dễ/)
+    await click('Thẻ sau')
+    expect(screen.getByRole('button', { name: /Mặt trước: two/ })).toBeTruthy()
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('button', { name: /Mặt trước: one/ })).toBeTruthy()
+    await user.keyboard('{ArrowRight}{ArrowRight}')
+    expect(screen.getByText(/không ghi điểm/)).toBeTruthy()
     expect(onAttempt).not.toHaveBeenCalled()
-    await click(/Mặt trước: one/)
+  })
+
+  it('flashcard_deck keeps marks as labels, scores the marked cards and reviews hard ones', async () => {
+    const { onAttempt } = show('flashcard_deck')
     await click(/^Dễ/)
+    await click(/^Quên/)
+    // Marking neither turns the page nor needs the back of the card.
+    expect(screen.getByRole('button', { name: /Mặt trước: one/ })).toBeTruthy()
+    await click('Thẻ sau')
+    await click('Kết thúc bộ thẻ')
     expect(onAttempt).toHaveBeenCalledTimes(1)
     expect(onAttempt.mock.calls[0]![0]).toMatchObject({
-      scorePct: 50,
-      extra: { card_ratings: { c1: 'again', c2: 'easy' } },
+      scorePct: 0,
+      extra: { card_ratings: { c1: 'again' } },
     })
+
+    await click('Về thẻ cuối')
+    await click('Kết thúc bộ thẻ')
+    expect(onAttempt).toHaveBeenCalledTimes(1)
+
+    await click('Ôn lại 1 thẻ Quên và Khó')
+    expect(screen.getByRole('button', { name: /Mặt trước: one/ })).toBeTruthy()
+    await click(/^Nhớ/)
+    await click('Kết thúc bộ thẻ')
+    expect(onAttempt.mock.calls[1]![0]).toMatchObject({ scorePct: 90 })
+  })
+
+  it('flashcard_deck turns on a long drag, not on a short one', async () => {
+    show('flashcard_deck')
+    const drag = (dx: number) => {
+      const card = screen.getByRole('button', { name: /Mặt trước/ })
+      fireEvent.pointerDown(card, { pointerId: 1, button: 0, clientX: 200 })
+      fireEvent.pointerMove(card, { pointerId: 1, clientX: 200 + dx })
+      fireEvent.pointerUp(card, { pointerId: 1, clientX: 200 + dx })
+      fireEvent.click(card)
+    }
+    drag(-30)
+    drag(900)
+    expect(screen.getByRole('button', { name: /Mặt trước: one/ })).toBeTruthy()
+    drag(-150)
+    expect(await screen.findByRole('button', { name: /Mặt trước: two/ })).toBeTruthy()
   })
 
   it('speaking_practice falls back to typing', async () => {
@@ -225,6 +272,88 @@ describe('exercises report one result', () => {
     expect(within(screen.getByLabelText('So với câu mẫu')).queryByText('(thiếu)')).toBeNull()
     await click('Chấm điểm')
     expect(onAttempt.mock.calls[0]![0]).toMatchObject({ scorePct: 100, isCorrect: true })
+  })
+
+  describe('a free spoken answer', () => {
+    const roleplay = {
+      mode: 'roleplay',
+      target_transcript: undefined,
+      key_phrases: ['would you mind', 'the bill'],
+      sample_answers: [{ text: 'Excuse me, would you mind checking the bill again, please?', translation: 'Dịch' }],
+      rubric_criteria: ['Lịch sự'],
+    }
+    const good = 'Would you mind checking the bill please'
+    const answer = async (text: string) => {
+      const box = screen.getByRole('textbox')
+      await userEvent.clear(box)
+      await userEvent.type(box, text)
+      await click('Chấm điểm')
+    }
+    const useAi = () => aiSettings.update({ provider: 'gemini', keys: { gemini: 'k' } })
+    afterEach(() => {
+      aiSettings.update({ keys: {} })
+      chat.mockReset()
+    })
+
+    it('records nothing for the required phrases alone or an answer without them', async () => {
+      const { onAttempt } = show('speaking_practice', roleplay)
+      for (const text of ['would you mind the bill', 'would you mind the bill the bill the bill']) {
+        await answer(text)
+        expect(screen.getByRole('status').textContent).toContain('trọn vẹn')
+      }
+      await answer('Please check it again for me now')
+      expect(screen.getByRole('status').textContent).toContain('Còn thiếu: would you mind, the bill')
+      expect(screen.queryByRole('region', { name: 'Câu trả lời mẫu' })).toBeNull()
+      expect(onAttempt).not.toHaveBeenCalled()
+    })
+
+    it('lets the learner compare with the sample when there is no AI key', async () => {
+      const { onAttempt } = show('speaking_practice', roleplay)
+      await answer(good)
+      const sample = screen.getByRole('region', { name: 'Câu trả lời mẫu' })
+      expect([...sample.querySelectorAll('mark')].map((m) => m.textContent)).toEqual(['would you mind', 'the bill'])
+      expect(onAttempt).not.toHaveBeenCalled()
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Lịch sự' }))
+      await click('Lưu kết quả')
+      expect(onAttempt).toHaveBeenCalledExactlyOnceWith({
+        scorePct: 33,
+        isCorrect: false,
+        extra: { transcript: good, graded_by: 'self' },
+      })
+      expect(screen.getByText('Điểm này do bạn tự chấm.')).toBeTruthy()
+    })
+
+    it('shows the marks and corrections of the AI with the sample', async () => {
+      useAi()
+      chat.mockImplementation((_config, _system, _turns, onText) => {
+        onText('```json\n{"on_task":true,"score":85,"comment":"Tốt","corrections":[{"said":"check","better":"checking","why":"V-ing"}],"improved":"Câu sửa"}\n```')
+        return Promise.resolve('done')
+      })
+      const { onAttempt } = show('speaking_practice', roleplay)
+      await answer(good)
+      expect(await screen.findByText('Câu sửa')).toBeTruthy()
+      expect(screen.getByText('checking')).toBeTruthy()
+      expect(screen.getByRole('region', { name: 'Câu trả lời mẫu' })).toBeTruthy()
+      expect(onAttempt.mock.calls).toMatchObject([[{ scorePct: 85, isCorrect: true, extra: { graded_by: 'ai' } }]])
+    })
+
+    it('falls back to the self check when the AI cannot be used', async () => {
+      useAi()
+      chat.mockRejectedValue(new Error('offline'))
+      const { onAttempt } = show('speaking_practice', roleplay)
+      await answer(good)
+      expect(await screen.findByText(/AI chưa chấm được/)).toBeTruthy()
+      expect(onAttempt).not.toHaveBeenCalled()
+      await click('Lưu kết quả')
+      expect(onAttempt.mock.calls).toMatchObject([[{ scorePct: 0, extra: { graded_by: 'self' } }]])
+    })
+
+    it('shows the sample to someone who gives up, and says so for older lessons without one', async () => {
+      const { onAttempt } = show('speaking_practice', { ...roleplay, sample_answers: undefined })
+      await click('Bỏ qua, xem câu mẫu')
+      expect(screen.getByText('Bài này chưa có câu trả lời mẫu.')).toBeTruthy()
+      expect(onAttempt.mock.calls).toMatchObject([[{ scorePct: 0, isCorrect: false, extra: { solution_viewed: true } }]])
+    })
   })
 
   it('code_exercise records giving up once', async () => {

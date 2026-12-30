@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { ClassroomRedirect } from './components/ClassroomRedirect'
+import { ClassroomRedirect, Home } from './components/ClassroomRedirect'
 import { Shell } from './components/Shell'
 import { FeedbackPage } from './pages/FeedbackPage'
 import { HubPage } from './pages/HubPage'
@@ -27,7 +27,8 @@ const router = createBrowserRouter([
   {
     element: <Shell />,
     children: [
-      { path: '/', element: <HubPage /> },
+      { path: '/', element: <Home /> },
+      { path: '/classrooms', element: <HubPage /> },
       { path: '/roadmap', element: <ClassroomRedirect section="roadmap" /> },
       { path: '/classrooms/:id/roadmap', element: <RoadmapPage /> },
       { path: '/classrooms/:id/lessons/:lessonId', element: loading(<LessonPage />) },
@@ -38,7 +39,8 @@ const router = createBrowserRouter([
       { path: '/classrooms/:id/progress', element: <ProgressPage /> },
       { path: '/classrooms/:id/feedback', element: <FeedbackPage /> },
       { path: '/classrooms/:id/manage', element: <ManagePage /> },
-      { path: '/settings', element: <SettingsPage /> },
+      { path: '/settings', element: <Navigate replace to="/settings/account" /> },
+      { path: '/settings/:group', element: <SettingsPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
       { path: '*', element: <Navigate replace to="/" /> },
     ],

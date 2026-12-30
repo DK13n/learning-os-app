@@ -3,7 +3,7 @@ import { errorMessage } from '../../lib/messages'
 import { aiSettings } from '../../lib/settings'
 import { defaultModels, listModels, type AIProvider } from '../../services/tools/ai'
 import { Button, ErrorNote } from '../ui'
-import { fieldClass } from './field'
+import { Field, fieldClass } from './field'
 
 const providers: { id: AIProvider; name: string; keyPage: string }[] = [
   { id: 'gemini', name: 'Google Gemini', keyPage: 'https://aistudio.google.com/apikey' },
@@ -17,8 +17,8 @@ export function AiSettings() {
   return (
     <>
       <p className="text-sm text-muted">
-        Khóa chỉ lưu trên trình duyệt này và chỉ được gửi tới nhà cung cấp bạn chọn. Chi phí tính vào
-        tài khoản của bạn. Hãy đặt hạn mức chi tiêu cho khóa và không nhập khóa trên máy dùng chung.
+        Khóa lưu trên trình duyệt này và chi phí tính vào tài khoản của bạn. Không nhập khóa trên máy
+        dùng chung.
       </p>
       <fieldset>
         <legend className="text-sm font-medium">Nhà cung cấp</legend>
@@ -93,18 +93,31 @@ function KeyForm({ id, name, keyPage }: (typeof providers)[number]) {
           save()
         }}
       >
-        <label className="block text-sm font-medium">
-          Khóa API {name}
-          <input
-            type="password"
-            autoComplete="off"
-            spellCheck={false}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={saved ? `Đã lưu khóa kết thúc bằng ${saved.slice(-4)}` : 'Dán khóa API'}
-            className={fieldClass}
-          />
-        </label>
+        <Field
+          label={`Khóa API ${name}`}
+          tip={
+            <>
+              <p>
+                Khóa API cho phép app gọi {name} bằng tài khoản của bạn. Bấm Lấy khóa ở {name} để tạo,
+                rồi dán vào đây.
+              </p>
+              <p>Khóa chỉ được gửi tới {name}. Bạn nên đặt hạn mức chi tiêu cho khóa.</p>
+            </>
+          }
+        >
+          {(fieldId) => (
+            <input
+              id={fieldId}
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={saved ? `Đã lưu khóa kết thúc bằng ${saved.slice(-4)}` : 'Dán khóa API'}
+              className={fieldClass}
+            />
+          )}
+        </Field>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" disabled={!value.trim() || checking}>
             {saved ? 'Thay khóa' : 'Lưu khóa'}
@@ -134,21 +147,31 @@ function KeyForm({ id, name, keyPage }: (typeof providers)[number]) {
         {error !== undefined && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       </form>
       {saved && (
-        <label className="block text-sm font-medium">
-          Model
-          <select
-            value={model}
-            onChange={(e) => aiSettings.update({ models: { ...models, [id]: e.target.value } })}
-            className={fieldClass}
-          >
-            {options.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-                {m.id === defaultModels[id] && ' (mặc định, chi phí thấp)'}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Field
+          label="Model"
+          tip={
+            <p>
+              Bộ não trả lời câu hỏi của bạn. Model mạnh hơn thường trả lời kỹ hơn nhưng chậm và tốn
+              tiền hơn. Nếu chưa rõ, hãy để mặc định.
+            </p>
+          }
+        >
+          {(fieldId) => (
+            <select
+              id={fieldId}
+              value={model}
+              onChange={(e) => aiSettings.update({ models: { ...models, [id]: e.target.value } })}
+              className={fieldClass}
+            >
+              {options.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                  {m.id === defaultModels[id] && ' (mặc định, chi phí thấp)'}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
       )}
     </div>
   )

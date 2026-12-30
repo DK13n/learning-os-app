@@ -1,17 +1,25 @@
 import {
   ChartColumn,
   Dumbbell,
-  GraduationCap,
   Map,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  SlidersHorizontal,
 } from 'lucide-react'
-import { useState } from 'react'
-import { NavLink, Outlet, useMatch } from 'react-router'
-import { useClassroom, useClassrooms } from '../lib/useClassroom'
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation, useMatch } from 'react-router'
+import { withParam } from '../lib/panels'
+import {
+  lastClassroomId,
+  rememberClassroom,
+  useClassroom,
+  useClassrooms,
+} from '../lib/useClassroom'
 import { AddClassroomDialog } from './AddClassroomDialog'
+import { Backdrop } from './Art'
 import { ClassroomDetails } from './ClassroomDetails'
+import { ClassroomSwitcher } from './ClassroomSwitcher'
 import { CloudBanner } from './cloud/CloudAccount'
 import { JoinDialog } from './cloud/JoinDialog'
 import { ReconnectBanner } from './GoogleConnect'
@@ -21,27 +29,53 @@ import { iconButtonClass } from './ui'
 
 const COLLAPSED_KEY = 'learning-os.sidebar-collapsed'
 
-const tabs = [
-  { to: '/', label: 'Lớp học', Icon: GraduationCap },
-  { to: '/roadmap', label: 'Lộ trình', Icon: Map },
-  { to: '/practice', label: 'Luyện tập', Icon: Dumbbell },
-  { to: '/progress', label: 'Tiến độ', Icon: ChartColumn },
+const sections = [
+  { section: 'roadmap', label: 'Lộ trình', Icon: Map },
+  { section: 'practice', label: 'Luyện tập', Icon: Dumbbell },
+  { section: 'progress', label: 'Tiến độ', Icon: ChartColumn },
 ]
-/** Phones reach Settings from the classroom list; the bottom bar keeps to four tabs. */
-const settingsTab = { to: '/settings', label: 'Cài đặt', Icon: Settings }
 
-/** The tab that the open classroom page belongs to. */
-function useSection(): string | undefined {
-  const section = useMatch('/classrooms/:id/:section/*')?.params.section
-  // Not every class has the pages beyond the tabs.
-  return tabs.some((tab) => tab.to === `/${section}`) ? section : section && 'roadmap'
+/** The class everything outside the settings is about: the open one, else the one opened last. */
+function useWorkspace() {
+  const classrooms = useClassrooms()
+  const match = useMatch('/classrooms/:id/:section/*')?.params
+  const openId = match?.id
+  const isKnown = classrooms?.some((c) => c.id === openId)
+  useEffect(() => {
+    if (openId && isKnown) rememberClassroom(openId)
+  }, [openId, isKnown])
+  const wanted = openId ?? lastClassroomId()
+  return {
+    classrooms,
+    current: classrooms?.find((c) => c.id === wanted) ?? classrooms?.[0],
+    /** The tab the open page belongs to; lessons and other class pages count as the roadmap. */
+    section:
+      match && (sections.some((s) => s.section === match.section) ? match.section : 'roadmap'),
+  }
 }
+type Workspace = ReturnType<typeof useWorkspace>
 
 export function Shell() {
+  const workspace = useWorkspace()
+  const { classrooms = [], current, section = 'roadmap' } = workspace
+  const { pathname } = useLocation()
+  const isReading = /\/(lessons\/|practice\/session)|^\/privacy/.test(pathname)
   return (
     <div className="flex h-dvh flex-col md:flex-row">
-      <Sidebar />
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      <Sidebar workspace={workspace} />
+      <header className="flex items-center gap-1 border-b border-line bg-card px-2 py-1 md:hidden">
+        <div className="min-w-0 flex-1">
+          <ClassroomSwitcher classrooms={classrooms} current={current} section={section} />
+        </div>
+        <Link to="/settings" aria-label="Cài đặt" className={iconButtonClass}>
+          <Settings size={20} aria-hidden />
+        </Link>
+      </header>
+      <div className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="absolute inset-0 -z-10">
+          {/* Lessons and exercises keep a plain page to read on. */}
+          {!isReading && <Backdrop />}
+        </div>
         <ReconnectBanner />
         <CloudBanner />
         {/* Positioned, or the screen-reader text inside would stretch the document. */}
@@ -54,69 +88,111 @@ export function Shell() {
       </div>
       <ClassroomDetails />
       <Toolbox />
-      <nav
-        aria-label="Điều hướng chính"
-        className="flex border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        {tabs.map((tab) => (
-          <Tab key={tab.to} {...tab} className="min-h-14 flex-1 flex-col justify-center text-xs" />
-        ))}
-      </nav>
+      {current && (
+        <nav
+          aria-label="Điều hướng chính"
+          className="flex border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        >
+          <ClassTabs
+            workspace={workspace}
+            className="min-h-14 flex-1 flex-col justify-center text-xs"
+          />
+        </nav>
+      )}
       <AddClassroomDialog />
       <JoinDialog />
     </div>
   )
 }
 
-function Tab({
-  to,
-  label,
-  Icon,
-  className,
-  iconOnly = false,
-}: (typeof tabs)[number] & { className: string; iconOnly?: boolean }) {
-  // These pages live under their classroom, so NavLink cannot match them from /roadmap.
-  const isOpen = to === `/${useSection()}`
+interface TabProps {
+  to: string
+  label: string
+  Icon: typeof Map
+  isOpen: boolean
+  className: string
+  iconOnly?: boolean
+}
+
+function Tab({ to, label, Icon, isOpen, className, iconOnly = false }: TabProps) {
   return (
-    <NavLink
+    <Link
       to={to}
-      end
       title={iconOnly ? label : undefined}
       aria-label={iconOnly ? label : undefined}
       aria-current={isOpen ? 'page' : undefined}
-      className={({ isActive }) =>
-        `flex items-center gap-1 rounded-lg ${className} ${
-          isActive || isOpen
-            ? 'font-medium text-accent-ink md:bg-accent-soft'
-            : 'text-muted hover:text-ink md:hover:bg-soft'
-        }`
-      }
+      data-icon-only={iconOnly || undefined}
+      className={`nav-tab flex items-center gap-1 rounded-lg ${className} ${
+        isOpen
+          ? 'font-medium text-accent-ink md:bg-accent-soft'
+          : 'text-muted hover:text-ink md:hover:bg-soft'
+      }`}
     >
-      <Icon size={20} aria-hidden />
+      <span className="nav-icon">
+        <Icon size={20} aria-hidden />
+      </span>
       {!iconOnly && label}
-    </NavLink>
+    </Link>
   )
 }
 
-function Sidebar() {
+/** The pages of the current class. */
+function ClassTabs({
+  workspace: { current, section },
+  ...props
+}: { workspace: Workspace } & Pick<TabProps, 'className' | 'iconOnly'>) {
+  const { search } = useLocation()
+  if (!current) return null
+  const isManaging = new URLSearchParams(search).get('details') === current.id
+  return (
+    <>
+      {sections.map((s) => (
+        <Tab
+          key={s.section}
+          {...props}
+          label={s.label}
+          Icon={s.Icon}
+          to={`/classrooms/${current.id}/${s.section}`}
+          isOpen={s.section === section}
+        />
+      ))}
+      <Tab
+        {...props}
+        label="Quản lý lớp"
+        Icon={SlidersHorizontal}
+        to={withParam(search, 'details', current.id)}
+        isOpen={isManaging}
+      />
+    </>
+  )
+}
+
+function Sidebar({ workspace }: { workspace: Workspace }) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED_KEY) === '1')
-  const classrooms = useClassrooms()
-  const activeId = useMatch('/classrooms/:id/*')?.params.id
-  const active = useClassroom(activeId ?? '')
-  const section = useSection() ?? 'roadmap'
+  const { classrooms = [], current, section = 'roadmap' } = workspace
+  const active = useClassroom(current?.id ?? '')
+  const { pathname } = useLocation()
 
   const toggle = () => {
     localStorage.setItem(COLLAPSED_KEY, collapsed ? '0' : '1')
     setCollapsed(!collapsed)
   }
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
+  const tabClass = `min-h-11 text-sm ${collapsed ? 'justify-center' : 'gap-3 px-3'}`
 
   return (
     <aside
-      className={`hidden shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-card p-3 md:flex ${collapsed ? 'w-17' : 'w-64'}`}
+      className={`hidden shrink-0 flex-col gap-4 overflow-y-auto border-r border-line bg-card p-3 md:flex ${collapsed ? 'w-17' : 'w-64'}`}
     >
-      <div className="flex items-center justify-between">
-        {!collapsed && <span className="pl-2 font-bold">Learning OS</span>}
+      <div className={`flex items-center gap-1 ${collapsed ? 'flex-col' : ''}`}>
+        <div className="min-w-0 flex-1">
+          <ClassroomSwitcher
+            classrooms={classrooms}
+            current={current}
+            section={section}
+            iconOnly={collapsed}
+          />
+        </div>
         <button
           type="button"
           onClick={toggle}
@@ -127,40 +203,24 @@ function Sidebar() {
           <ToggleIcon size={20} aria-hidden />
         </button>
       </div>
-      <nav aria-label="Điều hướng chính" className="space-y-1">
-        {[...tabs, settingsTab].map((tab) => (
+      <nav aria-label="Điều hướng chính" className="flex flex-1 flex-col gap-1">
+        <ClassTabs workspace={workspace} className={tabClass} iconOnly={collapsed} />
+        <div className="mt-auto space-y-2">
+          {!collapsed && active && (
+            <div className="px-3">
+              <SyncStatus view={active} />
+            </div>
+          )}
           <Tab
-            key={tab.to}
-            {...tab}
+            to="/settings"
+            label="Cài đặt"
+            Icon={Settings}
+            isOpen={pathname.startsWith('/settings')}
+            className={tabClass}
             iconOnly={collapsed}
-            className={`min-h-11 text-sm ${collapsed ? 'justify-center' : 'gap-3 px-3'}`}
           />
-        ))}
-      </nav>
-      {!collapsed && classrooms && classrooms.length > 0 && (
-        <nav aria-label="Chuyển lớp học" className="space-y-1">
-          <p className="px-3 text-sm text-muted">Lớp của bạn</p>
-          {classrooms.map((c) => (
-            <NavLink
-              key={c.id}
-              to={`/classrooms/${c.id}/${section}`}
-              className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-soft ${c.id === activeId ? 'bg-soft font-medium' : ''}`}
-            >
-              <span
-                aria-hidden
-                className="size-2.5 shrink-0 rounded-full bg-accent"
-                style={{ backgroundColor: c.themeColor }}
-              />
-              <span className="min-w-0 break-words">{c.title}</span>
-            </NavLink>
-          ))}
-        </nav>
-      )}
-      {!collapsed && active && (
-        <div className="mt-auto px-3 pb-2">
-          <SyncStatus view={active} />
         </div>
-      )}
+      </nav>
     </aside>
   )
 }

@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router'
 import { BlockRenderer } from '../components/blocks/BlockRenderer'
 import { FeedbackForm } from '../components/cloud/FeedbackForm'
 import type { ClassroomContext } from '../components/blocks/types'
+import { FileProblem } from '../components/FileProblem'
 import { Badge, Button, buttonClass, ErrorNote } from '../components/ui'
 import type { AttemptResult } from '../lib/grading/score'
 import {
@@ -15,6 +16,7 @@ import {
 } from '../lib/lessonProgress'
 import { errorMessage } from '../lib/messages'
 import { useProvideStudy } from '../lib/study'
+import { playSound } from '../lib/sound'
 import { runSync } from '../lib/sync'
 import { rememberClassroom, useClassroom, type ClassroomView } from '../lib/useClassroom'
 import { useStudyTime } from '../lib/useStudyTime'
@@ -80,17 +82,7 @@ function MissingLesson({ view, lessonId }: { view: ClassroomView; lessonId: stri
     <div className="mt-6 space-y-3">
       <p>Chưa mở được bài học này.</p>
       {error !== undefined && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-      {problem && (
-        <ErrorNote>
-          <p className="font-medium break-all">{problem.filename}</p>
-          {problem.issues.map((issue, i) => (
-            <p key={i}>
-              {issue.path && <code>{issue.path}: </code>}
-              {issue.message}
-            </p>
-          ))}
-        </ErrorNote>
-      )}
+      {problem && <FileProblem problem={problem} />}
     </div>
   )
 }
@@ -152,6 +144,7 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
     scheduleFlush(classroom.id)
   }
   const complete = async (confidence: number) => {
+    playSound('complete')
     const mean = meanScore(
       exercises.flatMap((e) => (scores.has(e.block_id) ? [scores.get(e.block_id)!] : [])),
     )
@@ -187,10 +180,10 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
               aria-valuenow={done}
               aria-valuemin={0}
               aria-valuemax={exercises.length}
-              className="h-2 flex-1 overflow-hidden rounded-full bg-line"
+              className="bar flex-1"
             >
               <div
-                className="h-full rounded-full bg-accent"
+                className="bar-fill"
                 style={{ width: `${(done / exercises.length) * 100}%` }}
               />
             </div>
@@ -210,7 +203,7 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
           </Badge>
           <Badge tone="accent">Độ khó {lesson.difficulty_level}/10</Badge>
           <Badge tone="good">
-            <BadgeCheck size={12} aria-hidden /> QA {lesson.qa_metadata.qa_score}/100
+            <BadgeCheck size={12} aria-hidden /> Đã kiểm định
           </Badge>
           {log?.status === 'completed' && (
             <Badge tone="good">
@@ -233,10 +226,8 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
       {lesson.sections.map((section) => (
         <section key={section.section_id} className="mt-10 space-y-5">
           <div>
-            <p className="text-sm text-muted">
-              {sectionTypes[section.section_type] ?? section.section_type}
-            </p>
-            <h2 className="text-xl font-semibold break-words">{section.title}</h2>
+            <p className="text-sm text-muted">{sectionTypes[section.section_type]}</p>
+            <h2 className="title text-xl font-semibold break-words">{section.title}</h2>
           </div>
           {section.blocks.map(renderBlock)}
         </section>
@@ -244,7 +235,7 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
 
       {lesson.inline_exercises.length > 0 && (
         <section className="mt-10 space-y-5">
-          <h2 className="text-xl font-semibold">Bài tập</h2>
+          <h2 className="title text-xl font-semibold">Bài tập</h2>
           {lesson.inline_exercises.map(renderBlock)}
         </section>
       )}
@@ -258,7 +249,7 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
         onComplete={complete}
       />
       {takesFeedback(classroom) && (
-        <details className="mt-6 rounded-2xl border border-line bg-card px-5">
+        <details className="mt-6 panel px-5">
           <summary className="min-h-11 cursor-pointer py-3 font-medium">Góp ý về bài này</summary>
           <div className="pb-5">
             <FeedbackForm classroom={classroom} lessonId={lessonId} />
@@ -271,7 +262,7 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
 
 function References({ references }: { references: Lesson['references'] }) {
   return (
-    <details className="mt-10 rounded-2xl border border-line bg-card px-4">
+    <details className="mt-10 panel px-4">
       <summary className="min-h-11 cursor-pointer py-3 font-medium">
         Nguồn tham khảo ({references.length})
       </summary>
@@ -333,7 +324,7 @@ function CompleteLesson({
     )
   }
   return (
-    <section className="mt-10 rounded-2xl border border-line bg-card p-5">
+    <section className="mt-10 panel p-5">
       <fieldset>
         <legend className="font-semibold">Bạn nắm bài này chắc đến đâu?</legend>
         <div className="mt-3 flex gap-1">

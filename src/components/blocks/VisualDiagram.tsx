@@ -10,7 +10,7 @@ const ChartView = lazy(() => import('./ChartView'))
 
 export function VisualDiagram({ block }: BlockProps<VisualDiagramBlock>) {
   return (
-    <figure className="min-w-0 rounded-2xl border border-line bg-card p-4">
+    <figure className="min-w-0 panel p-4">
       {block.title && <h3 className="mb-3 font-semibold">{block.title}</h3>}
       <Suspense fallback={<p className="py-8 text-center text-sm text-muted">Đang tải hình</p>}>
         <Diagram block={block} />

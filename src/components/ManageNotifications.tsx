@@ -64,7 +64,7 @@ export function ManageNotifications({
     <Section title="Quản lý thông báo của lớp">
       {!config.enabled && (
         <p className="text-sm text-muted">
-          Email nhắc bài của lớp đang tắt{canSwitchOff ? '' : ' trong manifest'}.
+          Email nhắc bài của lớp đang tắt.
         </p>
       )}
       {canSwitchOff && (

@@ -41,7 +41,7 @@ export function CloudSignIn() {
   const error = params.get('error')
   if (!hasCloud || (isSignedIn && !error)) return null
   return (
-    <section className="mt-6 rounded-2xl border border-line bg-card p-5">
+    <section className="mt-6 panel p-5">
       <h2 className="font-semibold">Lớp học online</h2>
       <p className="mt-1 mb-4 text-sm text-muted">
         Vào lớp bằng link mời của chủ lớp, hoặc đăng nhập để mở lại các lớp của bạn. Ứng dụng không
@@ -79,10 +79,9 @@ export function CloudAccountSettings() {
       <p className="text-sm break-words">
         {isSignedIn ? `Đang đăng nhập với ${email}.` : 'Chưa đăng nhập.'}
       </p>
-      <p className="text-sm text-muted">
-        Dùng cho các lớp vào bằng link mời. Khi đăng xuất, các lớp này được xóa khỏi máy; kết quả đã
-        gửi vẫn còn, kết quả chưa gửi được giữ lại trên máy.
-      </p>
+      {isSignedIn && (
+        <p className="text-sm text-muted">Khi đăng xuất, các lớp online được xóa khỏi máy này.</p>
+      )}
       {isSignedIn ? (
         <Button variant="secondary" disabled={busy} onClick={() => void run(signOutCloud)}>
           Đăng xuất

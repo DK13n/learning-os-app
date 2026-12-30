@@ -1,4 +1,4 @@
-import { Check, Copy, ExternalLink, RefreshCw } from 'lucide-react'
+import { Check, ChevronRight, Copy, ExternalLink, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { runSync, useAuthState, useSyncActivity } from '../../lib/sync'
 import type { Classroom } from '../../services/cache/db'
@@ -37,7 +37,7 @@ export function PlannedPanel({ classroom }: { classroom: Classroom }) {
   const ready = lessons.filter((file) => file.published_at).length
   const drafts = lessons.filter((file) => file.status === 'draft').length
   return (
-    <div className="space-y-4 rounded-2xl border border-line bg-card p-4 text-sm">
+    <div className="space-y-4 panel p-4 text-sm">
       <p>
         Đã có {ready}/{lessons.length} bài học{drafts > 0 && `, ${drafts} bài nháp chờ kiểm định`}.
       </p>
@@ -76,6 +76,7 @@ function GeminiPrompt({ planned, mapId }: { planned: PlannedClass; mapId: string
   const next = nextTask(planned)
   const [task, setTask] = useState<Task>(next ?? 'week')
   const [copied, setCopied] = useState(false)
+  const [shown, setShown] = useState(false)
   const prompt = promptFor(task, mapId)
   if (!next) return <p>Gemini đã soạn xong mọi bài trong kế hoạch.</p>
   return (
@@ -98,21 +99,27 @@ function GeminiPrompt({ planned, mapId }: { planned: PlannedClass; mapId: string
           ))}
         </select>
       </label>
-      <pre className="rounded-lg bg-soft p-3 font-sans break-words whitespace-pre-wrap select-all">
-        {prompt}
-      </pre>
       <Button
         onClick={() =>
           void navigator.clipboard.writeText(prompt).then(
             () => setCopied(true),
-            // Not allowed here: the text can still be selected.
-            () => undefined,
+            // Not allowed here: the text is shown to be copied by hand.
+            () => setShown(true),
           )
         }
       >
         {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
         {copied ? 'Đã sao chép' : 'Sao chép lệnh'}
       </Button>
+      <details open={shown} onToggle={(e) => setShown(e.currentTarget.open)}>
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-1 text-muted">
+          <ChevronRight size={16} aria-hidden className="fold" />
+          Xem nội dung lệnh
+        </summary>
+        <pre className="rounded-lg bg-soft p-3 font-sans break-words whitespace-pre-wrap select-all">
+          {prompt}
+        </pre>
+      </details>
     </div>
   )
 }

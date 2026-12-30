@@ -92,7 +92,7 @@ function InviteForm() {
             setIsWrong(false)
           }}
           placeholder="Dán link chủ lớp gửi"
-          className="block min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-page px-3 text-base placeholder:text-muted"
+          className="block min-h-11 min-w-0 flex-1 field bg-page px-3 text-base placeholder:text-muted"
         />
         <Button type="submit" variant="secondary">
           Vào lớp

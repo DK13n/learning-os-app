@@ -36,7 +36,7 @@ export function Toolbox() {
       <aside
         aria-label="Công cụ học"
         onKeyDown={(e) => e.key === 'Escape' && close()}
-        className="fixed inset-x-0 bottom-0 z-40 flex h-[80dvh] animate-sheet flex-col rounded-t-2xl border-line bg-card pb-[env(safe-area-inset-bottom)] motion-reduce:animate-none md:static md:z-auto md:h-auto md:w-96 md:shrink-0 md:animate-none md:rounded-none md:border-l xl:w-[27rem]"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-[80dvh] animate-sheet flex-col rounded-t-[22px] border-line bg-card pb-[env(safe-area-inset-bottom)] motion-reduce:animate-none md:static md:z-auto md:h-auto md:w-96 md:shrink-0 md:animate-none md:rounded-none md:border-l xl:w-[27rem]"
       >
         <Suspense fallback={<p className="p-5 text-muted">Đang tải.</p>}>
           <ToolboxPanel tool={tool as Tool} learner={learner} onClose={close} />
@@ -70,7 +70,7 @@ export function ToolboxButton() {
             setActiveBlock((study && blockOnScreen(study)) ?? LESSON)
             openTool(study ? 'tutor' : 'dictionary')
           }}
-          className="absolute right-4 bottom-4 z-20 inline-flex size-14 items-center justify-center gap-2 rounded-full bg-accent text-sm font-medium text-white shadow-lg hover:brightness-110 md:w-auto md:px-5"
+          className="btn btn-primary absolute right-4 bottom-4 z-20 inline-flex size-14 items-center justify-center gap-2 rounded-2xl bg-accent text-sm font-medium text-on-accent hover:brightness-110 md:w-auto md:px-5"
         >
           <NotebookPen size={22} aria-hidden />
           <span className="max-md:sr-only">Công cụ học</span>

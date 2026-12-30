@@ -42,7 +42,7 @@ export function TutorTool({ learner }: { learner: Learner }) {
           Gia sư AI dùng khóa API của riêng bạn từ Google Gemini, OpenAI hoặc Anthropic Claude. Khóa
           chỉ lưu trên trình duyệt này.
         </p>
-        <Link to="/settings#ai" className={buttonClass()}>
+        <Link to="/settings/study" className={buttonClass()}>
           Thêm khóa API
         </Link>
       </div>
@@ -157,7 +157,7 @@ function Chat({ learner }: { learner: Learner }) {
               e.preventDefault()
               send()
             }}
-            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-line bg-page px-3 py-2 text-base placeholder:text-muted"
+            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none field bg-page px-3 py-2 text-base placeholder:text-muted"
           />
           {messages.length > 0 && !busy && (
             <button

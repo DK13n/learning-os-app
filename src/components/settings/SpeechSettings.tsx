@@ -5,7 +5,7 @@ import { speechSettings } from '../../lib/settings'
 import { baseTag, canSpeak, speak, stopSpeaking, useVoices } from '../../lib/speech'
 import { db } from '../../services/cache/db'
 import { iconButtonClass } from '../ui'
-import { fieldClass } from './field'
+import { Field, fieldClass } from './field'
 
 const samples: Record<string, string> = {
   en: 'Hello, this is how lessons will sound.',
@@ -33,18 +33,23 @@ export function SpeechSettings() {
   }
   return (
     <>
-      <label className="block text-sm font-medium">
-        Tốc độ đọc: {rate.toLocaleString('vi')}x
-        <input
-          type="range"
-          min={0.5}
-          max={1.5}
-          step={0.1}
-          value={rate}
-          onChange={(e) => speechSettings.update({ rate: Number(e.target.value) })}
-          className="mt-1 block h-11 w-full accent-accent"
-        />
-      </label>
+      <Field
+        label={`Tốc độ đọc: ${rate.toLocaleString('vi')}x`}
+        tip={<p>1x là tốc độ bài học đặt sẵn. Kéo sang trái để đọc chậm, sang phải để đọc nhanh.</p>}
+      >
+        {(id) => (
+          <input
+            id={id}
+            type="range"
+            min={0.5}
+            max={1.5}
+            step={0.1}
+            value={rate}
+            onChange={(e) => speechSettings.update({ rate: Number(e.target.value) })}
+            className="mt-1 block h-11 w-full accent-accent"
+          />
+        )}
+      </Field>
       {languages.map((lang) => {
         const matching = voices.filter((v) => baseTag(v.lang) === lang)
         const value = matching.some((v) => v.voiceURI === chosen[lang]) ? chosen[lang] : ''

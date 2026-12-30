@@ -1,8 +1,10 @@
-import { CheckCircle2, Circle, Clock, Download, Sparkles } from 'lucide-react'
+import { Check, Clock, Download, Sparkles } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
+import { Tile } from '../components/Art'
 import { ClassroomHeader, NoContent, useOpenClassroom } from '../components/ClassroomHeader'
 import { PlannedPanel } from '../components/planned/PlannedPanel'
+import { StreakCard } from '../components/Streak'
 import { Badge } from '../components/ui'
 import { tagLabel, weekdayLabel } from '../lib/messages'
 import { pickWeek, weekSessions, type SessionCard } from '../lib/roadmap'
@@ -21,6 +23,9 @@ export function RoadmapPage() {
   return (
     <>
       <ClassroomHeader view={view} />
+      <div className="mt-5">
+        <StreakCard view={view} />
+      </div>
       {view.classroom.planned && (
         <details
           open={!registry?.weeks.length}
@@ -79,7 +84,7 @@ function Weeks({ view, registry }: { view: ClassroomView; registry: RegistryInde
             type="button"
             aria-pressed={n === week}
             onClick={() => selectWeek(n)}
-            className="min-h-11 shrink-0 rounded-lg border border-line bg-card px-4 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+            className="btn min-h-11 shrink-0 rounded-lg border border-line bg-card px-4 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
           >
             Tuần {n}
           </button>
@@ -88,7 +93,7 @@ function Weeks({ view, registry }: { view: ClassroomView; registry: RegistryInde
 
       <section className="mt-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 className="text-xl font-semibold break-words">{title ?? `Tuần ${week}`}</h2>
+          <h2 className="title text-xl font-semibold break-words">{title ?? `Tuần ${week}`}</h2>
           {plan && <Badge tone="accent">Độ khó {plan.difficulty_level}/10</Badge>}
         </div>
         <p className="mt-1 text-sm text-muted">
@@ -124,9 +129,10 @@ function Weeks({ view, registry }: { view: ClassroomView; registry: RegistryInde
         )}
       </section>
 
-      <ol className="mt-6 space-y-3">
-        {sessions.map((session) => (
+      <ol className="trail mt-6 space-y-5">
+        {sessions.map((session, i) => (
           <Session
+            number={i + 1}
             key={session.lessonId}
             session={session}
             href={`/classrooms/${id}/lessons/${session.lessonId}`}
@@ -145,25 +151,24 @@ const statuses = {
 } as const
 
 function Session({
+  number,
   session,
   href,
   isOffline,
 }: {
+  number: number
   session: SessionCard
   href: string
   isOffline: boolean
 }) {
   const { status, title, day, minutes, objectives, tags, isRemedial } = session
-  const StatusIcon = status === 'completed' ? CheckCircle2 : Circle
   return (
     <li
-      className={`relative flex gap-3 rounded-2xl border border-line bg-card p-4 ${session.fileId ? 'hover:border-accent' : ''}`}
+      className={`relative flex gap-3 panel p-4 ${session.fileId ? 'panel-link' : ''}`}
     >
-      <StatusIcon
-        size={22}
-        aria-hidden
-        className={`mt-0.5 shrink-0 ${status === 'completed' ? 'text-good-ink' : 'text-muted'}`}
-      />
+      <Tile tone={number} className={status === 'planned' ? 'opacity-75' : ''}>
+        {status === 'completed' ? <Check size={20} strokeWidth={3} aria-hidden /> : number}
+      </Tile>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="min-w-0 font-semibold break-words">

@@ -33,7 +33,7 @@ export function ExerciseFrame({
 }) {
   const [hintsShown, setHintsShown] = useState(0)
   return (
-    <section className="space-y-4 rounded-2xl border border-line bg-card p-4 md:p-5">
+    <section className="space-y-4 panel p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{title ?? blockTypeLabels[type]}</h3>
         {!result && previousScore !== undefined && (

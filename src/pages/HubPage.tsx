@@ -1,10 +1,13 @@
-import { Flame, Plus, Settings, SlidersHorizontal } from 'lucide-react'
+import { Plus, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { Hero } from '../components/Art'
 import { ClassroomBadges } from '../components/ClassroomBadges'
 import { CloudSignIn, CreateOnline } from '../components/cloud/CloudAccount'
+import { Flame } from '../components/Streak'
 import { SyncStatus } from '../components/SyncStatus'
 import { Button, buttonClass, ErrorNote, iconButtonClass } from '../components/ui'
+import { classColor } from '../lib/look'
 import { errorMessage } from '../lib/messages'
 import { withParam } from '../lib/panels'
 import { courseCompletion } from '../lib/roadmap'
@@ -18,26 +21,24 @@ export function HubPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Lớp học</h1>
-        <div className="flex gap-1">
-          <Link to={withParam(search, 'add', '1')} className={buttonClass()}>
-            <Plus size={18} aria-hidden />
-            Thêm lớp học
-          </Link>
-          <Link to="/settings" aria-label="Cài đặt" className={`md:hidden ${iconButtonClass}`}>
-            <Settings size={20} aria-hidden />
-          </Link>
-        </div>
+        <h1 className="text-2xl font-bold">Tất cả lớp</h1>
+        <Link to={withParam(search, 'add', '1')} className={buttonClass()}>
+          <Plus size={18} aria-hidden />
+          Thêm lớp học
+        </Link>
       </div>
       {classrooms.length === 0 && (
-        <p className="mt-6 max-w-prose text-muted">
-          Learning OS mở lớp học lưu trên Google Drive thành bài học, bài tập và biểu đồ tiến độ. Bấm
-          Thêm lớp học để tạo hoặc mở lớp của bạn.
-        </p>
+        <Hero className="mt-6 rounded-2xl p-6 md:p-8">
+          <p className="text-xl font-semibold">Bắt đầu với lớp đầu tiên</p>
+          <p className="mt-2 text-sm">
+            Learning OS mở lớp học lưu trên Google Drive thành bài học, bài tập và biểu đồ tiến độ.
+            Bấm Thêm lớp học để tạo hoặc mở lớp của bạn.
+          </p>
+        </Hero>
       )}
       {/* Sized by container: the details pane narrows this grid without changing the viewport. */}
       <div className="@container mt-6">
-        <div className="grid gap-4 @2xl:grid-cols-2">
+        <div className="grid gap-6 @2xl:grid-cols-2">
           {classrooms.map((c) => (
             <ClassroomCard key={c.id} id={c.id} />
           ))}
@@ -65,52 +66,55 @@ function ClassroomCard({ id }: { id: string }) {
   const { total, percent } = courseCompletion(manifest, completed)
 
   return (
-    <article className="relative flex flex-col gap-4 rounded-2xl border border-line bg-card p-5 hover:border-accent">
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-semibold break-words">
-            <Link
-              to={`/classrooms/${id}/roadmap`}
-              className="after:absolute after:inset-0 after:rounded-2xl"
-            >
-              {classroom.title}
-            </Link>
-          </h2>
-          {classroom.subtitle && <p className="text-sm text-muted">{classroom.subtitle}</p>}
+    <article className="relative flex flex-col overflow-hidden panel panel-link has-[h2_a:focus-visible]:outline-2 has-[h2_a:focus-visible]:outline-accent">
+      <Hero color={classColor(classroom)} className="h-28" />
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-semibold break-words">
+              <Link
+                to={`/classrooms/${id}/roadmap`}
+                className="after:absolute after:inset-0 after:rounded-2xl"
+              >
+                {classroom.title}
+              </Link>
+            </h2>
+            {classroom.subtitle && <p className="text-sm text-muted">{classroom.subtitle}</p>}
+          </div>
+          <Link
+            to={withParam(search, 'details', id)}
+            aria-label={`Quản lý lớp ${classroom.title}`}
+            className={`relative -mt-2 -mr-2 ${iconButtonClass}`}
+          >
+            <SlidersHorizontal size={18} aria-hidden />
+          </Link>
         </div>
-        <Link
-          to={withParam(search, 'details', id)}
-          aria-label={`Quản lý lớp ${classroom.title}`}
-          className={`relative -mt-2 -mr-2 ${iconButtonClass}`}
-        >
-          <SlidersHorizontal size={18} aria-hidden />
-        </Link>
-      </div>
-      <ClassroomBadges view={view} />
-      <div>
-        <div className="flex justify-between text-sm">
-          <span>{total > 0 ? `${completed}/${total} buổi` : `${completed} buổi đã học`}</span>
-          <span className="inline-flex items-center gap-1">
-            <Flame size={16} aria-hidden className={streak ? 'text-orange-500' : 'text-muted'} />
-            {streak} ngày liên tiếp
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Tiến độ khóa học"
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="mt-2 h-2 overflow-hidden rounded-full bg-soft"
-        >
+        <ClassroomBadges view={view} />
+        <div>
+          <div className="flex justify-between text-sm">
+            <span>{total > 0 ? `${completed}/${total} buổi` : `${completed} buổi đã học`}</span>
+            <span className="inline-flex items-center gap-1">
+              <Flame isLit={streak > 0} className="size-5" />
+              {streak} ngày liên tiếp
+            </span>
+          </div>
           <div
-            className="h-full rounded-full bg-accent"
-            style={{ width: `${percent}%`, backgroundColor: classroom.themeColor }}
-          />
+            role="progressbar"
+            aria-label="Tiến độ khóa học"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="mt-2 bar"
+          >
+            <div
+              className="bar-fill"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
         </div>
-      </div>
-      <div className="mt-auto">
-        <SyncStatus view={view} />
+        <div className="mt-auto">
+          <SyncStatus view={view} />
+        </div>
       </div>
     </article>
   )
@@ -130,8 +134,8 @@ function DemoBanner() {
     }
   }
   return (
-    <section className="mt-6 rounded-2xl bg-accent-soft p-5">
-      <h2 className="font-semibold">Dùng thử lớp mẫu</h2>
+    <section className="panel mt-6 p-5">
+      <h2 className="title text-lg font-semibold">Dùng thử lớp mẫu</h2>
       <p className="mt-1 text-sm">
         Một lớp Tiếng Anh và một lớp Toán, Lập trình. Không cần đăng nhập, dùng được khi mất mạng.
       </p>

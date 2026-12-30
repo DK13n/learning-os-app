@@ -3,6 +3,7 @@ import { FeedbackForm } from '../components/cloud/FeedbackForm'
 import { ClassroomHeader, useOpenClassroom } from '../components/ClassroomHeader'
 import { Badge, Button, ErrorNote } from '../components/ui'
 import { errorMessage, timeAgo } from '../lib/messages'
+import { lessonTitle } from '../lib/plainNames'
 import { useAction, useRemote } from '../lib/useRemote'
 import type { ClassroomView } from '../lib/useClassroom'
 import type { Classroom } from '../services/cache/db'
@@ -38,10 +39,7 @@ function FeedbackView({ view }: { view: ClassroomView }) {
   const pending = items?.filter((item) => item.review_status === 'pending') ?? []
   const others = items?.filter((item) => item.review_status !== 'pending') ?? []
   const titleOf = (lessonId: string | null) =>
-    lessonId
-      ? (view.registry?.weeks.flatMap((w) => w.lessons).find((l) => l.lesson_id === lessonId)
-          ?.title ?? lessonId)
-      : 'Cả lớp'
+    lessonId ? lessonTitle(view.registry, lessonId) : 'Cả lớp'
 
   return (
     <>
@@ -52,12 +50,12 @@ function FeedbackView({ view }: { view: ClassroomView }) {
           <Review classroom={classroom} items={pending} titleOf={titleOf} onDone={reload} />
         )}
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Góp ý về cả lớp</h2>
+          <h2 className="title text-lg font-semibold">Góp ý về cả lớp</h2>
           <p className="text-sm text-muted">Để góp ý về một bài, hãy mở cuối bài học đó.</p>
           <FeedbackForm classroom={classroom} onSent={() => void reload()} />
         </section>
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold">{isOwner ? 'Đã xử lý' : 'Góp ý của bạn'}</h2>
+          <h2 className="title text-lg font-semibold">{isOwner ? 'Đã xử lý' : 'Góp ý của bạn'}</h2>
           {items && !others.length && <p className="text-sm text-muted">Chưa có góp ý nào.</p>}
           <ul className="space-y-3">
             {others.map((item) => (
@@ -74,7 +72,7 @@ function FeedbackView({ view }: { view: ClassroomView }) {
 function Item({ item, title, children }: { item: Feedback; title: string; children?: React.ReactNode }) {
   const { text, tone } = states[item.state]
   return (
-    <li className="space-y-2 rounded-2xl border border-line bg-card p-4 text-sm break-words">
+    <li className="space-y-2 panel p-4 text-sm break-words">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">{title}</p>
         <Badge tone={tone}>{text}</Badge>
@@ -119,7 +117,7 @@ function Review({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Chờ bạn duyệt ({items.length})</h2>
+        <h2 className="title text-lg font-semibold">Chờ bạn duyệt ({items.length})</h2>
         {items.length > 1 && (
           <Button variant="secondary" disabled={busy} onClick={() => void review(items, 'approved')}>
             Duyệt tất cả
@@ -158,7 +156,7 @@ function Guidelines({ classroom }: { classroom: Classroom }) {
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">Định hướng Gemini rút ra</h2>
+        <h2 className="title text-lg font-semibold">Định hướng Gemini rút ra</h2>
         <p className="mt-1 text-sm text-muted">
           Áp dụng cho các bài soạn sau. Tắt mục bạn không muốn Gemini theo.
         </p>
@@ -169,7 +167,7 @@ function Guidelines({ classroom }: { classroom: Classroom }) {
         {active.map((g) => (
           <li
             key={g.guideline_id}
-            className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-card p-4 text-sm"
+            className="flex items-start justify-between gap-3 panel p-4 text-sm"
           >
             <div className="min-w-0 space-y-1 break-words">
               <p className={g.enabled ? '' : 'text-muted line-through'}>{g.rule}</p>

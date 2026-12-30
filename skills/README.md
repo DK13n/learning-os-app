@@ -35,7 +35,11 @@ Tải repo về bằng **Code → Download ZIP** hoặc `git clone`. Giữ nguy�
 | Agent khác có hỗ trợ skill | Chép vào thư mục skill của agent đó |
 | Agent không hỗ trợ skill | Thêm vào đầu lệnh: "Đọc và làm đúng theo file `<đường dẫn>/SKILL.md`" |
 
-Khi skill trong repo thay đổi, hãy cài lại bản mới.
+Khi skill trong repo thay đổi, hãy cài lại bản mới ở **mọi** nơi bạn dùng. Gemini trên web giữ bản riêng, không tự cập nhật theo repo: xóa skill cũ rồi tải lên lại thư mục mới. Agent trên máy thì chép đè thư mục cũ.
+
+| Ngày | Skill cần cài lại | Thay đổi |
+|---|---|---|
+| 2026-12-30 | `learning-lesson-author-v2`, `learning-exercise-builder-v2`, `learning-qa-publisher-v2` | Bài nói trả lời tự do phải có câu mẫu `sample_answers` |
 
 ## Chạy theo lịch
 

@@ -114,7 +114,7 @@ describe('tutor', () => {
     aiSettings.update({ keys: {} })
     open('/?tool=tutor')
     expect((await screen.findByRole('link', { name: 'Thêm khóa API' })).getAttribute('href')).toBe(
-      '/settings#ai',
+      '/settings/study',
     )
   })
 })

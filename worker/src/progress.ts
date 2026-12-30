@@ -1,4 +1,5 @@
 import {
+  DAILY_GOAL,
   isSyntheticTestAttempt,
   MAX_FILE_ATTEMPTS,
   MAX_STORED_ATTEMPTS,
@@ -211,8 +212,9 @@ export async function progressText(env: Env, classId: string, userId?: string): 
     ),
     query(
       `SELECT ${DAY('attempted_at')} AS day FROM ${attempts}
-       UNION SELECT ${DAY(`json ->> 'started_at'`)} FROM ${logs}
-       UNION SELECT ${DAY('completed_at')} FROM ${logs} AND completed_at IS NOT NULL
+         AND json ->> '$.solution_viewed' IS NOT 1
+       GROUP BY day
+       HAVING count(DISTINCT json ->> '$.source_id' || '/' || (json ->> '$.exercise_id')) >= ${DAILY_GOAL}
        ORDER BY day DESC LIMIT 1000`,
     ),
     query(
@@ -262,7 +264,7 @@ export async function progressText(env: Env, classId: string, userId?: string): 
   return `${JSON.stringify(head).slice(0, -1)},"lesson_logs":${lessonLogs},"exercise_attempts":${exerciseAttempts}}`
 }
 
-/** Consecutive days that end at the latest one. */
+/** Consecutive days that end at the latest one. `days` holds only those that reached the goal. */
 function streak(days: string[]): number {
   let length = days.length ? 1 : 0
   while (

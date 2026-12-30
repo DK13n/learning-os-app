@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { translateSettings } from '../../lib/settings'
 import { Button } from '../ui'
-import { fieldClass } from './field'
+import { Field, fieldClass } from './field'
 
 export function TranslateSettings() {
   const current = translateSettings.use()
@@ -18,20 +18,26 @@ export function TranslateSettings() {
         setSaved(true)
       }}
     >
-      <p className="text-sm text-muted">
-        Mặc định dùng MyMemory, không cần khóa. Nếu bạn có máy chủ LibreTranslate, hãy nhập địa chỉ
-        để dùng thay.
-      </p>
-      <label className="block text-sm font-medium">
-        Địa chỉ LibreTranslate
-        <input
-          type="url"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://"
-          className={fieldClass}
-        />
-      </label>
+      <Field
+        label="Địa chỉ LibreTranslate"
+        tip={
+          <p>
+            Không bắt buộc. Để trống thì app dịch bằng MyMemory, miễn phí và không cần khóa. Chỉ nhập
+            nếu bạn có máy chủ LibreTranslate riêng.
+          </p>
+        }
+      >
+        {(id) => (
+          <input
+            id={id}
+            type="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="Để trống để dùng MyMemory"
+            className={fieldClass}
+          />
+        )}
+      </Field>
       {url && (
         <label className="block text-sm font-medium">
           Khóa LibreTranslate (nếu máy chủ yêu cầu)

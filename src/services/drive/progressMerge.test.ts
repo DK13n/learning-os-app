@@ -38,6 +38,11 @@ const lesson = (extra: Partial<LessonLog>): ProgressDelta => ({
     ...extra,
   },
 })
+/** Different exercises done on one day. */
+const studyDay = (d: number, count = 5, extra: Partial<ExerciseAttempt> = {}) =>
+  Array.from({ length: count }, (_, i) =>
+    attempt(`d${d}-${i}`, 0, { exercise_id: `ex${i}`, attempted_at: day(d), ...extra }),
+  )
 const base = emptyProgress('p', 5)
 const day = (n: number) => new Date(2026, 0, n, 12).toISOString()
 
@@ -95,16 +100,23 @@ describe('mergeLearnerProgress', () => {
     expect(merged.summary.mastery_by_concept.algebra!.attempts).toBe(MAX_STORED_ATTEMPTS + 20)
   })
 
-  it('counts consecutive days up to the latest activity', () => {
-    const on = (...days: number[]) =>
-      mergeLearnerProgress(base, days.map((d) => attempt(`d${d}`, 100, { attempted_at: day(d) }))).summary
-        .current_streak_days
-    expect(on(1, 2, 3)).toBe(3)
-    expect(on(1, 3, 4)).toBe(2)
+  it('counts consecutive days with enough exercises', () => {
+    const streak = (...deltas: ProgressDelta[]) =>
+      mergeLearnerProgress(base, deltas).summary.current_streak_days
+    const two = [...studyDay(1), ...studyDay(2)]
+    expect(streak(...two, ...studyDay(3))).toBe(3)
+    expect(streak(...studyDay(1), ...studyDay(3), ...studyDay(4))).toBe(2)
+    // Too few, the same exercise again and again, answers only looked at, or a lesson ticked off.
+    expect(streak(...two, ...studyDay(3, 4))).toBe(2)
+    expect(streak(...two, ...studyDay(3, 9, { exercise_id: 'same' }))).toBe(2)
+    expect(streak(...two, ...studyDay(3, 5, { solution_viewed: true }))).toBe(2)
+    expect(streak(...two, lesson({ status: 'completed', completed_at: day(3) }))).toBe(2)
+    // Lessons may use the same IDs.
+    expect(streak(...two, ...studyDay(3, 4), attempt('x', 0, { exercise_id: 'ex0', source_id: 'W01_S02', attempted_at: day(3) }))).toBe(3)
   })
 
   it('shows a streak as lost after a missed day', () => {
-    const progress = mergeLearnerProgress(base, [attempt('a', 100, { attempted_at: day(1) }), attempt('b', 100, { attempted_at: day(2) })])
+    const progress = mergeLearnerProgress(base, [...studyDay(1), ...studyDay(2), ...studyDay(3, 1)])
     expect(currentStreak(progress, Date.parse(day(3)))).toBe(2)
     expect(currentStreak(progress, Date.parse(day(4)))).toBe(0)
     expect(currentStreak(base)).toBe(0)
@@ -138,7 +150,7 @@ describe('connection tests', () => {
 
   it('never counts them, whether new or already in the file', () => {
     const clean = mergeLearnerProgress(base, [real]).summary
-    expect(clean).toMatchObject({ total_exercises_attempted: 1, average_accuracy_pct: 80, current_streak_days: 1, weak_concepts: [] })
+    expect(clean).toMatchObject({ total_exercises_attempted: 1, average_accuracy_pct: 80, current_streak_days: 0, weak_concepts: [] })
     expect(mergeLearnerProgress(base, [real, ...tests]).summary).toEqual(clean)
     // A file whose stored summary was already skewed by them is repaired.
     const skewed = {
@@ -152,6 +164,11 @@ describe('connection tests', () => {
       },
     }
     expect(mergeLearnerProgress(skewed, [real]).summary).toEqual(clean)
+  })
+
+  it('does not let them fill up a day', () => {
+    const almost = [...studyDay(3, 4), attempt('test-2', 0, { exercise_id: 'ex9', attempted_at: day(3) })]
+    expect(mergeLearnerProgress(base, almost).summary.current_streak_days).toBe(0)
   })
 
   it('leaves them out of what the dashboard shows', () => {

@@ -63,7 +63,7 @@ export function AudioSpeech({ block }: BlockProps<AudioSpeechBlock>) {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-line bg-card p-4">
+    <section className="space-y-3 panel p-4">
       {block.title && <h3 className="font-semibold">{block.title}</h3>}
       {lines ? (
         <ol className="space-y-1">

@@ -72,6 +72,7 @@ const BLOCKS = [
     mode: 'shadowing',
     lang: 'en-US',
     prompt: 'a',
+    sample_answers: [{ text: 'a', translation: 'a' }],
     key_phrases: ['a'],
     rubric_criteria: ['a'],
   },

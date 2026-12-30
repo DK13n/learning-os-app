@@ -12,6 +12,8 @@ export const MAX_STORED_ATTEMPTS = 500
 /** Keeps the whole file within what a Google Doc can hold. */
 export const MAX_FILE_ATTEMPTS = 1500
 export const WEAK_CONCEPT_BELOW_PCT = 70
+/** A day counts towards the streak from this many different exercises. */
+export const DAILY_GOAL = 5
 /** Difficulty is reviewed once per this many attempts, moving at most one level. */
 export const DIFFICULTY_WINDOW = 10
 const RAISE_FROM_PCT = 90
@@ -87,25 +89,45 @@ export function activityByDay(progress: LearnerProgress): Map<number, number> {
   return counts
 }
 
-/** Days with any activity, newest first. */
-const activeDays = (progress: LearnerProgress) =>
-  [...activityByDay(progress).keys()].sort((a, b) => b - a)
+/**
+ * Different exercises done per local calendar day. Opening or finishing a lesson takes one tap, and
+ * so does repeating an exercise or looking at its answer, so none of those count.
+ */
+export function exercisesByDay(progress: LearnerProgress): Map<number, number> {
+  const days = new Map<number, Set<string>>()
+  for (const attempt of realAttempts(progress)) {
+    const at = time(attempt.attempted_at)
+    if (!at || attempt.solution_viewed === true) continue
+    const day = dayNumber(at)
+    // Inline exercises are only unique within their lesson.
+    const exercise = `${attempt.source_id}/${attempt.exercise_id}`
+    days.set(day, (days.get(day) ?? new Set()).add(exercise))
+  }
+  return new Map([...days].map(([day, exercises]) => [day, exercises.size]))
+}
+
+/** Days that reached the goal, newest first. */
+const goalDays = (progress: LearnerProgress) =>
+  [...exercisesByDay(progress)]
+    .filter(([, count]) => count >= DAILY_GOAL)
+    .map(([day]) => day)
+    .sort((a, b) => b - a)
 
 export function dayNumber(t: number): number {
   const d = new Date(t)
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000
 }
 
-/** The stored streak dates from the last activity; it is lost once a whole day was missed. */
+/** The stored streak dates from the last day that reached the goal; missing a whole day loses it. */
 export function currentStreak(progress: LearnerProgress, now = Date.now()): number {
-  const lastDay = activeDays(progress)[0]
+  const lastDay = goalDays(progress)[0]
   if (lastDay === undefined || dayNumber(now) - lastDay > 1) return 0
   return progress.summary.current_streak_days
 }
 
-/** Length of the run of consecutive local days that ends at the most recent activity. */
+/** Length of the run of consecutive local days that ends at the last one to reach the goal. */
 function streak(progress: LearnerProgress): { days: number; reachesOldest: boolean } {
-  const days = activeDays(progress)
+  const days = goalDays(progress)
   let run = days.length ? 1 : 0
   while (run > 0 && run < days.length && days[run] === days[run - 1]! - 1) run++
   return { days: run, reachesOldest: run === days.length }

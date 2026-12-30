@@ -14,7 +14,19 @@ import {
   type InteractiveBlock,
 } from '../schemas'
 import { mergeLearnerProgress } from '../services/drive/progressMerge'
-import { exerciseTitle, filterItems, pickSprint, practiceGroups, sessionPath, toBankAttempt } from './practice'
+import {
+  exerciseTitle,
+  filterItems,
+  needsReview,
+  pickRandom,
+  pickSprint,
+  practiceGroups,
+  practiceSets,
+  randomChoice,
+  remaining,
+  sessionPath,
+  toBankAttempt,
+} from './practice'
 
 const manifest = projectManifestSchema.parse(manifestJson)
 const registry = registryIndexSchema.parse(registryJson)
@@ -99,12 +111,71 @@ describe('pickSprint', () => {
     }
   })
   it('takes at most the requested number, without repeats', () => {
-    const many = Array.from({ length: 12 }, (_, i) => ({
-      ...items[0]!,
-      item: { ...items[0]!.item, exercise_id: `e${i}` },
-    }))
-    expect(new Set(pickSprint(many)).size).toBe(5)
+    expect(new Set(pickSprint(copies(12))).size).toBe(10)
     expect(pickSprint([])).toEqual([])
+  })
+})
+
+/** Exercises `e0`, `e1`... of the given week. */
+const copies = (count: number, week = 1) =>
+  Array.from({ length: count }, (_, i) => ({
+    ...items[0]!,
+    item: { ...items[0]!.item, exercise_id: `w${week}e${i}`, week_number: week },
+  }))
+
+describe('practiceSets', () => {
+  const group = { ...fresh[0]!, slug: 'g', title: 'G' }
+
+  it('makes one set per week and group, latest week first', () => {
+    const sets = practiceSets([
+      { ...group, items: [...copies(2, 1), ...copies(3, 2)] },
+      { ...group, slug: 'h', title: 'H', items: copies(1, 1) },
+      { ...group, slug: 'none', items: [] },
+    ])
+    expect(sets.map((s) => [s.id, s.title, s.items.length])).toEqual([
+      ['2.g.1', 'G', 3],
+      ['1.g.1', 'G', 2],
+      ['1.h.1', 'H', 1],
+    ])
+  })
+
+  it('splits long sets evenly and keeps every exercise once', () => {
+    expect(practiceSets([{ ...group, items: copies(20) }])).toHaveLength(1)
+    const list = copies(45)
+    const sets = practiceSets([{ ...group, items: list }])
+    expect(sets.map((s) => s.items.length)).toEqual([15, 15, 15])
+    expect(sets.map((s) => s.title)).toEqual(['G, đề 1', 'G, đề 2', 'G, đề 3'])
+    expect(sets.flatMap((s) => s.items)).toEqual(list)
+  })
+
+  it('counts what passed and offers untried exercises before failed ones', () => {
+    const [failed, passed, untried] = copies(3)
+    const list = [{ ...failed!, score: 40 }, { ...passed!, score: 70 }, untried!]
+    expect(practiceSets([{ ...group, items: list }])[0]!.passed).toBe(1)
+    expect(remaining(list)).toEqual({ kind: 'new', items: [untried] })
+    expect(remaining(list.slice(0, 2))).toEqual({ kind: 'retry', items: [list[0]] })
+    expect(remaining([list[1]!]).items).toEqual([])
+    expect(needsReview(list.map((p) => ({ ...p, isWeak: false })))).toEqual([
+      { ...list[0], isWeak: false },
+    ])
+  })
+})
+
+describe('random rounds', () => {
+  const list = [...copies(12, 1), ...copies(25, 2)]
+
+  it('takes the requested number without repeats, or everything', () => {
+    expect(new Set(pickRandom(list, 20)).size).toBe(20)
+    expect(new Set(pickRandom([...list, ...list], 0)).size).toBe(37)
+  })
+
+  it('reads the choices from the address and drops impossible ones', () => {
+    const choice = (query: string) => randomChoice(new URLSearchParams(query), list)
+    expect(choice('')).toMatchObject({ weeks: [], count: 37, sizes: [10, 20, 30], size: 10 })
+    expect(choice('size=20&week=2')).toMatchObject({ weeks: [2], count: 25, sizes: [10, 20], size: 20 })
+    expect(choice('size=20&week=1').size).toBe(0)
+    expect(choice('size=0').size).toBe(0)
+    expect(choice('week=9').count).toBe(37)
   })
 })
 
@@ -129,4 +200,6 @@ it('writes valid attempts and safe session addresses', () => {
   expect(attempt).toMatchObject({ exercise_id: MATCH, source_id: 'vocab_flashcards' })
   const path = sessionPath('c', ['a&b', 'c d'])
   expect(new URL(path, 'http://x').searchParams.getAll('ex')).toEqual(['a&b', 'c d'])
+  const from = new URL(sessionPath('c', ['a'], 'size=0&week=2'), 'http://x').searchParams.get('from')
+  expect(from).toBe('size=0&week=2')
 })

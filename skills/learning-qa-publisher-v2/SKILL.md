@@ -121,7 +121,7 @@ Nếu lệnh không nêu việc nào hoặc yêu cầu làm từ 2 việc trở 
      - Tự tính lại độc lập từng bước mọi công thức toán học và đáp án.
      - Với mọi `code_exercise`: chạy thật (dùng Python sandbox khi khả dụng) hoặc đối chiếu chặt `solution_code` với toàn bộ `test_cases`.
      - Với `math_graph`: kiểm tra mọi `expr` có dấu nhân rõ ràng (`a * x^2`) và đủ slider.
-     - Với `speaking_practice`: `shadowing` phải có `target_transcript`; `prompt_response` và `roleplay` không ghi `target_transcript` nhưng có ít nhất 1 `key_phrases`.
+     - Với `speaking_practice`: `shadowing` phải có `target_transcript`; `prompt_response` và `roleplay` không ghi `target_transcript` nhưng có ít nhất 1 `key_phrases` và 1-2 `sample_answers` dạng `{ "text": string, "translation"?: string }`. Từng câu mẫu phải tự nhiên, đúng ngữ pháp, trả lời đủ ý của `prompt` và chứa nguyên văn mọi `key_phrases`. Thiếu hoặc sai thì viết lại câu mẫu trong vòng sửa; còn thiếu thì **không đạt**. Áp dụng cho cả bài học (Việc 1) và bài tập (Việc 3).
    - **`anti_duplication` (0-15 điểm)**: Đảm bảo không trùng `lesson_id`, `block_id`, không lặp câu hỏi cũ (đối chiếu `content_ledger.json` khi cần).
    - **`level_fit` (0-15 điểm)**: Đúng `difficulty_level`, hợp thời lượng `estimated_minutes`, thẻ khái niệm `snake_case` khớp thống nhất với `next_lesson_brief` (hoặc kế hoạch tuần `plan:{n}`).
    - **Kiểm tra thêm theo định hướng đang bật:** đối chiếu bài học với các định hướng `active` (lấy từ `next_lesson_brief.guidelines` nếu khớp `slot_key`, nếu không thì đọc `teaching_guidelines.json` và loại trừ `disabled_guideline_ids` trong `feedback_inbox.json`). **Định hướng đang bật được kiểm tra thêm, không thay thế và không được làm hạ thấp 4 lớp kiểm định.**
@@ -500,6 +500,7 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 7. Mọi dấu `\` của LaTeX đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
 8. Không có ID trùng; `correct_ids`, `correct_order`, `{{id}}` đều trỏ tới ID có thật; giữ nguyên mọi ID cũ khi sửa?
 9. `expr` của đồ thị có dấu nhân rõ ràng và đủ slider? `solution_code` đã qua mọi test?
+   Mỗi `speaking_practice` kiểu `prompt_response` hoặc `roleplay` có `sample_answers`, và mỗi câu mẫu chứa nguyên văn mọi `key_phrases`?
 10. `file_id` lấy từ `00_Write_Map.json`, đúng slot, đúng loại file; `lesson_id`, `week_number`, `session_number`, `group_slug` khớp nhau?
 11. Trong Việc 3: bộ bài tập còn đủ mọi `exercise_id` cũ (chỉ sửa và điền `qa_score` cho bài chưa có `qa_score`)? Trong Việc 1: bài học vẫn giữ `status: "draft"`? Trong Việc 2: bài học chỉ chuyển sang `published` ở bước **sau cùng** (sau khi xác nhận `qa_score` đạt ngưỡng và cập nhật `log:ledger`, không tạo mục trùng và giữ `notified_at` nếu có)? File không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?
 12. Sau khi ghi từng file, đã đọc lại từ Drive và kiểm tra lại câu 1 cùng `project_id`?

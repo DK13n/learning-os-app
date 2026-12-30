@@ -3,15 +3,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme static {
-  --color-page: #f8fafc;
+  --color-edge: #ccd3f0;
+  --color-marker: #ffe08a;
+  --color-page: #f3f5fc;
   --color-card: #ffffff;
-  --color-soft: #f1f5f9;
-  --color-line: #e2e8f0;
-  --color-ink: #0f172a;
-  --color-muted: #526077;
-  --color-accent: #2563eb;
-  --color-accent-soft: #dbeafe;
-  --color-accent-ink: #1d4ed8;
+  --color-soft: #e9edfa;
+  --color-line: #dbe0f2;
+  --color-ink: #1b2050;
+  --color-muted: #555c85;
+  --color-accent: #3b45c9;
+  --color-accent-soft: #e0e3fb;
+  --color-accent-ink: #3038ae;
+  --color-on-accent: #ffffff;
+  --color-progress: #3b45c9;
   --color-good-soft: #dcfce7;
   --color-good-ink: #166534;
   --color-warn-soft: #fef3c7;
@@ -37,14 +41,6 @@
 
 .dark {
   color-scheme: dark;
-  --color-page: #0b1120;
-  --color-card: #131c2e;
-  --color-soft: #1e293b;
-  --color-line: #2a374d;
-  --color-ink: #f1f5f9;
-  --color-muted: #a3b1c6;
-  --color-accent-soft: #1e3a6e;
-  --color-accent-ink: #93c5fd;
   --color-good-soft: #14392a;
   --color-good-ink: #86efac;
   --color-warn-soft: #42310f;
@@ -61,6 +57,256 @@
   --chart-8: #eb6263;
 }
 
+/* The looks: colors, banners and covers. Also set on the previews in the settings. */
+[data-look="shapes"] {
+  --tile-1: #5a4208;
+  --tile-2: #0c5a48;
+  --tile-3: #7a2a1c;
+  --tile-4: #2a3290;
+  --font-display: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 700;
+  --display-scale: 1;
+  --radius-md: 8px;
+  --radius-lg: 12px 12px 4px 12px;
+  --radius-2xl: 22px 22px 6px 22px;
+  --title-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='16' viewBox='0 0 34 16'%3E%3Ccircle cx='7' cy='8' r='6' fill='%23ffc24b'/%3E%3Crect x='14' y='3' width='9' height='11' fill='%23ff7f6b'/%3E%3Cpath d='M24 14L29 3l5 11z' fill='%235e68e8'/%3E%3C/svg%3E");
+  --title-mark-width: 34px;
+  --title-highlight: transparent;
+  --panel-shadow: 5px 5px 0 var(--color-edge);
+  --panel-lift: 8px 8px 0 var(--color-progress);
+  --panel-move: translate(-2px, -2px);
+  --btn-shadow: 0 3px 0 var(--color-edge);
+  --btn-primary-shadow: 0 3px 0 color-mix(in oklab, var(--color-accent) 62%, #05061c);
+  --field-shadow: inset 0 3px 0 var(--color-soft);
+  --field-focus: 4px 4px 0 #ffc24b;
+  --bar-fill: repeating-linear-gradient(-45deg, transparent 0 7px, rgb(255 255 255 / 0.3) 7px 14px);
+  --bar-track: none;
+  --bar-radius: 4px;
+  --badge-radius: 7px 7px 2px 7px;
+  --badge-tilt: none;
+  --badge-line: transparent;
+  --color-edge: #ccd3f0;
+  --color-marker: #ffe08a;
+  --color-page: #f3f5fc;
+  --color-card: #ffffff;
+  --color-soft: #e9edfa;
+  --color-line: #dbe0f2;
+  --color-ink: #1b2050;
+  --color-muted: #555c85;
+  --color-accent: #3b45c9;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e0e3fb;
+  --color-accent-ink: #3038ae;
+  --color-progress: #3b45c9;
+  --hero-l: 0.45;
+  --hero-c: 0.2;
+  --hero-ink: #ffffff;
+  --hero-plain: #3b45c9;
+  --cover-1: #ffe0a0;
+  --cover-2: #b2e8da;
+  --cover-3: #ffd0c6;
+  --cover-4: #d3d7ff;
+  --doodle-1: #ffc24b;
+  --doodle-2: #ff7f6b;
+  --doodle-3: #5e68e8;
+  --doodle-4: #3cc4a4;
+}
+
+.dark[data-look="shapes"],
+.dark [data-look="shapes"] {
+  --tile-1: #ffd98a;
+  --tile-2: #9fe6d3;
+  --tile-3: #ffb3a6;
+  --tile-4: #c3c8ff;
+  --color-edge: #090b22;
+  --color-marker: #5a4a1c;
+  --color-page: #0f1230;
+  --color-card: #191d42;
+  --color-soft: #242957;
+  --color-line: #333a70;
+  --color-ink: #f0f1ff;
+  --color-muted: #aeb4dc;
+  --color-accent: #5a63e6;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #2d3480;
+  --color-accent-ink: #b9bfff;
+  --color-progress: #8b94ff;
+  --hero-l: 0.4;
+  --hero-c: 0.17;
+  --hero-ink: #ffffff;
+  --hero-plain: #2f389f;
+  --cover-1: #4b2f63;
+  --cover-2: #17453c;
+  --cover-3: #562f2c;
+  --cover-4: #2c3480;
+}
+
+[data-look="notebook"] {
+  --tile-1: #7a4a10;
+  --tile-2: #8a2f48;
+  --tile-3: #24558f;
+  --tile-4: #5d3d94;
+  --font-display: "Patrick Hand", ui-rounded, system-ui, sans-serif;
+  --display-weight: 400;
+  --display-scale: 1.16;
+  --radius-md: 8px 5px 9px 5px / 5px 9px 5px 8px;
+  --radius-lg: 15px 8px 17px 9px / 9px 16px 8px 15px;
+  --radius-2xl: 26px 10px 28px 12px / 12px 26px 10px 24px;
+  --title-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='16' viewBox='0 0 20 16'%3E%3Cpath d='M10 1l2.4 5 5.4.6-4 3.7 1.1 5.3L10 13l-4.9 2.6 1.1-5.3-4-3.7L7.600 6z' fill='%23ffd84d' stroke='%23d9822b' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --title-mark-width: 20px;
+  --title-highlight: var(--color-marker);
+  --panel-shadow: 4px 5px 0 -1px var(--color-card), 4px 5px 0 0.5px var(--color-edge);
+  --panel-lift: 7px 8px 0 -1px var(--color-marker), 7px 8px 0 0.5px var(--color-edge);
+  --panel-move: rotate(-0.4deg);
+  --btn-shadow: 1px 2px 0 var(--color-edge);
+  --btn-primary-shadow: inset 0 0 0 3px var(--color-accent), inset 0 0 0 4px rgb(255 255 255 / 0.45);
+  --field-shadow: inset 0 -3px 0 var(--color-accent-soft);
+  --field-focus: inset 0 -3px 0 var(--color-accent);
+  --bar-fill: repeating-linear-gradient(112deg, transparent 0 4px, rgb(255 255 255 / 0.38) 4px 5.5px);
+  --bar-track: none;
+  --bar-radius: 9px 5px 8px 6px;
+  --badge-radius: 9px 4px 10px 5px / 5px 9px 4px 8px;
+  --badge-tilt: rotate(-1.2deg);
+  --badge-line: transparent;
+  --color-edge: #b9d2c3;
+  --color-marker: #ffe88a;
+  --color-page: #eff6f1;
+  --color-card: #ffffff;
+  --color-soft: #e3efe7;
+  --color-line: #cfe0d5;
+  --color-ink: #1d3a2f;
+  --color-muted: #4c6659;
+  --color-accent: #1f7a55;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #d3ebdd;
+  --color-accent-ink: #17623f;
+  --color-progress: #1f7a55;
+  --hero-l: 0.9;
+  --hero-c: 0.06;
+  --hero-ink: #1d3a2f;
+  --hero-plain: #d3ebdd;
+  --cover-1: #fff0b3;
+  --cover-2: #fbd5dc;
+  --cover-3: #d5e6fa;
+  --cover-4: #e5daf7;
+  --doodle-1: #d9822b;
+  --doodle-2: #c9506e;
+  --doodle-3: #3f7dc4;
+  --doodle-4: #8462c4;
+}
+
+.dark[data-look="notebook"],
+.dark [data-look="notebook"] {
+  --tile-1: #ffdf8f;
+  --tile-2: #ffb3c4;
+  --tile-3: #b0d3ff;
+  --tile-4: #d8c4ff;
+  --color-edge: #3d6350;
+  --color-marker: #5c5422;
+  --color-page: #10201a;
+  --color-card: #182c24;
+  --color-soft: #21392f;
+  --color-line: #31503f;
+  --color-ink: #eaf5ee;
+  --color-muted: #a5bfb1;
+  --color-accent: #27805b;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #1f4a37;
+  --color-accent-ink: #93ddb6;
+  --color-progress: #5cc795;
+  --hero-l: 0.33;
+  --hero-c: 0.06;
+  --hero-ink: #eaf5ee;
+  --hero-plain: #1f4032;
+  --cover-1: #4a4220;
+  --cover-2: #4d2a34;
+  --cover-3: #233d57;
+  --cover-4: #3a2f52;
+}
+
+[data-look="contour"] {
+  --tile-1: #c9f5ef;
+  --tile-2: #ffd6ea;
+  --tile-3: #dbf3c8;
+  --tile-4: #ffdcb8;
+  --font-display: "Alegreya", ui-serif, Georgia, serif;
+  --display-weight: 700;
+  --display-scale: 1.12;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-2xl: 20px;
+  --title-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='16' viewBox='0 0 30 16'%3E%3Ccircle cx='23' cy='5' r='3.500' fill='%23ffb066'/%3E%3Cpath d='M1 15L10 3l9 12M6 15l4-6 4 6M15 15l5-6 6 6' fill='none' stroke='%232f9c95' stroke-width='1.600' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --title-mark-width: 30px;
+  --title-highlight: transparent;
+  --panel-shadow: inset 0 0 0 4px var(--color-card), inset 0 0 0 5px var(--color-edge);
+  --panel-lift: inset 0 0 0 4px var(--color-card), inset 0 0 0 5px var(--color-progress);
+  --panel-move: none;
+  --btn-shadow: inset 0 0 0 2px var(--color-card), inset 0 0 0 3px var(--color-edge);
+  --btn-primary-shadow: inset 0 0 0 3px var(--color-accent), inset 0 0 0 4px color-mix(in oklab, var(--color-on-accent) 45%, transparent);
+  --field-shadow: none;
+  --field-focus: 0 0 0 3px var(--color-accent-soft), 0 0 0 4px var(--color-accent);
+  --bar-fill: repeating-linear-gradient(90deg, transparent 0 14px, rgb(0 0 0 / 0.28) 14px 28px);
+  --bar-track: repeating-linear-gradient(90deg, transparent 0 13px, var(--color-edge) 13px 14px);
+  --bar-radius: 2px;
+  --badge-radius: 999px;
+  --badge-tilt: none;
+  --badge-line: color-mix(in oklab, currentColor 45%, transparent);
+  --color-edge: #c3dadd;
+  --color-marker: #ffdcb8;
+  --color-page: #f0f6f6;
+  --color-card: #ffffff;
+  --color-soft: #e2eeee;
+  --color-line: #cbdde0;
+  --color-ink: #10303d;
+  --color-muted: #4a6470;
+  --color-accent: #b04f09;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #ffe6cf;
+  --color-accent-ink: #8f3f0a;
+  --color-progress: #0e7f78;
+  --hero-l: 0.4;
+  --hero-c: 0.08;
+  --hero-ink: #f2fbfc;
+  --hero-plain: #12475a;
+  --cover-1: #1d5c6b;
+  --cover-2: #5a3a5e;
+  --cover-3: #3f5b3a;
+  --cover-4: #6b4a2a;
+  --doodle-1: #4fd1c1;
+  --doodle-2: #e79ac0;
+  --doodle-3: #a8d08d;
+  --doodle-4: #ffb066;
+}
+
+.dark[data-look="contour"],
+.dark [data-look="contour"] {
+  --tile-1: #c9f5ef;
+  --tile-2: #ffd6ea;
+  --tile-3: #dbf3c8;
+  --tile-4: #ffdcb8;
+  --color-edge: #2f5469;
+  --color-marker: #5b4020;
+  --color-page: #0e1f2b;
+  --color-card: #152c3b;
+  --color-soft: #1d3a4b;
+  --color-line: #2a4b60;
+  --color-ink: #e6f2f5;
+  --color-muted: #a3bdc8;
+  --color-accent: #ffb066;
+  --color-on-accent: #3a1d00;
+  --color-accent-soft: #4a3420;
+  --color-accent-ink: #ffc999;
+  --color-progress: #4fd1c1;
+  --hero-l: 0.36;
+  --hero-c: 0.07;
+  --hero-ink: #f2fbfc;
+  --hero-plain: #12475a;
+  --cover-1: #1d5c6b;
+  --cover-2: #5a3a5e;
+  --cover-3: #3f5b3a;
+  --cover-4: #6b4a2a;
+}
+
 @layer base {
   button:not(:disabled) {
     cursor: pointer;
@@ -71,7 +317,242 @@
   }
 }
 
+/* Headings take the font of the look; lesson text (.md) keeps the reading font. */
+:is(main, dialog, aside) :is(h1, h2),
+.display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-feature-settings: "lnum";
+  zoom: var(--display-scale);
+}
+.md :is(h1, h2) {
+  font-family: inherit;
+  font-weight: 600;
+  zoom: 1;
+}
+
 @layer components {
+  .panel {
+    border: 1.5px solid var(--color-line);
+    border-radius: var(--radius-2xl);
+    background: var(--color-card);
+    box-shadow: var(--panel-shadow);
+  }
+  .panel-link {
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+
+    &:hover {
+      border-color: var(--color-accent);
+      box-shadow: var(--panel-lift);
+      transform: var(--panel-move);
+    }
+  }
+
+  .btn {
+    box-shadow: var(--btn-shadow);
+    transition:
+      transform 0.1s,
+      filter 0.1s;
+
+    &:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+  }
+  .btn-primary,
+  .btn[aria-pressed="true"] {
+    box-shadow: var(--btn-primary-shadow);
+  }
+
+  .field {
+    border: 1.5px solid var(--color-edge);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--field-shadow);
+    transition: box-shadow 0.15s;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 0;
+      box-shadow: var(--field-focus);
+    }
+  }
+
+  .badge {
+    border: 1px solid var(--badge-line);
+    border-radius: var(--badge-radius);
+    transform: var(--badge-tilt);
+  }
+
+  .bar {
+    height: 0.75rem;
+    overflow: hidden;
+    border-radius: var(--bar-radius);
+    background: var(--bar-track) var(--color-soft);
+    box-shadow: inset 0 0 0 1px var(--color-edge);
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--bar-fill) var(--color-progress);
+    transition: width 0.4s ease-out;
+  }
+
+  /* Fades behind the text column, which is 56rem wide, and stays clear beside it. */
+  .backdrop {
+    mask-image: linear-gradient(
+      90deg,
+      #000 calc(50% - 29rem),
+      rgb(0 0 0 / 0.28) calc(50% - 26rem),
+      rgb(0 0 0 / 0.28) calc(50% + 26rem),
+      #000 calc(50% + 29rem)
+    );
+  }
+
+  .title {
+    /* An underline, unlike a background, follows the words onto the next line. */
+    text-decoration: underline 0.4em var(--title-highlight);
+    text-decoration-skip-ink: none;
+    text-underline-offset: -0.22em;
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: var(--title-mark-width);
+      height: 16px;
+      margin-right: 0.5rem;
+      vertical-align: -0.08em;
+      background: var(--title-mark) no-repeat center / contain;
+    }
+  }
+
+  /* A small colored shape behind an icon or number. */
+  .tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-feature-settings: "lnum";
+    color: var(--tile-ink);
+  }
+  [data-look="shapes"] .tile {
+    border-radius: 50% 50% 4px 50%;
+
+    &[data-tone="2"] {
+      border-radius: 10px;
+    }
+    &[data-tone="3"] {
+      border-radius: 50%;
+    }
+    &[data-tone="4"] {
+      border-radius: 50% 4px;
+    }
+  }
+  [data-look="notebook"] .tile {
+    border-radius: 52% 48% 58% 42% / 46% 56% 44% 54%;
+    border: 1.5px solid currentColor;
+    transform: rotate(-4deg);
+  }
+  [data-look="contour"] .tile {
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 3px var(--tile-bg),
+      inset 0 0 0 4px color-mix(in oklab, currentColor 55%, transparent);
+  }
+
+  .nav-tab {
+    position: relative;
+  }
+  /* The bottom bar marks the open page behind its icon, the sidebar beside the name. */
+  .nav-icon {
+    padding: 0.25rem 1.25rem;
+    border-radius: var(--radius-lg);
+
+    [aria-current="page"] > & {
+      background: var(--color-accent-soft);
+      box-shadow: inset 0 0 0 1.5px var(--color-progress);
+    }
+  }
+  @media (width >= 48rem) {
+    .nav-tab > .nav-icon {
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .nav-tab[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0.6rem;
+      width: 34px;
+      height: 16px;
+      background: var(--title-mark) no-repeat center / contain;
+      transform: translateY(-50%);
+    }
+    .nav-tab[data-icon-only]::before {
+      display: none;
+    }
+  }
+
+  /* A path that links the sessions of a week. */
+  .trail > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 2.2rem;
+    height: 1.25rem;
+    border-left: 3px dashed var(--color-progress);
+  }
+
+  /* Summaries with their own arrow. */
+  details > summary:has(.fold) {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    & .fold {
+      transition: transform 0.2s;
+    }
+  }
+  details[open] > summary .fold {
+    transform: rotate(90deg);
+  }
+
+  .day {
+    border-radius: var(--radius-lg);
+  }
+  .day-done {
+    background: var(--color-progress);
+    color: var(--color-card);
+    font-weight: 700;
+  }
+  [data-look="shapes"] td:nth-child(3n + 1) .day {
+    border-radius: 50%;
+  }
+  [data-look="shapes"] td:nth-child(3n + 2) .day {
+    border-radius: 6px;
+  }
+  [data-look="shapes"] td:nth-child(3n) .day {
+    border-radius: 50% 50% 4px 50%;
+  }
+  [data-look="notebook"] .day-done {
+    background: var(--color-marker);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-progress);
+    border-radius: 52% 48% 58% 42% / 46% 56% 44% 54%;
+  }
+  [data-look="contour"] .day-done {
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 2px var(--color-progress),
+      inset 0 0 0 3px var(--color-card);
+  }
+
   /* Markdown written by the lesson agents. */
   .md {
     overflow-wrap: break-word;
@@ -171,6 +652,38 @@
     --tok-name: #93c5fd;
   }
 
+  /* Lightness is fixed and chroma capped, so any class color leaves the text readable. */
+  .hero {
+    background: var(--hero-plain);
+    color: var(--hero-ink);
+  }
+  .class-mark {
+    background: var(--color-muted);
+  }
+  @supports (color: oklch(from red l c h)) {
+    .hero {
+      background: oklch(from var(--class-color, var(--hero-plain)) var(--hero-l) min(c, var(--hero-c)) h);
+    }
+    .class-mark {
+      background: oklch(from var(--class-color) 0.5 min(c, 0.18) h);
+    }
+  }
+
+  .card-from-next {
+    animation: card-in 0.22s ease-out;
+    --from: 40px;
+  }
+  .card-from-prev {
+    animation: card-in 0.22s ease-out;
+    --from: -40px;
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--from));
+    }
+  }
+
   .flip-card {
     transform-style: preserve-3d;
     transition: transform 0.45s;
@@ -185,6 +698,15 @@
   @media (prefers-reduced-motion: reduce) {
     .flip-card {
       transition: none;
+    }
+    :is(.panel-link, .btn, .bar-fill, .fold) {
+      transition: none;
+    }
+    .panel-link:hover {
+      transform: none;
+    }
+    :is(.card-from-next, .card-from-prev) {
+      animation: none;
     }
   }
 }

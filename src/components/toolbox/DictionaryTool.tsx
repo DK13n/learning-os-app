@@ -43,7 +43,7 @@ function SearchForm({ word }: { word: string }) {
         autoCapitalize="none"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-page px-3 text-base placeholder:text-muted"
+        className="min-h-11 min-w-0 flex-1 field bg-page px-3 text-base placeholder:text-muted"
       />
       <Button type="submit" aria-label="Tra từ" disabled={!text.trim()}>
         <Search size={18} aria-hidden />

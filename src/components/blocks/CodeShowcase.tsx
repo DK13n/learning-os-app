@@ -17,7 +17,7 @@ export function CodeShowcase({ block }: BlockProps<CodeShowcaseBlock>) {
     setTimeout(() => setCopied(false), 2000)
   }
   return (
-    <section className="space-y-3 rounded-2xl border border-line bg-card p-4">
+    <section className="space-y-3 panel p-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{block.title ?? language}</h3>
         <button

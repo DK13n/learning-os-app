@@ -1,4 +1,6 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react'
+import { allBlockLabels } from '../../lib/messages'
+import { playSound } from '../../lib/sound'
 import type { Block } from '../../schemas'
 import { ErrorNote } from '../ui'
 import { AudioSpeech } from './AudioSpeech'
@@ -52,9 +54,14 @@ function renderBlock(props: BlockProps<Block>): ReactNode {
 
 export function BlockRenderer(props: BlockProps<Block>) {
   const { block_id: id, block_type: type } = props.block
+  const onAttempt: typeof props.onAttempt = (result) => {
+    // Cards marked as forgotten are honest answers, not mistakes.
+    playSound(result.isCorrect || type === 'flashcard_deck' ? 'correct' : 'wrong')
+    props.onAttempt?.(result)
+  }
   return (
     <div data-block-id={id}>
-      <BlockBoundary name={`${type} (${id})`}>{renderBlock(props)}</BlockBoundary>
+      <BlockBoundary name={allBlockLabels[type]}>{renderBlock({ ...props, onAttempt })}</BlockBoundary>
     </div>
   )
 }
@@ -75,7 +82,6 @@ class BlockBoundary extends Component<
     return (
       <ErrorNote>
         <p>Không hiển thị được phần {this.props.name}. Hãy kiểm tra mạng rồi tải lại trang.</p>
-        <p className="mt-1 text-xs">{String(this.state.error)}</p>
       </ErrorNote>
     )
   }

@@ -75,7 +75,7 @@ function ManageView({ view }: { view: ClassroomView }) {
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="title text-lg font-semibold">{title}</h2>
       {children}
     </section>
   )
@@ -139,7 +139,7 @@ function Members({
     })
   return (
     <Part title={`Thành viên (${members.length})`}>
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-card px-4 text-sm">
+      <ul className="divide-y divide-line panel px-4 text-sm">
         {members.map((member) => (
           <li key={member.user_id} className="space-y-2 py-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
