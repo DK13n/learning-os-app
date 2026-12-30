@@ -10,34 +10,24 @@ Có hai kiểu lớp: **lớp riêng tư**, nằm trong thư mục Drive của b
 
 | Bạn muốn | Đọc phần |
 |---|---|
-| Tự tạo lớp cho riêng mình | [Cài skill cho Gemini](#cài-skill-cho-gemini), rồi [Lớp riêng tư](#lớp-riêng-tư) |
+| Tự tạo lớp cho riêng mình | [Cài skill cho agent](#cài-skill-cho-agent), rồi [Lớp riêng tư](#lớp-riêng-tư) |
 | Vào lớp của người khác, hoặc mở lớp cho học viên | [Lớp online](#lớp-online) |
 | Tự chạy app | [Tự deploy](#tự-deploy) |
 
-## Cài skill cho Gemini
+## Cài skill cho agent
 
-Bài học do Gemini soạn bằng 6 skill trong [docs/gemini/skills/](docs/gemini/skills/). Cả lớp riêng tư và lớp online đều dùng bộ này. Chỉ cần cài một lần cho mỗi tài khoản Google.
+Bài học do agent AI của bạn soạn bằng 6 skill trong [skills/](skills/README.md). Cả lớp riêng tư và lớp online đều dùng bộ này. Bạn có thể dùng Gemini, Claude hoặc agent khác, kể cả agent chạy theo lịch trên máy, miễn là nó **ghi đè được Google Docs có sẵn** qua kết nối Google Workspace.
 
-| Skill | Việc |
-|---|---|
-| [learning-project-architect-v2](docs/gemini/skills/learning-project-architect-v2/SKILL.md) | Lập kế hoạch khóa học và tạo `course_plan.json` |
-| [learning-weekly-planner-v2](docs/gemini/skills/learning-weekly-planner-v2/SKILL.md) | Soạn kế hoạch từng tuần theo tiến độ và góp ý |
-| [learning-lesson-author-v2](docs/gemini/skills/learning-lesson-author-v2/SKILL.md) | Soạn hoặc sửa một bài học |
-| [learning-exercise-builder-v2](docs/gemini/skills/learning-exercise-builder-v2/SKILL.md) | Thêm bài vào kho bài tập |
-| [learning-qa-publisher-v2](docs/gemini/skills/learning-qa-publisher-v2/SKILL.md) | Kiểm định, đăng bài và gửi email nhắc học |
-| [learning-pipeline-orchestrator-v2](docs/gemini/skills/learning-pipeline-orchestrator-v2/SKILL.md) | Soạn sẵn các lệnh để đặt lịch chạy tự động. Không bắt buộc |
+- **Cài đặt và yêu cầu:** [skills/README.md](skills/README.md)
+- **Chạy tự động:** [Chạy theo lịch](skills/README.md#chạy-theo-lịch)
 
-1. Trên GitHub, bấm **Code → Download ZIP** rồi giải nén.
-2. Mở [Gemini](https://gemini.google.com) trên máy tính, vào trang **Skills** và tải lên từng thư mục trong `docs/gemini/skills/`. Giữ nguyên tên thư mục. Ứng dụng Gemini trên điện thoại chưa tải skill lên được.
-3. Kết nối Google Workspace trong Gemini để skill đọc và ghi được Drive.
-
-Gemini có thể chưa mở Skills cho mọi tài khoản; xem [hướng dẫn của Google](https://support.google.com/gemini?p=pn_skills). Khi skill trong repo thay đổi, hãy tải lại bản mới lên Gemini.
+App hiện vẫn ghi "Gemini" ở một số nút và hướng dẫn. Lệnh app cho sao chép dùng được với mọi agent đã cài skill.
 
 ## Lớp riêng tư
 
-Lớp chỉ mình bạn học, bài do Gemini soạn. Bài học và kết quả nằm trong Drive và trên máy của bạn, không lên máy chủ của app.
+Lớp chỉ mình bạn học, bài do agent AI của bạn soạn. Bài học và kết quả nằm trong Drive và trên máy của bạn, không lên máy chủ của app.
 
-1. [Cài skill](#cài-skill-cho-gemini), rồi gửi Gemini lệnh dưới đây. Duyệt kế hoạch xong, Gemini tạo một thư mục Drive riêng có `course_plan.json`.
+1. [Cài skill](#cài-skill-cho-agent), rồi gửi agent lệnh dưới đây. Duyệt kế hoạch xong, agent tạo một thư mục Drive riêng có `course_plan.json`.
 
    ```text
    Dùng skill learning-project-architect-v2 để lập khóa học:
@@ -49,10 +39,10 @@ Lớp chỉ mình bạn học, bài do Gemini soạn. Bài học và kết quả
 
 2. Trong app, bấm **Thêm lớp học**, kết nối Google, bấm **Chọn thư mục lớp** và chọn thư mục có file đó. Sau đó chọn `course_plan.json` trong thư mục.
 3. Xem lại số tuần và số buổi, rồi bấm **Tạo lớp**. App tạo các file còn lại ngay trong thư mục đã chọn. Giữ app mở đến khi tạo đủ file.
-4. Ở trang lớp, mở **Soạn bài với Gemini**, bấm **Sao chép lệnh** và gửi cho Gemini.
-5. Khi Gemini ghi xong, mở lớp hoặc bấm **Kiểm tra bài mới**.
+4. Ở trang lớp, mở **Soạn bài với Gemini**, bấm **Sao chép lệnh** và gửi cho agent.
+5. Khi agent ghi xong, mở lớp hoặc bấm **Kiểm tra bài mới**.
 
-- **App chỉ đọc bài mới và cập nhật danh sách cho Gemini khi bạn mở lớp.** Muốn cập nhật cả khi đóng app, dùng [lớp online](#lớp-online).
+- **App chỉ đọc bài mới và cập nhật danh sách cho agent khi bạn mở lớp.** Muốn cập nhật cả khi đóng app, dùng [lớp online](#lớp-online).
 - **Mỗi lớp một thư mục.** App không sửa file có sẵn trong thư mục. Chọn thư mục đã có lớp thì app mở lớp đó, không tạo lại.
 - Trên máy khác: bấm **Thêm lớp học**, kết nối cùng tài khoản Google rồi chọn lớp trong danh sách.
 - Đừng chia sẻ thư mục lớp và đừng xóa `course_plan.json`.
@@ -65,9 +55,9 @@ Tiến độ tự lưu vào `04_Logs/learner_progress.json` trong thư mục l�
 
 **Học viên** mở link mời của chủ lớp, đăng nhập Google rồi bấm **Vào lớp**. App không xin quyền Drive của học viên. Kết quả tự gửi khi có mạng. Chủ lớp xem được Gmail và kết quả của bạn; khi bạn rời lớp, kết quả bị xóa khỏi kho online.
 
-**Chủ lớp** cần được người quản lý app cho phép tạo lớp. Đăng nhập, bấm **Tạo lớp online**, kết nối Drive, chọn thư mục lớp rồi chọn `course_plan.json` trong đó. App tạo các file còn lại trong thư mục này, Gemini ghi bài vào đó, máy chủ kiểm tra rồi đăng. Mời học viên, duyệt góp ý và đổi cài đặt ở phần **Quản lý lớp**.
+**Chủ lớp** cần được người quản lý app cho phép tạo lớp. Đăng nhập, bấm **Tạo lớp online**, kết nối Drive, chọn thư mục lớp rồi chọn `course_plan.json` trong đó. App tạo các file còn lại trong thư mục này, agent ghi bài vào đó, máy chủ kiểm tra rồi đăng. Mời học viên, duyệt góp ý và đổi cài đặt ở phần **Quản lý lớp**.
 
-- Skill cho Gemini: [Cài skill cho Gemini](#cài-skill-cho-gemini). Muốn chỉnh skill, đọc [docs/gemini/](docs/gemini/README.md).
+- Skill soạn bài: [Cài skill cho agent](#cài-skill-cho-agent). Muốn chỉnh skill, đọc [docs/gemini/](docs/gemini/README.md).
 - Ngắt quyền Drive hoặc xóa lớp ở trang **File của lớp**. File trên Drive vẫn được giữ.
 - Tự chạy kho online: [worker/README.md](worker/README.md) và [docs/PHAT_HANH.md](docs/PHAT_HANH.md).
 

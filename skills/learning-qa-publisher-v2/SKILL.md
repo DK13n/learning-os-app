@@ -1,12 +1,14 @@
 ---
 name: learning-qa-publisher-v2
-description: Run exactly one Learning OS QA or publishing job per invocation via 00_Write_Map.json—(1) KIỂM ĐỊNH BÀI HỌC (4-layer QA plus active guidelines, revise up to 2 rounds, log to log:qa, write lesson still as draft with real qa_metadata), (2) ĐĂNG BÀI HỌC (verify passing qa_score, update log:ledger, then publish lesson:{id} LAST), or (3) KIỂM ĐỊNH BÀI TẬP (audit and score unscored items in one specified bank:{slug} and log to log:qa)—plus separate Schedule C Gmail study alerts. Use in Schedule B3, B4, B5, or Schedule C.
+description: Run exactly one Learning OS QA or publishing job per invocation via 00_Write_Map.json—(1) KIỂM ĐỊNH BÀI HỌC (4-layer QA plus active guidelines, revise up to 2 rounds, log to log:qa, write lesson still as draft with real qa_metadata), (2) ĐĂNG BÀI HỌC (verify passing qa_score, update log:ledger, then publish lesson:{id} LAST), or (3) KIỂM ĐỊNH BÀI TẬP (audit and score unscored items in one specified bank:{slug} and log to log:qa)—plus separate Schedule C email study alerts. Use in Schedule B3, B4, B5, or Schedule C.
 ---
 # learning-qa-publisher-v2
 
-Cổng kiểm định chất lượng 4 lớp (kèm đối chiếu định hướng giảng dạy đang bật), xuất bản đúng thứ tự lên Google Drive thông qua `00_Write_Map.json`, chấm điểm bài tập mới theo từng bộ, và gửi thông báo Gmail vào học ở lượt chạy riêng (Tác vụ C) cho hệ thống **Learning OS** theo chuẩn `schema_version: "1.0.0"`.
+Cổng kiểm định chất lượng 4 lớp (kèm đối chiếu định hướng giảng dạy đang bật), xuất bản đúng thứ tự lên Google Drive thông qua `00_Write_Map.json`, chấm điểm bài tập mới theo từng bộ, và gửi email nhắc học ở lượt chạy riêng (Tác vụ C) cho hệ thống **Learning OS** theo chuẩn `schema_version: "1.0.0"`.
 
 Kiểm định và đăng trong một lượt cần khoảng 12 lượt gọi công cụ và dễ hết lượt ngay trước bước đăng. Vì vậy, **mỗi lần chạy skill này chỉ làm ĐÚNG MỘT việc** theo tên việc ghi trong lệnh (`KIỂM ĐỊNH BÀI HỌC`, `ĐĂNG BÀI HỌC`, `KIỂM ĐỊNH BÀI TẬP`, hoặc gửi email nhắc học ở Tác vụ C).
+
+**Công cụ cần có:** skill này không phụ thuộc agent hay MCP cụ thể. Agent phải đọc được toàn bộ Google Docs theo `file_id` và ghi đè toàn bộ nội dung file có sẵn bằng văn bản thuần, giữ nguyên `file_id`. Riêng Tác vụ C cần thêm công cụ gửi email. Thiếu khả năng nào thì DỪNG và báo rõ. Không thay bằng cách tạo file mới trên Drive hay lưu file trên máy.
 
 ## 1. Khi nào sử dụng
 
@@ -77,7 +79,7 @@ QUY TẮC GHI FILE LEARNING OS
   1. **Việc 1 (`KIỂM ĐỊNH BÀI HỌC`):** ghi `log:qa`, sau cùng ghi `lesson:{id}` (vẫn giữ `status: "draft"` với `qa_metadata` thật).
   2. **Việc 2 (`ĐĂNG BÀI HỌC`):** ghi `log:ledger`, sau cùng ghi `lesson:{id}` (chỉ đổi `status` thành `"published"`).
   3. **Việc 3 (`KIỂM ĐỊNH BÀI TẬP`):** ghi đúng một `bank:{slug}` nêu trong lệnh (chỉ sửa lỗi và điền `qa_score` cho các bài tập chưa có `qa_score`; không thêm, không xóa, không đổi ID, không đụng bài khác), sau đó ghi `log:qa`.
-  4. **Tác vụ C (Gửi email nhắc học):** ghi `log:ledger` (chỉ cập nhật `notified_at` sau khi gửi Gmail thành công).
+  4. **Tác vụ C (Gửi email nhắc học):** ghi `log:ledger` (chỉ cập nhật `notified_at` sau khi gửi email thành công).
 
 - **Tuyệt đối không làm:**
   - Không gộp hai việc (ví dụ: không vừa kiểm định vừa đăng bài, không vừa đăng bài vừa kiểm định bài tập, không vừa đăng bài vừa gửi email) trong cùng một lần chạy.
@@ -212,7 +214,7 @@ Nếu lệnh không nêu việc nào hoặc yêu cầu làm từ 2 việc trở 
    - Bắt đầu với `recipient_email` và `recipient_emails`.
    - Cộng mọi `registered_learners` trừ khi `auto_collect_learner_emails === false`.
    - Bỏ người có `notify === false` và mọi địa chỉ trong `excluded_emails` (so sánh chữ thường, bỏ khoảng trắng hai đầu), khử trùng lặp.
-   - `"self"` là địa chỉ Gmail của tài khoản đang chạy Gemini.
+   - `"self"` là địa chỉ email của tài khoản Google mà agent đang kết nối.
 5. **Gửi email ngắn gọn như thông báo vào học (5-7 dòng):**
    - Tiêu đề: `[Learning OS] {Tên lớp} - Đã có bài mới {lesson_id}: {Tiêu đề bài}`
    - Nội dung gồm: tên lớp & buổi học mới, số lượng bài tập trực quan vừa thêm (nếu có), điểm kiểm định QA (`{qa_score}/100`), thời lượng ước tính, và link mở nhanh **App (`notification_config.app_url` nếu có)**.

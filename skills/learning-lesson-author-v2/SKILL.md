@@ -6,6 +6,8 @@ description: Process approved class feedback into teaching_guidelines.json (slot
 
 Xử lý feedback lớp học vào `04_Logs/teaching_guidelines.json` (slot `log:guidelines`) và soạn hoặc sửa **đúng một** bài giảng (`02_Lessons/W{XX}/W{XX}_S{YY}_lesson.json`, slot `lesson:{id}`) trên Google Drive thông qua `00_Write_Map.json`, sử dụng 12 loại block chuẩn và tuân thủ nghiêm ngặt `schema_version: "1.0.0"` của **Learning OS**.
 
+**Công cụ cần có:** skill này không phụ thuộc agent hay MCP cụ thể. Agent phải đọc được toàn bộ Google Docs theo `file_id` và ghi đè toàn bộ nội dung file có sẵn bằng văn bản thuần, giữ nguyên `file_id`. Thiếu khả năng nào thì DỪNG và báo rõ. Không thay bằng cách tạo file mới trên Drive hay lưu file trên máy.
+
 ## 1. Khi nào sử dụng
 
 - Khi lịch chạy theo ngày học (Thẻ Lịch B) hoặc lệnh Dry Run cần soạn buổi học `W{XX}_S{YY}` tiếp theo.

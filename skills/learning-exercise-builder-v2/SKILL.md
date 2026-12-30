@@ -6,6 +6,8 @@ description: Generate and append visual interactive exercises into pre-created g
 
 Sinh và nối thêm các bài tập trực quan tương tác vào các kho bài tập chia theo nhóm có sẵn (`03_Visual_Exercises/{group_slug}_bank.json`, slot `bank:{slug}`) trên Google Drive thông qua `00_Write_Map.json`, tuân thủ nghiêm ngặt chuẩn `schema_version: "1.0.0"` của **Learning OS**.
 
+**Công cụ cần có:** skill này không phụ thuộc agent hay MCP cụ thể. Agent phải đọc được toàn bộ Google Docs theo `file_id` và ghi đè toàn bộ nội dung file có sẵn bằng văn bản thuần, giữ nguyên `file_id`. Thiếu khả năng nào thì DỪNG và báo rõ. Không thay bằng cách tạo file mới trên Drive hay lưu file trên máy.
+
 ## 1. Khi nào sử dụng
 
 - Ngay sau khi `learning-lesson-author-v2` soạn xong bài giảng `W{XX}_S{YY}` trong luồng tự động (Thẻ Lịch B hoặc lệnh Dry Run).

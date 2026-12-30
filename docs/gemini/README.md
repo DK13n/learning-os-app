@@ -2,7 +2,7 @@
 
 | File | Dùng để |
 |---|---|
-| [skills/](skills/) | **6 skill `-v2` đã viết xong.** Cách cài ở [README chính](../../README.md#cài-skill-cho-gemini) |
+| [skills/](../../skills/README.md) | **6 skill `-v2` đã viết xong**, dùng được với Gemini và agent khác |
 | [01_YEU_CAU_CHINH_SKILL.md](01_YEU_CAU_CHINH_SKILL.md) | **Đính kèm cho Gemini.** Quy trình mới và việc của từng skill |
 | [02_CHUAN_JSON.md](02_CHUAN_JSON.md) | **Đính kèm cho Gemini.** Chuẩn JSON khớp quy trình mới |
 | [03_PROMPT.md](03_PROMPT.md) | Các prompt để dán, theo thứ tự |
@@ -16,9 +16,9 @@
 
 ## Bước 1: Chỉnh skill
 
-Nếu dùng bộ có sẵn trong [skills/](skills/), cài rồi sang Bước 2.
+Nếu dùng bộ có sẵn trong [skills/](../../skills/README.md), cài rồi sang Bước 2.
 
-Muốn viết lại skill, làm Prompt 1 đến 4 trong [03_PROMPT.md](03_PROMPT.md). Sửa skill trên Gemini xong thì cập nhật cả bản trong [skills/](skills/), để hai nơi giống nhau.
+Muốn viết lại skill, làm Prompt 1 đến 4 trong [03_PROMPT.md](03_PROMPT.md). Sửa skill trên Gemini xong thì cập nhật cả bản trong [skills/](../../skills/README.md), để hai nơi giống nhau.
 
 ## Bước 2: Tạo lớp thử
 

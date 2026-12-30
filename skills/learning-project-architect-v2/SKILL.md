@@ -6,6 +6,8 @@ description: Brainstorm a new Learning OS self-study classroom for any subject, 
 
 Brainstorm chi tiết chương trình cho một lớp học tự học mới trong hệ thống **Learning OS** (đa môn học) và tạo bộ kế hoạch khóa học gồm **Kế hoạch khóa học (bản đọc)** và **`course_plan.json`** dạng Google Docs trên Google Drive, tuân thủ nghiêm ngặt chuẩn `schema_version: "1.0.0"` để nạp vào Learning OS Web App (quy trình file tạo sẵn).
 
+**Công cụ cần có:** skill này không phụ thuộc agent hay MCP cụ thể. Agent phải tạo được thư mục và Google Docs, đọc được toàn bộ Google Docs theo `file_id`, và ghi đè toàn bộ nội dung file có sẵn bằng văn bản thuần khi sửa kế hoạch. Thiếu khả năng nào thì DỪNG và báo rõ. Không lưu file trên máy để thay thế.
+
 ## 1. Khi nào sử dụng
 
 - Người dùng muốn brainstorm ý tưởng, thiết kế lộ trình và lập kế hoạch cho một lớp học tự học mới (Tiếng Anh, Toán, Lập trình, Khoa học, Kinh doanh...).
@@ -74,7 +76,7 @@ Ngay sau khi ghi `course_plan.json`, đọc lại toàn bộ nội dung file t�
 
 Trả về mẫu báo cáo ở Mục 6 và kết thúc bằng đúng câu nhắc chủ lớp:
 
-> Mở web app, bấm **Tạo lớp** và chọn `course_plan.json`
+> Mở web app, bấm **Chọn thư mục lớp**, chọn thư mục này rồi chọn `course_plan.json`
 
 ---
 
