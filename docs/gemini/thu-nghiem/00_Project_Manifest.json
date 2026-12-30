@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "project_manifest",
+  "project_id": "lop-thu-english",
+  "updated_at": "2026-12-29T00:00:00Z",
+  "title": "Lớp thử: Practical English",
+  "subtitle": "Nói, nghe và ngữ pháp hằng ngày",
+  "subject_domain": "language",
+  "icon": "languages",
+  "theme_color": "#2563EB",
+  "language": {
+    "instruction_lang": "vi",
+    "target_lang": "en"
+  },
+  "learner_profile": {
+    "current_level": "A2",
+    "target_level": "B1",
+    "daily_minutes": 25,
+    "sessions_per_week": 3,
+    "preferred_days": [
+      "Mon",
+      "Wed",
+      "Fri"
+    ]
+  },
+  "curriculum_roadmap": {
+    "total_weeks": 1,
+    "progression_strategy": "adaptive_spiral",
+    "milestones": [
+      {
+        "phase": 1,
+        "weeks": "1",
+        "goal": "Giao tiếp dịch vụ",
+        "exit_criteria": "Accuracy >= 80%"
+      }
+    ]
+  },
+  "lesson_blueprint": {
+    "structure_sections": [
+      "warmup",
+      "concept",
+      "worked_example",
+      "guided_practice",
+      "summary"
+    ],
+    "target_duration_minutes": 25,
+    "enabled_block_types": [
+      "markdown_math",
+      "audio_speech",
+      "mcq",
+      "fill_blank",
+      "matching",
+      "flashcard_deck",
+      "speaking_practice"
+    ],
+    "exercise_groups": [
+      {
+        "slug": "vocab_flashcards",
+        "title": "Từ vựng và cụm từ",
+        "description": "Thẻ ghi nhớ và ghép cặp",
+        "preferred_block_types": [
+          "flashcard_deck",
+          "matching"
+        ]
+      }
+    ]
+  },
+  "knowledge_verification_policy": {
+    "strictness_level": "strict",
+    "authoritative_sources": [
+      "Cambridge Dictionary"
+    ],
+    "mandatory_checks": [
+      "Kiểm tra IPA",
+      "Đáp án không mơ hồ"
+    ],
+    "forbidden_patterns": [],
+    "require_source_citation": true,
+    "minimum_qa_score": 90
+  },
+  "drive_root_folder_id": "KHONG_DUNG_TRONG_LOP_THU",
+  "folder_ids": {
+    "weekly_plans": "KHONG_DUNG_TRONG_LOP_THU",
+    "lessons": "KHONG_DUNG_TRONG_LOP_THU",
+    "visual_exercises": "KHONG_DUNG_TRONG_LOP_THU",
+    "logs": "KHONG_DUNG_TRONG_LOP_THU"
+  },
+  "notification_config": {
+    "enabled": false,
+    "channel": "gmail",
+    "recipient_emails": [],
+    "auto_collect_learner_emails": false,
+    "excluded_emails": [],
+    "style": "short_study_alert"
+  }
+}

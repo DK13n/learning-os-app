@@ -1,10 +1,22 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { cpSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
 
-export default defineConfig({
+/** `--mode cloud` builds the app that the online store serves, see worker/README.md. */
+const CLOUD_DIR = 'dist-cloud'
+
+export default defineConfig(({ mode }) => ({
+  ...(mode === 'cloud' && {
+    build: { outDir: CLOUD_DIR },
+    define: { 'import.meta.env.VITE_CLOUD_STORE': '"1"' },
+  }),
   plugins: [
+    mode === 'cloud' && {
+      name: 'owner-page',
+      closeBundle: () => cpSync('worker/public', `${CLOUD_DIR}/owner`, { recursive: true }),
+    },
     react(),
     tailwindcss(),
     VitePWA({
@@ -28,11 +40,15 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Answered by the server: signing in, and the page for creating classes.
+        navigateFallbackDenylist: [/^\/api\//, /^\/owner\//],
         // Lessons must render offline, so the lazy chunks, math fonts and SQL engine are included.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm}'],
+        // For owners, who need a connection there anyway.
+        globIgnores: ['owner/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),
   ],
-  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
-})
+  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}', 'worker/test/*.test.ts'] },
+}))

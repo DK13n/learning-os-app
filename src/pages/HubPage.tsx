@@ -2,6 +2,7 @@ import { Flame, Plus, Settings, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { ClassroomBadges } from '../components/ClassroomBadges'
+import { CloudSignIn, CreateOnline } from '../components/cloud/CloudAccount'
 import { SyncStatus } from '../components/SyncStatus'
 import { Button, buttonClass, ErrorNote, iconButtonClass } from '../components/ui'
 import { errorMessage } from '../lib/messages'
@@ -42,6 +43,8 @@ export function HubPage() {
           ))}
         </div>
       </div>
+      <CloudSignIn />
+      <CreateOnline />
       {!classrooms.some((c) => c.mode === 'demo') && <DemoBanner />}
       <Link
         to="/privacy"

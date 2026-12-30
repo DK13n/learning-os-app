@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { withParam } from '../lib/panels'
 import { runSync, useSyncActivity } from '../lib/sync'
 import { rememberClassroom, useClassroom, type ClassroomView } from '../lib/useClassroom'
+import { AllowFiles } from './AllowFiles'
 import { ClassroomBadges } from './ClassroomBadges'
 import { SyncStatus } from './SyncStatus'
 import { iconButtonClass } from './ui'
@@ -33,6 +34,7 @@ export function ClassroomHeader({ view, title }: { view: ClassroomView; title?: 
         </div>
         <ClassroomBadges view={view} />
         <SyncStatus view={view} />
+        <AllowFiles view={view} />
         {classroom.mode === 'public' && classroom.readOnly && (
           <Link
             to={withParam(search, 'details', classroom.id)}

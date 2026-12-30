@@ -12,6 +12,8 @@ import { NavLink, Outlet, useMatch } from 'react-router'
 import { useClassroom, useClassrooms } from '../lib/useClassroom'
 import { AddClassroomDialog } from './AddClassroomDialog'
 import { ClassroomDetails } from './ClassroomDetails'
+import { CloudBanner } from './cloud/CloudAccount'
+import { JoinDialog } from './cloud/JoinDialog'
 import { ReconnectBanner } from './GoogleConnect'
 import { SyncStatus } from './SyncStatus'
 import { Toolbox, ToolboxButton } from './toolbox/StudyTools'
@@ -31,7 +33,8 @@ const settingsTab = { to: '/settings', label: 'Cài đặt', Icon: Settings }
 /** The tab that the open classroom page belongs to. */
 function useSection(): string | undefined {
   const section = useMatch('/classrooms/:id/:section/*')?.params.section
-  return section === 'lessons' ? 'roadmap' : section
+  // Not every class has the pages beyond the tabs.
+  return tabs.some((tab) => tab.to === `/${section}`) ? section : section && 'roadmap'
 }
 
 export function Shell() {
@@ -40,6 +43,7 @@ export function Shell() {
       <Sidebar />
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <ReconnectBanner />
+        <CloudBanner />
         {/* Positioned, or the screen-reader text inside would stretch the document. */}
         <main className="relative min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-4xl px-4 pt-6 pb-24 md:px-8 md:pt-10">
@@ -59,6 +63,7 @@ export function Shell() {
         ))}
       </nav>
       <AddClassroomDialog />
+      <JoinDialog />
     </div>
   )
 }

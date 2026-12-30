@@ -1,4 +1,4 @@
-import { Download, Eye, FlaskConical } from 'lucide-react'
+import { Cloud, Download, Eye, FlaskConical, Pause } from 'lucide-react'
 import type { ClassroomView } from '../lib/useClassroom'
 import { domainLabels } from '../lib/messages'
 import { Badge } from './ui'
@@ -12,6 +12,20 @@ export function ClassroomBadges({ view }: { view: ClassroomView }) {
         <Badge tone="accent">
           <FlaskConical size={12} aria-hidden /> Lớp mẫu
         </Badge>
+      )}
+      {classroom.cloud && (
+        <Badge tone="accent">
+          <Cloud size={12} aria-hidden />{' '}
+          {classroom.cloud.role === 'owner' ? 'Lớp của bạn' : 'Lớp online'}
+        </Badge>
+      )}
+      {classroom.cloud?.isPaused && (
+        <Badge tone="warn">
+          <Pause size={12} aria-hidden /> Tạm dừng cập nhật
+        </Badge>
+      )}
+      {Boolean(classroom.cloud?.toReview) && (
+        <Badge tone="warn">{classroom.cloud?.toReview} góp ý chờ duyệt</Badge>
       )}
       {classroom.mode !== 'demo' && classroom.readOnly && (
         <Badge tone="warn">

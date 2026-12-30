@@ -3,7 +3,7 @@ import { db, type Classroom } from '../services/cache/db'
 import { syncClassroom } from '../services/drive/classroomSync'
 import { DriveError, InvalidFileError } from '../services/drive/errors'
 import { getAccountEmail, getAuthState, signIn, subscribeAuth } from '../services/drive/googleAuth'
-import { flushAllProgress, registerLearner, syncsProgress } from '../services/drive/progressSync'
+import { flushAllProgress, hasSession, registerLearner, syncsProgress } from '../services/drive/progressSync'
 import { createStore } from './store'
 
 interface SyncActivity {
@@ -20,9 +20,9 @@ export const useSyncActivity = (id: string) => activities.use()[id] ?? IDLE
 export const useAuthState = () => useSyncExternalStore(subscribeAuth, getAuthState)
 export const useAccountEmail = () => useSyncExternalStore(subscribeAuth, getAccountEmail)
 
-/** Whether some part of the classroom only works while signed in to Google. */
+/** Whether some part of the classroom only works while connected to Google Drive. */
 export const needsSession = (classroom: Classroom) =>
-  classroom.mode === 'google' || syncsProgress(classroom)
+  classroom.mode !== 'cloud' && (classroom.mode === 'google' || syncsProgress(classroom))
 
 /** Syncs in the background; the outcome is shown through `useSyncActivity`. */
 export async function runSync(id: string, options?: { force?: boolean }): Promise<void> {
@@ -30,6 +30,7 @@ export async function runSync(id: string, options?: { force?: boolean }): Promis
   if (!classroom) return
   // The reconnect button already covers this case.
   if (classroom.mode === 'google' && getAuthState() !== 'connected') return
+  if (classroom.mode === 'cloud' && !hasSession(classroom)) return
   setActivity(id, { syncing: true })
   try {
     await syncClassroom(id, options)

@@ -1,0 +1,29 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // Phase 1 trial (docs/ONLINE_STORE_SPEC.md section 9). A Worker of its own, so that deploying it
+  // never touches the live app, which is configured in ../wrangler.jsonc.
+  "name": "learning-os-phase1",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    // Made by `npm run build:cloud`.
+    "directory": "../dist-cloud",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learning-os-phase1",
+      "database_id": "6628ac44-08a7-47f2-83dc-20719d25f786",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Local values are in .dev.vars. The other values in .dev.vars.example are set with
+  // `wrangler secret put`: never here.
+  "vars": {
+    "APP_ORIGIN": "https://learning-os-phase1.hoangduykien0312.workers.dev",
+    "GOOGLE_CLIENT_ID": "658526013261-lu2j6f0sdcfhp6mf0dd3mtvrmm1jtr3t.apps.googleusercontent.com"
+  }
+}

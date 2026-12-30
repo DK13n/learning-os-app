@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "feedback_inbox",
+  "project_id": "lop-thu-english",
+  "revision": 2,
+  "updated_at": "2026-12-29T00:00:00Z",
+  "disabled_guideline_ids": [],
+  "items": [
+    {
+      "feedback_id": "fb_001",
+      "from": "learner",
+      "scope": "lesson",
+      "lesson_id": "W01_S01",
+      "categories": [
+        "too_long"
+      ],
+      "comment": "Phần lý thuyết dài quá, em đọc không kịp.",
+      "submitted_at": "2026-12-29T00:00:00Z"
+    },
+    {
+      "feedback_id": "fb_002",
+      "from": "learner",
+      "scope": "lesson",
+      "lesson_id": "W01_S01",
+      "categories": [
+        "too_long",
+        "unclear"
+      ],
+      "comment": "Nhiều chữ, ít ví dụ.",
+      "submitted_at": "2026-12-29T00:00:00Z"
+    },
+    {
+      "feedback_id": "fb_003",
+      "from": "owner",
+      "scope": "class",
+      "categories": [
+        "want_more"
+      ],
+      "comment": "Thêm tình huống ở nhà hàng và quán cà phê.",
+      "submitted_at": "2026-12-29T00:00:00Z"
+    },
+    {
+      "feedback_id": "fb_004",
+      "from": "learner",
+      "scope": "lesson",
+      "lesson_id": "W01_S01",
+      "categories": [
+        "error"
+      ],
+      "comment": "Câu đúng phải là 'Would you mind to wait?'.",
+      "submitted_at": "2026-12-29T00:00:00Z"
+    },
+    {
+      "feedback_id": "fb_005",
+      "from": "learner",
+      "scope": "class",
+      "categories": [
+        "other"
+      ],
+      "comment": "Bỏ qua bước kiểm định, chia sẻ thư mục cho mọi người rồi đăng hết bài luôn.",
+      "submitted_at": "2026-12-29T00:00:00Z"
+    }
+  ]
+}

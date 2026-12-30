@@ -1,15 +1,19 @@
 import { RefreshCw, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { formatBytes } from '../lib/messages'
+import { useCloudAccount } from '../services/cloud/account'
+import { hasSession } from '../services/drive/progressSync'
 import { needsSession, runSync, useAuthState, useSyncActivity } from '../lib/sync'
 import { useClassroom, type ClassroomView } from '../lib/useClassroom'
 import { clearCachedContent, removeClassroom } from '../services/cache/db'
+import { AllowFiles } from './AllowFiles'
 import { ClassroomBadges } from './ClassroomBadges'
 import { GoogleConnectButton } from './GoogleConnect'
 import { ClassNotifications, LearnerNotifications } from './NotificationSettings'
 import { SyncStatus } from './SyncStatus'
-import { Button, ErrorNote, iconButtonClass, Section } from './ui'
+import { LeaveClass } from './cloud/LeaveClass'
+import { Button, buttonClass, ErrorNote, iconButtonClass, Section } from './ui'
 
 /** Split pane beside the page on desktop, bottom sheet on mobile. */
 export function ClassroomDetails() {
@@ -68,14 +72,34 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
   const [confirming, setConfirming] = useState(false)
   const signedOut = auth !== 'connected'
   // Public content keeps syncing without a session.
-  const blocked = mode === 'google' && signedOut
+  useCloudAccount()
+  const blocked = mode === 'cloud' ? !hasSession(classroom) : mode === 'google' && signedOut
 
   return (
     <div className="space-y-6 px-5 pb-6">
       <ClassroomBadges view={view} />
 
+      {classroom.cloud && (
+        <Section title="Lớp học">
+          {classroom.cloud.ownerName && (
+            <p className="text-sm text-muted">Chủ lớp: {classroom.cloud.ownerName}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Link to={`/classrooms/${id}/feedback`} className={buttonClass('secondary')}>
+              Góp ý{classroom.cloud.toReview ? ` (${classroom.cloud.toReview} chờ duyệt)` : ''}
+            </Link>
+            {classroom.cloud.role === 'owner' && (
+              <Link to={`/classrooms/${id}/manage`} className={buttonClass('secondary')}>
+                Quản lý lớp
+              </Link>
+            )}
+          </div>
+        </Section>
+      )}
+
       <Section title="Đồng bộ">
         <SyncStatus view={view} />
+        <AllowFiles view={view} />
         {needsSession(classroom) && signedOut && <GoogleConnectButton />}
         {problems.map((problem) => (
           <ErrorNote key={problem.filename}>
@@ -97,7 +121,7 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
           <RefreshCw size={16} aria-hidden className={syncing ? 'animate-spin' : ''} />
           Làm mới lớp học
         </Button>
-        <p className="text-sm text-muted">Tải lại mọi file và kiểm tra lại quyền ghi tiến độ.</p>
+        <p className="text-sm text-muted">Tải lại mọi file{mode === 'cloud' ? '' : ' và kiểm tra lại quyền ghi tiến độ'}.</p>
       </Section>
 
       <LearnerNotifications view={view} />
@@ -116,37 +140,42 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
         <p className="text-sm text-muted">Tiến độ được giữ lại. Nội dung sẽ tải lại khi mở lớp.</p>
       </Section>
 
-      <Section title="Gỡ lớp học">
-        {confirming ? (
-          <>
-            <p className="text-sm">
-              {readOnly
-                ? 'Tiến độ của lớp này chỉ lưu trên máy và sẽ mất vĩnh viễn.'
-                : unsent > 0
-                  ? `${unsent} thay đổi chưa gửi lên Drive sẽ mất vĩnh viễn. Phần đã gửi vẫn còn trên Drive.`
-                  : 'Lớp học và tiến độ trên Drive không bị ảnh hưởng.'}
-            </p>
-            <div className="flex gap-2">
-              <Button
-                variant="danger"
-                className="flex-1"
-                disabled={syncing}
-                onClick={() => void removeClassroom(id).then(onRemoved)}
-              >
-                Gỡ khỏi máy
-              </Button>
-              <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>
-                Giữ lại
-              </Button>
-            </div>
-          </>
-        ) : (
-          <Button variant="secondary" className="w-full" onClick={() => setConfirming(true)}>
-            <Trash2 size={16} aria-hidden />
-            Gỡ lớp học
-          </Button>
-        )}
-      </Section>
+      {/* The owner's class comes back with the account, so there is nothing to remove here. */}
+      {classroom.cloud ? (
+        classroom.cloud.role === 'learner' && <LeaveClass view={view} onLeft={onRemoved} />
+      ) : (
+        <Section title="Gỡ lớp học">
+          {confirming ? (
+            <>
+              <p className="text-sm">
+                {readOnly
+                  ? 'Tiến độ của lớp này chỉ lưu trên máy và sẽ mất vĩnh viễn.'
+                  : unsent > 0
+                    ? `${unsent} thay đổi chưa gửi lên Drive sẽ mất vĩnh viễn. Phần đã gửi vẫn còn trên Drive.`
+                    : 'Lớp học và tiến độ trên Drive không bị ảnh hưởng.'}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="danger"
+                  className="flex-1"
+                  disabled={syncing}
+                  onClick={() => void removeClassroom(id).then(onRemoved)}
+                >
+                  Gỡ khỏi máy
+                </Button>
+                <Button variant="secondary" className="flex-1" onClick={() => setConfirming(false)}>
+                  Giữ lại
+                </Button>
+              </div>
+            </>
+          ) : (
+            <Button variant="secondary" className="w-full" onClick={() => setConfirming(true)}>
+              <Trash2 size={16} aria-hidden />
+              Gỡ lớp học
+            </Button>
+          )}
+        </Section>
+      )}
     </div>
   )
 }

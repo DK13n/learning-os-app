@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { DriveFile, FileType } from '../schemas'
 import { useAccountEmail } from './sync'
 import { db } from '../services/cache/db'
+import { isOthers, useCloudAccount } from '../services/cloud/account'
 import { currentStreak, learnerView } from '../services/drive/progressMerge'
 import { getProgress, learnerOf } from '../services/drive/progressSync'
 
@@ -9,7 +10,13 @@ const LAST_OPENED = 'learning-os.last-classroom'
 export const rememberClassroom = (id: string) => localStorage.setItem(LAST_OPENED, id)
 export const lastClassroomId = () => localStorage.getItem(LAST_OPENED)
 
-export const useClassrooms = () => useLiveQuery(() => db.classrooms.orderBy('addedAt').toArray())
+export function useClassrooms() {
+  const { userId, isSignedIn } = useCloudAccount()
+  return useLiveQuery(
+    () => db.classrooms.orderBy('addedAt').filter((c) => !isOthers(c)).toArray(),
+    [userId, isSignedIn],
+  )
+}
 
 /** Everything stored about a classroom: undefined while loading, null if it does not exist. */
 export function useClassroom(id: string) {

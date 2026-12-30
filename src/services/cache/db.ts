@@ -8,18 +8,40 @@ import type {
   RegisteredLearner,
 } from '../../schemas'
 
-/** How content is read. `google`: signed in; `public`: API key; `demo`: bundled fixtures. */
-export type ConnectionMode = 'google' | 'public' | 'demo'
+/**
+ * How content is read. `google`: signed in; `public`: API key; `demo`: bundled fixtures;
+ * `cloud`: the online store.
+ */
+export type ConnectionMode = 'google' | 'public' | 'demo' | 'cloud'
+
+/** The class in the online store, and what the person is in it. */
+export interface CloudLink {
+  classId: string
+  userId: string
+  role: 'owner' | 'learner'
+  ownerName?: string
+  isPaused?: boolean
+  /** Feedback waiting for the owner. */
+  toReview?: number
+}
 
 export interface FileProblem {
   filename: string
   issues: FileIssue[]
 }
 
+/** A file the class lists but this account has not let the app open yet. */
+export interface LockedFile {
+  fileId: string
+  filename: string
+}
+
 export interface Classroom {
-  /** The Drive folder ID. */
+  /** The Drive folder ID, or made by `cloudClassroomId`. */
   id: string
   mode: ConnectionMode
+  /** Set in mode `cloud`. */
+  cloud?: CloudLink
   /** Progress stays on this device: the learner cannot write it, or has not linked the file yet. */
   readOnly: boolean
   projectId: string
@@ -39,6 +61,8 @@ export interface Classroom {
   learnerEmail?: string
   /** Files that could not be read or validated at the last attempt. */
   problems: FileProblem[]
+  /** Private classrooms opened file by file: what the learner still has to allow. */
+  locked?: LockedFile[]
 }
 
 export interface CachedFile {

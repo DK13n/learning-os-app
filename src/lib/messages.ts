@@ -1,4 +1,5 @@
 import type { BlockType, InteractiveBlockType } from '../schemas'
+import { CloudError } from '../services/cloud/api'
 import { DriveError, InvalidFileError, type DriveErrorCode } from '../services/drive/errors'
 import { ToolError, type ToolErrorCode } from '../services/tools/errors'
 
@@ -12,11 +13,14 @@ const byCode: Record<DriveErrorCode, string> = {
   network: 'Không kết nối được. Hãy kiểm tra mạng.',
   not_found: 'Không tìm thấy file 00_Registry_Index.json. Hãy kiểm tra link và quyền xem thư mục.',
   private_folder:
-    'Không mở được thư mục này. Hãy kiểm tra link và đặt thư mục ở chế độ "Bất kỳ ai có đường liên kết". Nếu muốn giữ lớp riêng tư, hãy nhập Google Client ID riêng trong Cài đặt.',
+    'Lớp này đang riêng tư hoặc link chưa đúng. Hãy bấm Thêm lớp học, dán link rồi chọn các file của lớp.',
   rate_limited: 'Google Drive đang giới hạn lượt gọi. Hãy thử lại sau ít phút.',
 }
 
 const byReason: Record<string, string> = {
+  files_not_picked: 'Bạn chưa chọn hết file. Hãy chọn lại và nhớ chọn tất cả file trong danh sách.',
+  registry_not_picked: 'Bạn chưa chọn file 00_Registry_Index.json.',
+  wrong_folder: 'File vừa chọn không nằm trong thư mục này. Hãy chọn lại đúng thư mục.',
   file_not_picked: 'Bạn chưa chọn file nên ứng dụng chưa ghi được vào lớp.',
   popup_closed: 'Bạn đã đóng cửa sổ Google trước khi hoàn tất.',
   popup_failed_to_open: 'Trình duyệt đã chặn cửa sổ Google. Hãy cho phép popup rồi thử lại.',
@@ -36,6 +40,7 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ToolError) {
     return error.detail ? `${byToolCode[error.code]} (${error.detail})` : byToolCode[error.code]
   }
+  if (error instanceof CloudError) return error.message
   if (error instanceof DriveError) return byReason[error.reason ?? ''] ?? byCode[error.code]
   if (error instanceof InvalidFileError) {
     const { filename, issues } = error.problem

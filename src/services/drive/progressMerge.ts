@@ -276,6 +276,12 @@ export function mergeLearnerProgress(
   return { ...merged, summary, exercise_attempts: capHistory(merged.exercise_attempts) }
 }
 
+/** After a review of `DIFFICULTY_WINDOW` attempts with this mean score. */
+export function nextDifficultyStep(current: number, mean: number): number {
+  const step = mean >= RAISE_FROM_PCT ? 1 : mean < LOWER_BELOW_PCT ? -1 : 0
+  return Math.min(10, Math.max(1, current + step))
+}
+
 function nextDifficulty(
   current: number,
   totalBefore: number,
@@ -288,8 +294,7 @@ function nextDifficulty(
     if ((totalBefore + i) % DIFFICULTY_WINDOW !== 0) continue
     const recent = history.slice(0, before.length + i).slice(-DIFFICULTY_WINDOW)
     const mean = recent.reduce((sum, a) => sum + a.score_pct, 0) / recent.length
-    const step = mean >= RAISE_FROM_PCT ? 1 : mean < LOWER_BELOW_PCT ? -1 : 0
-    difficulty = Math.min(10, Math.max(1, difficulty + step))
+    difficulty = nextDifficultyStep(difficulty, mean)
   }
   return difficulty
 }

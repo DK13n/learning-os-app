@@ -7,6 +7,8 @@ import {
   type RegisteredLearner,
 } from '../../schemas'
 import { db, getCachedFiles, type Classroom, type ProgressDelta } from '../cache/db'
+import { getCloudAccount } from '../cloud/account'
+import { syncCloudProgress } from '../cloud/progress'
 import { accountAdapter, type DriveAdapter } from './adapter'
 import { DriveError, InvalidFileError } from './errors'
 import { getAccount, getAccountEmail, hasFullAccess, isSignedIn, type Account } from './googleAuth'
@@ -23,8 +25,12 @@ function labelled(delta: ProgressDelta, email: string): ProgressDelta {
     : { kind: 'lesson', log: { learner_email: email, ...delta.log } }
 }
 
-const queue = (classroomId: string, delta: ProgressDelta) =>
-  db.pendingProgressOps.add({ classroomId, delta: labelled(delta, getAccountEmail()) })
+async function queue(classroomId: string, delta: ProgressDelta) {
+  const classroom = await db.classrooms.get(classroomId)
+  // The Google account in use for Drive may be another one.
+  const email = classroom?.mode === 'cloud' ? classroom.learnerEmail : getAccountEmail()
+  return db.pendingProgressOps.add({ classroomId, delta: labelled(delta, email ?? '') })
+}
 
 /** Saves on this device at once; `syncLearnerProgress` uploads it. */
 export const recordAttempt = (classroomId: string, attempt: ExerciseAttempt) =>
@@ -37,9 +43,18 @@ export const recordLessonLog = (classroomId: string, log: LessonLog) =>
 export const syncsProgress = ({ mode, readOnly }: Pick<Classroom, 'mode' | 'readOnly'>) =>
   mode !== 'demo' && !readOnly
 
+/** Whether the account that saves this class's progress is signed in. */
+export const hasSession = ({ mode, cloud }: Classroom) => {
+  if (mode !== 'cloud') return isSignedIn()
+  const { isSignedIn: isActive, userId } = getCloudAccount()
+  return isActive && userId === cloud?.userId
+}
+
 /** Whose progress to show; undefined where nobody ever signed in. */
 export const learnerOf = (classroom: Classroom): string | undefined =>
-  classroom.mode === 'demo' ? undefined : getAccountEmail() || classroom.learnerEmail
+  classroom.mode === 'demo'
+    ? undefined
+    : (classroom.mode !== 'cloud' && getAccountEmail()) || classroom.learnerEmail
 
 /** The whole class: last known Drive state plus unsent changes. See `learnerView` for one person. */
 export async function getProgress(classroomId: string): Promise<LearnerProgress> {
@@ -64,6 +79,7 @@ export type FlushResult = 'synced' | 'local_only'
 /** `last_active_at` may be this old before it is worth a write of its own. */
 const ACTIVE_REFRESH_MS = 3_600_000
 const MAX_CONFLICTS = 3
+const CLOUD_REFRESH_MS = 10 * 60_000
 
 /** What the progress file should learn about this account; undefined if it is up to date. */
 function registration(
@@ -79,7 +95,13 @@ function registration(
 /** Adds the signed-in learner to the class or refreshes their record, if that is due. */
 export async function registerLearner(classroomId: string): Promise<void> {
   const classroom = await db.classrooms.get(classroomId)
-  if (!classroom || !syncsProgress(classroom) || !isSignedIn()) return
+  if (!classroom || !syncsProgress(classroom) || !hasSession(classroom)) return
+  if (classroom.mode === 'cloud') {
+    // The store knows its members. This looks for results from their other devices.
+    const age = Date.now() - (Date.parse(classroom.progressSyncedAt ?? '') || 0)
+    if (age >= CLOUD_REFRESH_MS) await syncLearnerProgress(classroomId)
+    return
+  }
   const [cached] = await getCachedFiles(classroomId, 'learner_progress')
   if (cached && !registration(cached, await getAccount())) return
   await syncLearnerProgress(classroomId)
@@ -103,6 +125,10 @@ export async function syncLearnerProgress(
 async function syncExclusively(classroomId: string): Promise<FlushResult> {
   const classroom = await db.classrooms.get(classroomId)
   if (!classroom || !syncsProgress(classroom)) return 'local_only'
+  if (classroom.mode === 'cloud') {
+    await syncCloudProgress(classroom)
+    return 'synced'
+  }
 
   const adapter = accountAdapter()
   const account = await getAccount()

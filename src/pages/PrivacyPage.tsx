@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { hasCloud } from '../services/cloud/api'
+
 const linkClass = 'font-medium text-accent-ink underline'
 
 /** Google requires this page, linked from the home page, before anyone can sign in. */
@@ -9,28 +11,32 @@ export function PrivacyPage() {
     <article className="max-w-prose space-y-8 break-words">
       <header>
         <h1 className="text-2xl font-bold">Chính sách quyền riêng tư</h1>
-        <p className="mt-2 text-sm text-muted">Cập nhật ngày 26/12/2026</p>
+        <p className="mt-2 text-sm text-muted">
+          Cập nhật ngày {hasCloud ? '30/12/2026' : '26/12/2026'}
+        </p>
         <p className="mt-4">
-          Learning OS là ứng dụng học tập chạy ngay trong trình duyệt, mở các lớp học lưu trên Google
-          Drive. Ứng dụng không có máy chủ thu thập dữ liệu, không quảng cáo và không theo dõi bạn.
+          {hasCloud
+            ? 'Learning OS là ứng dụng học tập, mở các lớp học lưu trên Google Drive hoặc trong kho online của ứng dụng. Kho online chỉ giữ dữ liệu của các lớp online, như mô tả bên dưới. Ứng dụng không quảng cáo và không theo dõi bạn.'
+            : 'Learning OS là ứng dụng học tập chạy ngay trong trình duyệt, mở các lớp học lưu trên Google Drive. Ứng dụng không có máy chủ thu thập dữ liệu, không quảng cáo và không theo dõi bạn.'}
         </p>
       </header>
 
       <Part title="Dữ liệu Google mà ứng dụng dùng">
-        <p>Xem lớp công khai không cần đăng nhập. Khi bạn đăng nhập, ứng dụng dùng:</p>
+        <p>Lớp mẫu không cần đăng nhập. Khi bạn đăng nhập, ứng dụng dùng:</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <strong>Địa chỉ email và tên</strong> để ghi tiến độ đúng người và để lớp gửi email nhắc
             bài cho bạn.
           </li>
           <li>
-            <strong>Các file Drive bạn tự chọn</strong> trong cửa sổ của Google: file tiến độ của
-            lớp, và file cài đặt lớp nếu bạn là chủ lớp. Ứng dụng không xem được file khác.
+            <strong>Các file Drive bạn tự chọn</strong> trong cửa sổ của Google: bài học, kế hoạch,
+            bài tập, cài đặt, nhật ký và tiến độ của lớp. Ứng dụng chỉ ghi vào file tiến độ và phần
+            cài đặt thông báo, và không xem được file khác.
           </li>
         </ul>
         <p>
-          Nếu bạn nhập Google Client ID riêng trong Cài đặt, ứng dụng xin quyền với toàn bộ Drive để
-          mở lớp riêng tư. Khi đó ứng dụng vẫn chỉ đọc các thư mục lớp bạn thêm, chỉ ghi file tiến
+          Nếu bạn nhập Google Client ID riêng trong Cài đặt, ứng dụng xin quyền với toàn bộ Drive.
+          Khi đó ứng dụng vẫn chỉ đọc các thư mục lớp bạn thêm, chỉ ghi file tiến
           độ và cài đặt thông báo của lớp.
         </p>
         <p>
@@ -39,12 +45,14 @@ export function PrivacyPage() {
         </p>
       </Part>
 
-      <Part title="Ai thấy tiến độ của bạn">
+      {hasCloud && <OnlineClasses />}
+
+      <Part title={hasCloud ? 'Ai thấy tiến độ của bạn trong lớp Drive' : 'Ai thấy tiến độ của bạn'}>
         <p>
           Khi bạn bật đồng bộ, file tiến độ của lớp trên Drive lưu email, tên, thời gian học, bài đã
           làm, điểm, mức tự tin và ghi chú buổi học của bạn. Chủ lớp và{' '}
-          <strong>bất kỳ ai mở được file đó</strong> đều xem được. Nếu file cho mọi người có link
-          chỉnh sửa, họ cũng sửa hoặc xóa được.
+          <strong>bất kỳ ai mở được file đó</strong> đều xem được. Nếu bạn để thư mục lớp riêng
+          tư, chỉ có bạn. Nếu file cho mọi người có link chỉnh sửa, họ cũng sửa hoặc xóa được.
         </p>
         <p>Nếu không đăng nhập, tiến độ chỉ nằm trên máy của bạn.</p>
       </Part>
@@ -121,6 +129,42 @@ export function PrivacyPage() {
         </p>
       </Part>
     </article>
+  )
+}
+
+function OnlineClasses() {
+  return (
+    <Part title="Lớp học online">
+      <p>Khi bạn đăng nhập hoặc vào lớp bằng link mời, kho online trên Cloudflare lưu:</p>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>
+          <strong>Của mọi thành viên:</strong> mã tài khoản Google, email, tên, lớp đã vào, kết quả
+          học, góp ý và lựa chọn nhận nhắc bài.
+        </li>
+        <li>
+          <strong>Thêm với chủ lớp:</strong> nội dung lớp, cài đặt thông báo và quyền truy cập Drive ở
+          dạng mã hóa, để máy chủ đọc bài mới khi bạn đã đóng ứng dụng. Quyền này chỉ gồm file do ứng
+          dụng tạo hoặc file bạn tự chọn. Học viên không phải cho quyền Drive.
+        </li>
+      </ul>
+      <p>
+        <strong>Chủ lớp xem được Gmail, kết quả học và góp ý của bạn.</strong> Máy chủ cũng chép email,
+        tên và kết quả học vào thư mục lớp trên Drive của chủ lớp để Gemini của chủ lớp đọc. Góp ý
+        được chủ lớp duyệt chuyển cho Gemini mà không kèm tên người gửi. Các học viên không xem được
+        dữ liệu của nhau.
+      </p>
+      <p>
+        Khi chuyển một lớp cũ sang lớp online, chủ lớp có thể nhập kết quả học từ file tiến độ của lớp
+        cũ. Kết quả được giữ theo Gmail ghi trong file cho đến khi người có Gmail đó vào lớp, hoặc đến
+        khi chủ lớp xóa phần đang chờ hay xóa lớp online.
+      </p>
+      <p>
+        Khi bạn rời lớp hoặc chủ lớp cho bạn rời lớp, kết quả và góp ý của bạn trong lớp đó bị xóa
+        khỏi kho online, rồi khỏi file trên Drive ở lần ghi sau. Lịch sử phiên bản của Google Docs có
+        thể còn giữ bản cũ; hãy nhờ chủ lớp xóa. Chủ lớp ngắt quyền Drive hoặc xóa lớp online ở trang
+        file của lớp; file trên Drive vẫn được giữ.
+      </p>
+    </Part>
   )
 }
 

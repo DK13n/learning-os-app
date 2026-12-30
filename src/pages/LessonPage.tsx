@@ -1,7 +1,9 @@
 import { ArrowLeft, BadgeCheck, CheckCircle2, Clock, Star } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
+import { AllowFiles } from '../components/AllowFiles'
 import { BlockRenderer } from '../components/blocks/BlockRenderer'
+import { FeedbackForm } from '../components/cloud/FeedbackForm'
 import type { ClassroomContext } from '../components/blocks/types'
 import { Badge, Button, buttonClass, ErrorNote } from '../components/ui'
 import type { AttemptResult } from '../lib/grading/score'
@@ -77,6 +79,7 @@ function MissingLesson({ view, lessonId }: { view: ClassroomView; lessonId: stri
   return (
     <div className="mt-6 space-y-3">
       <p>Chưa mở được bài học này.</p>
+      <AllowFiles view={view} />
       {error !== undefined && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       {problem && (
         <ErrorNote>
@@ -252,8 +255,17 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
         log={log}
         skipped={exercises.length - done}
         backTo={`/classrooms/${classroom.id}/roadmap?week=${lesson.week_number}`}
+        isOnline={classroom.mode === 'cloud'}
         onComplete={complete}
       />
+      {classroom.mode === 'cloud' && (
+        <details className="mt-6 rounded-2xl border border-line bg-card px-5">
+          <summary className="min-h-11 cursor-pointer py-3 font-medium">Góp ý về bài này</summary>
+          <div className="pb-5">
+            <FeedbackForm classroom={classroom} lessonId={lessonId} />
+          </div>
+        </details>
+      )}
     </article>
   )
 }
@@ -294,11 +306,14 @@ function CompleteLesson({
   log,
   skipped,
   backTo,
+  isOnline,
   onComplete,
 }: {
   log?: LessonLog
   skipped: number
   backTo: string
+  /** A class of the online store, which always takes results. */
+  isOnline: boolean
   onComplete: (confidence: number) => Promise<void>
 }) {
   const [confidence, setConfidence] = useState(log?.confidence_rating ?? 0)
@@ -307,7 +322,11 @@ function CompleteLesson({
     return (
       <section role="status" className="mt-10 rounded-2xl bg-good-soft p-5">
         <h2 className="font-semibold text-good-ink">Đã hoàn thành buổi học</h2>
-        <p className="mt-1 text-sm">Kết quả đã được lưu trên máy và sẽ tự đồng bộ nếu lớp cho phép.</p>
+        <p className="mt-1 text-sm">
+          {isOnline
+            ? 'Kết quả đã được lưu trên máy và tự gửi khi có mạng.'
+            : 'Kết quả đã được lưu trên máy và sẽ tự đồng bộ nếu lớp cho phép.'}
+        </p>
         <Link to={backTo} className={`mt-4 ${buttonClass()}`}>
           Về lộ trình
         </Link>

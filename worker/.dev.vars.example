@@ -1,0 +1,10 @@
+# Copy to .dev.vars (ignored by git) to run the trial on this computer.
+APP_ORIGIN=http://localhost:8787
+GOOGLE_CLIENT_ID=
+GOOGLE_API_KEY=
+# Secret: from the same OAuth client. Never prefix it with VITE_.
+GOOGLE_CLIENT_SECRET=
+# Secret: 32 random bytes. node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+TOKEN_ENC_KEY=
+# Google accounts that may connect Drive, separated by commas. Empty means nobody.
+OWNER_EMAILS=

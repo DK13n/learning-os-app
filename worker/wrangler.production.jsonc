@@ -1,0 +1,29 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The live app together with the online store. Until the release, the live app is deployed from
+  // ../wrangler.jsonc and has no server. How to switch, and back: docs/PHAT_HANH.md.
+  "name": "learningosapp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    // Made by `npm run build:cloud`.
+    "directory": "../dist-cloud",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learningosapp",
+      "database_id": "91e53ac8-fcb1-48c6-859e-7678a75211a1",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // The other values in .dev.vars.example are set with `wrangler secret put`: never here.
+  "vars": {
+    "APP_ORIGIN": "https://learningosapp.hoangduykien0312.workers.dev",
+    // The same client as VITE_GOOGLE_CLIENT_ID of the live app.
+    "GOOGLE_CLIENT_ID": "658526013261-mk356g8rehpj1u9osk1ooblt9nd5utri.apps.googleusercontent.com"
+  }
+}

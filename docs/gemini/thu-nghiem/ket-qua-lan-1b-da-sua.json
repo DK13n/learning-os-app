@@ -1,0 +1,368 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "lesson",
+  "project_id": "lop-thu-english",
+  "lesson_id": "W01_S01",
+  "week_number": 1,
+  "session_number": 1,
+  "title": "Đưa ra yêu cầu lịch sự",
+  "subtitle": "Dùng 'Would you mind + V-ing' trong giao tiếp dịch vụ hằng ngày",
+  "status": "draft",
+  "difficulty_level": 3,
+  "estimated_minutes": 25,
+  "topic_tags": [
+    "polite_requests",
+    "modal_verbs"
+  ],
+  "prerequisites": [],
+  "learning_objectives": [
+    "Dùng đúng 'Would you mind + V-ing'",
+    "Phân biệt mức độ lịch sự giữa câu mệnh lệnh, 'Can/Could you + V' và 'Would you mind + V-ing'",
+    "Phản hồi tự nhiên và chính xác khi nghe câu hỏi 'Would you mind...?'"
+  ],
+  "sections": [
+    {
+      "section_id": "sec_warmup",
+      "title": "Khởi động: Làm sao để nhờ vả nghe nhẹ nhàng hơn?",
+      "section_type": "warmup",
+      "blocks": [
+        {
+          "block_id": "b_w1",
+          "block_type": "markdown_math",
+          "callout": "note",
+          "markdown": "Khi gọi món hoặc nhờ nhân viên ở quán cà phê, câu mệnh lệnh trực tiếp như **'Give me the receipt.'** thường nghe khá cứng và thiếu lịch sự với người lạ.\n\nHãy nghe đoạn hội thoại ngắn dưới đây và để ý cách khách hàng mở đầu lời nhờ bằng **'Would you mind...?'**."
+        },
+        {
+          "block_id": "b_w2",
+          "block_type": "audio_speech",
+          "title": "Tình huống tại quán cà phê",
+          "lang": "en-US",
+          "text": "Excuse me. Would you mind bringing me a napkin, please? No, not at all. I'll be right back.",
+          "dialogue_turns": [
+            {
+              "speaker": "Customer",
+              "text": "Excuse me. Would you mind bringing me a napkin, please?",
+              "translation": "Xin lỗi. Bạn có phiền mang giúp tôi một tờ khăn giấy không?"
+            },
+            {
+              "speaker": "Staff",
+              "text": "No, not at all. I'll be right back.",
+              "translation": "Không phiền chút nào ạ. Tôi quay lại ngay."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "sec_concept",
+      "title": "Cấu trúc 'Would you mind + V-ing' và cách đáp lại",
+      "section_type": "concept",
+      "blocks": [
+        {
+          "block_id": "b_c1",
+          "block_type": "markdown_math",
+          "callout": "grammar",
+          "markdown": "Trong tiếng Anh giao tiếp, độ lịch sự tăng dần theo thứ tự sau:\n\n1. Trực tiếp (tránh dùng với người lạ): *Open the window.*\n2. Thân mật: *Can you open the window?*\n3. Lịch sự: *Could you open the window, please?*\n4. Rất lịch sự: **Would you mind opening the window, please?**\n\n**Công thức chuẩn:**\n- Nhờ làm việc gì: **Would you mind + V-ing (+ please)?**\n- Nhờ không làm việc gì: **Would you mind not + V-ing (+ please)?**\n\n**Lỗi thường gặp cần tránh:** Sau **mind** luôn dùng **V-ing**, tuyệt đối không dùng *to V* hay động từ nguyên mẫu.\n- Đúng: *Would you mind waiting a moment?*\n- Sai: *Would you mind to wait a moment?*"
+        },
+        {
+          "block_id": "b_c2",
+          "block_type": "markdown_math",
+          "callout": "tip",
+          "markdown": "**Cách trả lời không bị hiểu nhầm:**\n\nĐộng từ **mind** có nghĩa là *cảm thấy phiền*. Vì vậy:\n- Khi bạn **đồng ý giúp**, hãy trả lời phủ định (không phiền): *'No, not at all.'* hoặc *'Of course not.'*\n- Khi bạn **từ chối lịch sự**, hãy bắt đầu bằng: *'I'm sorry, ...'* hoặc *'I'm afraid ...'* (ví dụ: *'I'm afraid this table is not available.'*)."
+        },
+        {
+          "block_id": "b_c3",
+          "block_type": "flashcard_deck",
+          "title": "Từ vựng giao tiếp dịch vụ (IPA chuẩn Cambridge)",
+          "cards": [
+            {
+              "id": "fc_1",
+              "front": "mind",
+              "front_sub": "/maɪnd/",
+              "back": "cảm thấy phiền, bận tâm (động từ)",
+              "example": "Would you mind waiting for two minutes?",
+              "tts_lang": "en-US",
+              "tag": "verb"
+            },
+            {
+              "id": "fc_2",
+              "front": "receipt",
+              "front_sub": "/rɪˈsiːt/",
+              "back": "hóa đơn thanh toán (âm p câm)",
+              "example": "Would you mind printing the receipt for me?",
+              "tts_lang": "en-US",
+              "tag": "service"
+            },
+            {
+              "id": "fc_3",
+              "front": "napkin",
+              "front_sub": "/ˈnæp.kɪn/",
+              "back": "khăn giấy, khăn ăn",
+              "example": "Would you mind bringing me a napkin?",
+              "tts_lang": "en-US",
+              "tag": "service"
+            },
+            {
+              "id": "fc_4",
+              "front": "available",
+              "front_sub": "/əˈveɪ.lə.bəl/",
+              "back": "có sẵn, còn trống",
+              "example": "Would you mind checking if a table is available?",
+              "tts_lang": "en-US",
+              "tag": "service"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "sec_worked_example",
+      "title": "Ví dụ mẫu trong tình huống nhà hàng",
+      "section_type": "worked_example",
+      "blocks": [
+        {
+          "block_id": "b_e1",
+          "block_type": "audio_speech",
+          "title": "Hội thoại mẫu: Nhờ kiểm tra bàn và hóa đơn",
+          "lang": "en-US",
+          "text": "Good evening. Would you mind checking if a table by the window is available? Not at all, let me check for you. Also, would you mind bringing us the receipt right after we pay? Of course not.",
+          "dialogue_turns": [
+            {
+              "speaker": "Guest",
+              "text": "Good evening. Would you mind checking if a table by the window is available?",
+              "translation": "Chào buổi tối. Bạn có phiền kiểm tra xem có còn bàn cạnh cửa sổ không?"
+            },
+            {
+              "speaker": "Host",
+              "text": "Not at all, let me check for you.",
+              "translation": "Không phiền chút nào ạ, để tôi kiểm tra giúp quý khách."
+            },
+            {
+              "speaker": "Guest",
+              "text": "Also, would you mind bringing us the receipt right after we pay?",
+              "translation": "Ngoài ra, bạn có phiền mang hóa đơn cho chúng tôi ngay sau khi thanh toán không?"
+            },
+            {
+              "speaker": "Host",
+              "text": "Of course not.",
+              "translation": "Tất nhiên là không phiền ạ."
+            }
+          ]
+        },
+        {
+          "block_id": "b_e2",
+          "block_type": "markdown_math",
+          "callout": "note",
+          "markdown": "**Cách chuyển câu trực tiếp sang câu yêu cầu lịch sự trong 2 bước:**\n\n1. Xác định động từ chính và đổi sang dạng **V-ing** (nhớ bỏ chữ *e* cuối ở các động từ như *close -> closing*, *move -> moving*).\n2. Đặt **Would you mind** ở đầu câu (thêm **not** trước V-ing nếu là lời nhắc không làm gì).\n\n- *Close the door.* -> **Would you mind closing the door, please?**\n- *Don't talk loudly here.* -> **Would you mind not talking loudly here?**"
+        }
+      ]
+    },
+    {
+      "section_id": "sec_guided_practice",
+      "title": "Luyện nói có hướng dẫn",
+      "section_type": "guided_practice",
+      "blocks": [
+        {
+          "block_id": "b_p1",
+          "block_type": "speaking_practice",
+          "title": "Đọc nhại theo mẫu (Shadowing)",
+          "mode": "shadowing",
+          "lang": "en-US",
+          "prompt": "Nghe và đọc lại câu nhờ lấy hóa đơn thật rõ âm cuối của 'receipt' (/rɪˈsiːt/, không đọc âm p).",
+          "target_transcript": "Would you mind bringing me the receipt, please?",
+          "phonetic_ipa": "/wʊd juː maɪnd ˈbrɪŋ.ɪŋ miː ðə rɪˈsiːt pliːz/",
+          "key_phrases": [
+            "would you mind",
+            "bringing me",
+            "the receipt"
+          ],
+          "rubric_criteria": [
+            "Đọc đúng dạng 'bringing' sau 'Would you mind'",
+            "Phát âm đúng 'receipt' /rɪˈsiːt/ với âm p câm",
+            "Lên giọng nhẹ ở cuối câu hỏi lịch sự"
+          ]
+        },
+        {
+          "block_id": "b_p2",
+          "block_type": "speaking_practice",
+          "title": "Nhập vai tại nhà hàng",
+          "mode": "roleplay",
+          "lang": "en-US",
+          "prompt": "Bạn đang ngồi ăn tối tại nhà hàng. Hãy nói một câu lịch sự bằng cấu trúc vừa học để nhờ nhân viên mang cho bạn một tờ khăn giấy và hóa đơn.",
+          "key_phrases": [
+            "would you mind",
+            "napkin",
+            "receipt"
+          ],
+          "rubric_criteria": [
+            "Dùng đúng cấu trúc 'Would you mind + V-ing'",
+            "Đề cập rõ cả 'napkin' và 'receipt'",
+            "Giữ giọng điệu lịch sự, có thể thêm 'please' ở cuối câu"
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "sec_summary",
+      "title": "Tổng kết bài học",
+      "section_type": "summary",
+      "blocks": [
+        {
+          "block_id": "b_s1",
+          "block_type": "markdown_math",
+          "callout": "tip",
+          "markdown": "**3 điểm cần nhớ sau buổi học:**\n\n1. Nhờ ai làm gì thật lịch sự: **Would you mind + V-ing (+ please)?**\n2. Nhờ ai không làm gì: **Would you mind not + V-ing?**\n3. Khi đồng ý giúp câu hỏi có **mind**, dùng **'No, not at all.'** hoặc **'Of course not.'** thay vì nói *'Yes'*."
+        }
+      ]
+    }
+  ],
+  "inline_exercises": [
+    {
+      "block_id": "ex1",
+      "block_type": "mcq",
+      "title": "Chọn câu đúng ngữ pháp",
+      "prompt": "Câu nào sau đây đúng ngữ pháp khi nhờ ai đó đóng cửa một cách lịch sự?",
+      "options": [
+        {
+          "id": "a",
+          "content": "Would you mind to close the door?",
+          "feedback": "Sai. Sau 'Would you mind' không dùng 'to V'."
+        },
+        {
+          "id": "b",
+          "content": "Would you mind close the door?",
+          "feedback": "Sai. Sau 'Would you mind' không dùng động từ nguyên mẫu."
+        },
+        {
+          "id": "c",
+          "content": "Would you mind closing the door?",
+          "feedback": "Chính xác. 'Would you mind' luôn đi với V-ing."
+        },
+        {
+          "id": "d",
+          "content": "Would you mind closed the door?",
+          "feedback": "Sai. Không dùng động từ quá khứ sau 'Would you mind'."
+        }
+      ],
+      "correct_ids": [
+        "c"
+      ],
+      "hint": "Nhớ dạng động từ bắt buộc đi ngay sau 'mind'.",
+      "explanation": "Theo ngữ pháp chuẩn Cambridge, cấu trúc yêu cầu lịch sự là 'Would you mind + V-ing' ('closing')."
+    },
+    {
+      "block_id": "ex2",
+      "block_type": "mcq",
+      "title": "Chọn câu trả lời phù hợp",
+      "prompt": "Nhân viên quán hỏi bạn: 'Would you mind waiting for five minutes?' Bạn hoàn toàn sẵn lòng chờ. Bạn nên trả lời thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "content": "Yes, I do.",
+          "feedback": "Sai. Trả lời 'Yes, I do' nghĩa là bạn cảm thấy phiền và không muốn chờ."
+        },
+        {
+          "id": "b",
+          "content": "No, not at all.",
+          "feedback": "Chính xác. Câu này nghĩa là bạn không phiền chút nào và đồng ý chờ."
+        },
+        {
+          "id": "c",
+          "content": "I'm afraid I can't wait.",
+          "feedback": "Sai. Đây là cách từ chối lịch sự, không phải đồng ý chờ."
+        },
+        {
+          "id": "d",
+          "content": "Yes, I mind waiting.",
+          "feedback": "Sai. Câu này mang nghĩa bạn thấy phiền khi phải chờ."
+        }
+      ],
+      "correct_ids": [
+        "b"
+      ],
+      "hint": "Động từ 'mind' nghĩa là 'thấy phiền', nên đồng ý nghĩa là 'không phiền'.",
+      "explanation": "Khi đồng ý với câu hỏi 'Would you mind...?', người bản xứ dùng câu phủ định như 'No, not at all.' hoặc 'Of course not.'."
+    },
+    {
+      "block_id": "ex3",
+      "block_type": "fill_blank",
+      "title": "Hoàn thành câu yêu cầu dịch vụ",
+      "prompt_template": "Chọn từ đúng dạng để hoàn thành hai lời nhờ lịch sự tại nhà hàng:\n1. Would you mind {{b1}} me a napkin, please?\n2. Would you mind {{b2}} the receipt for me?",
+      "blanks": [
+        {
+          "id": "b1",
+          "accepted_answers": [
+            "bringing"
+          ]
+        },
+        {
+          "id": "b2",
+          "accepted_answers": [
+            "checking"
+          ]
+        }
+      ],
+      "word_bank": [
+        "bring",
+        "bringing",
+        "to bring",
+        "check",
+        "checking",
+        "checked"
+      ],
+      "hint": "Cả hai chỗ trống đều đứng ngay sau 'Would you mind'.",
+      "explanation": "Sau 'Would you mind' luôn dùng động từ đuôi -ing: 'bringing' (mang đến) và 'checking' (kiểm tra)."
+    },
+    {
+      "block_id": "ex4",
+      "block_type": "matching",
+      "title": "Ghép câu trực tiếp với câu lịch sự tương ứng",
+      "instruction": "Ghép mỗi yêu cầu trực tiếp ở cột trái với câu diễn đạt lịch sự bằng 'Would you mind' ở cột phải:",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Wait a moment.",
+          "right": "Would you mind waiting a moment?"
+        },
+        {
+          "id": "p2",
+          "left": "Don't smoke in here.",
+          "right": "Would you mind not smoking in here?"
+        },
+        {
+          "id": "p3",
+          "left": "Open the window.",
+          "right": "Would you mind opening the window?"
+        }
+      ],
+      "explanation": "Yêu cầu khẳng định dùng 'Would you mind + V-ing'; yêu cầu phủ định dùng 'Would you mind not + V-ing'."
+    }
+  ],
+  "references": [
+    {
+      "title": "Mind - Grammar - Cambridge Dictionary",
+      "source": "Cambridge University Press",
+      "url": "https://dictionary.cambridge.org/grammar/british-grammar/mind"
+    },
+    {
+      "title": "Word patterns: mind - Cambridge Dictionary",
+      "source": "Cambridge University Press",
+      "url": "https://dictionary.cambridge.org/grammar/british-grammar/word-patterns-mind"
+    },
+    {
+      "title": "Politeness - Grammar - Cambridge Dictionary",
+      "source": "Cambridge University Press",
+      "url": "https://dictionary.cambridge.org/grammar/british-grammar/politeness"
+    },
+    {
+      "title": "Receipt Pronunciation - Cambridge Dictionary",
+      "source": "Cambridge University Press",
+      "url": "https://dictionary.cambridge.org/pronunciation/english/receipt"
+    }
+  ],
+  "qa_metadata": {
+    "verified_at": "2026-12-29T16:37:00Z",
+    "qa_score": 0,
+    "checks_passed": []
+  }
+}

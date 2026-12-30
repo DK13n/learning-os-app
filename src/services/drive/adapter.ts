@@ -1,5 +1,6 @@
 import type { LearnerProgress, ProjectManifest } from '../../schemas'
-import type { ConnectionMode } from '../cache/db'
+import type { Classroom } from '../cache/db'
+import { cloudAdapter } from '../cloud/adapter'
 import { getGoogleApiKey } from './config'
 import { getAccessToken } from './googleAuth'
 import { RestDriveAdapter } from './restAdapter'
@@ -15,6 +16,8 @@ export interface DriveFileInfo {
   ownedByMe: boolean
   /** Changes with every write; compared to notice other people's writes. */
   modifiedTime: string
+  /** Absent when the app may open the file but not its folder. */
+  parents?: string[]
 }
 
 export interface DriveAdapter {
@@ -34,8 +37,12 @@ export const accountAdapter = (): DriveAdapter =>
   new RestDriveAdapter(() => ({ token: getAccessToken() }))
 
 /** Reads a classroom's content. */
-export async function adapterFor(mode: ConnectionMode): Promise<DriveAdapter> {
-  switch (mode) {
+export async function adapterFor(
+  classroom: Pick<Classroom, 'mode' | 'cloud'>,
+): Promise<DriveAdapter> {
+  switch (classroom.mode) {
+    case 'cloud':
+      return cloudAdapter(classroom)
     case 'google':
       return accountAdapter()
     case 'public':

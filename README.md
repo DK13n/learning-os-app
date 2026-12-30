@@ -1,32 +1,21 @@
 # Learning OS
 
-Ứng dụng web mở lớp học lưu trên Google Drive thành lộ trình theo tuần, bài học tương tác, kho bài tập và biểu đồ tiến độ. App chạy trên điện thoại và máy tính, cài được như ứng dụng, học được khi mất mạng và không cần máy chủ riêng.
+Ứng dụng web mở lớp học lưu trên Google Drive thành lộ trình theo tuần, bài học tương tác, kho bài tập và biểu đồ tiến độ. App chạy trên điện thoại và máy tính, cài được như ứng dụng, học được khi mất mạng.
 
-- **Bài học** là các file JSON trong một thư mục Google Drive, do một agent AI có kết nối Google Workspace soạn.
-- **Tiến độ** được ghi lại vào chính thư mục đó, nhiều học viên dùng chung một lớp được.
+Có hai kiểu lớp: **lớp Drive**, mở thẳng từ thư mục của bạn và không cần máy chủ, và **lớp online**, vào bằng link mời.
+
+- **Bài học** là các file JSON trong thư mục Google Drive **riêng tư** của bạn, do một agent AI có kết nối Google Workspace soạn.
+- **Tiến độ** được ghi lại vào chính thư mục đó, để agent điều chỉnh bài tiếp theo.
 - **Công cụ học**: từ điển, dịch, đọc thành tiếng, luyện nói và gia sư AI (dùng khóa Gemini, OpenAI hoặc Claude của bạn).
 
-| Bạn là | Đọc phần |
+| Bạn muốn | Đọc phần |
 |---|---|
-| Học viên | [Học với một lớp có sẵn](#học-với-một-lớp-có-sẵn) |
-| Chủ lớp | [Tạo và chia sẻ lớp học](#tạo-và-chia-sẻ-lớp-học) |
-| Người muốn tự chạy app | [Tự deploy](#tự-deploy) |
+| Tạo lớp học của mình | [Tạo lớp bằng agent](#tạo-lớp-bằng-agent) |
+| Học trên app | [Mở lớp trong app](#mở-lớp-trong-app) |
+| Vào lớp của người khác, hoặc mở lớp cho học viên | [Lớp online](#lớp-online) |
+| Tự chạy app | [Tự deploy](#tự-deploy) |
 
-## Học với một lớp có sẵn
-
-1. Mở link mời chủ lớp gửi, dạng `https://dia-chi-app/?addFolder=ID_THU_MUC`. Bạn cũng có thể bấm **Thêm lớp học** rồi dán link thư mục Drive.
-2. Học ngay, không cần đăng nhập. Tiến độ lúc này chỉ lưu trên máy bạn.
-3. Muốn lưu tiến độ lên lớp và nhận email nhắc bài: bấm **Lưu tiến độ lên lớp**, đăng nhập Google rồi chọn file `learner_progress.json` trong cửa sổ hiện ra.
-
-Phiên Google kéo dài khoảng một giờ. Khi hết hạn, bạn vẫn học bình thường; bấm **Kết nối lại** để gửi phần tiến độ đang chờ.
-
-Để cài app: trên Android hoặc máy tính, chọn **Cài đặt ứng dụng** trong menu trình duyệt; trên iPhone, chọn **Chia sẻ** rồi **Thêm vào MH chính**.
-
-> **Quyền riêng tư:** khi đồng bộ, Gmail, tên và kết quả học của bạn nằm trong file tiến độ của lớp. Ai mở được file đó đều xem được. Chi tiết ở trang `/privacy` của app.
-
-## Tạo và chia sẻ lớp học
-
-### 1. Tạo nội dung bằng agent
+## Tạo lớp bằng agent
 
 Skill dành cho agent sẽ nằm trong thư mục `skills/` của repo này. **Phần này đang được bổ sung.**
 
@@ -45,26 +34,43 @@ Tên lớp/
 
 Định dạng chính xác ở [docs/JSON_SCHEMAS.md](docs/JSON_SCHEMAS.md), schema kiểm tra ở [schemas/](schemas/) và hai lớp mẫu ở [fixtures/](fixtures/).
 
-### 2. Chia sẻ trên Drive
+- **Để thư mục ở chế độ riêng tư.** Khi thư mục được chia sẻ, Gemini có thể phải chờ duyệt mỗi lần ghi file.
+- **Sửa file có sẵn, không tạo lại file cùng tên.** File mới có ID mới, nên app phải xin phép mở lại.
 
-| Mục | Quyền "Bất kỳ ai có đường liên kết" |
-|---|---|
-| Thư mục lớp | **Người xem** |
-| `04_Logs/learner_progress.json` | **Người chỉnh sửa** |
+## Mở lớp trong app
 
-> **Rủi ro cần biết:** ai có link lớp cũng tìm được file tiến độ, xem được Gmail của mọi học viên và sửa hoặc xóa dữ liệu. Nếu file bị hỏng, khôi phục bằng lịch sử phiên bản trên Drive. Với lớp có người lạ, hãy để file ở chế độ hạn chế và chỉ thêm Gmail của từng học viên làm Người chỉnh sửa.
+1. Trên Drive, copy link thư mục lớp. Trong app, bấm **Thêm lớp học** rồi dán link.
+2. Đăng nhập bằng tài khoản Google đã tạo lớp.
+3. Bấm **Chọn file của lớp**. Trong cửa sổ Google, chọn `00_Registry_Index.json`.
+4. Cửa sổ thứ hai liệt kê các file còn lại: chọn **tất cả**. Trên máy tính, bấm file đầu, giữ Shift rồi bấm file cuối.
 
-### 3. Mời học viên
+Tiến độ tự lưu vào `04_Logs/learner_progress.json`. App chỉ mở được những file bạn đã chọn, không thấy phần còn lại của Drive.
 
-Gửi link `https://dia-chi-app/?addFolder=ID_THU_MUC`. `ID_THU_MUC` là phần sau `/folders/` trong link Drive, không lấy phần từ dấu `?`.
+**Khi agent soạn bài mới**, app hiện "Lớp có … file ứng dụng chưa được phép mở". Bấm **Cho phép mở file mới** rồi chọn các file hiện ra. Mỗi file chỉ cần cho phép một lần.
 
-Chủ lớp quản lý danh sách nhận email trong app: mở phần quản lý lớp, đăng nhập, chọn file tiến độ rồi chọn `00_Project_Manifest.json`. App chỉ lưu danh sách; việc gửi email do agent của lớp thực hiện.
+Phiên Google kéo dài khoảng một giờ. Khi hết hạn, bạn vẫn học được bài đã tải; bấm **Kết nối lại** để gửi phần tiến độ đang chờ.
 
-### Lớp riêng tư
+Để cài app: trên Android hoặc máy tính, chọn **Cài đặt ứng dụng** trong menu trình duyệt; trên iPhone, chọn **Chia sẻ** rồi **Thêm vào MH chính**.
 
-App dùng chung chỉ mở được lớp công khai. Để mở thư mục riêng tư, mỗi người dùng cần tạo Client ID trong dự án Google Cloud của mình (xem [Thiết lập Google Cloud](#1-thiết-lập-google-cloud), dùng scope `drive` thay cho `drive.file`), rồi nhập vào **Cài đặt → Google Client ID**. App khi đó có quyền với toàn bộ Drive của tài khoản.
+Lớp Drive chỉ dành cho bạn. Muốn dạy người khác, dùng [lớp online](#lớp-online).
+
+### Không muốn cho phép từng bài mới
+
+Tạo Client ID trong dự án Google Cloud của bạn (xem [Thiết lập Google Cloud](#1-thiết-lập-google-cloud), dùng scope `drive` thay cho `drive.file`), rồi nhập vào **Cài đặt → Google Client ID**. App khi đó có quyền với toàn bộ Drive của tài khoản.
+
+## Lớp online
+
+**Học viên** mở link mời của chủ lớp, đăng nhập Google rồi bấm **Vào lớp**. App không xin quyền Drive của học viên. Kết quả tự gửi khi có mạng. Chủ lớp xem được Gmail và kết quả của bạn; khi bạn rời lớp, kết quả bị xóa khỏi kho online.
+
+**Chủ lớp** cần được người quản lý app cho phép tạo lớp. Đăng nhập, bấm **Tạo lớp online**, kết nối Drive rồi chọn `course_plan.json` do Gemini soạn. App tạo sẵn các file trong Drive của bạn, Gemini ghi bài vào đó, máy chủ kiểm tra rồi đăng. Mời học viên, duyệt góp ý và đổi cài đặt ở phần **Quản lý lớp**.
+
+- Tài liệu cho Gemini: [docs/gemini/](docs/gemini/README.md). Chuyển một lớp Drive cũ: Prompt 12 trong [03_PROMPT.md](docs/gemini/03_PROMPT.md).
+- Ngắt quyền Drive hoặc xóa lớp ở trang **File của lớp**. File trên Drive vẫn được giữ.
+- Tự chạy kho online: [worker/README.md](worker/README.md) và [docs/PHAT_HANH.md](docs/PHAT_HANH.md).
 
 ## Tự deploy
+
+Phần này dựng app chỉ có lớp Drive.
 
 Cần [Node.js](https://nodejs.org) 24 và một tài khoản Google.
 
@@ -131,10 +137,11 @@ Trang `/privacy` mô tả cách app gốc hoạt động. Nếu bạn sửa app 
 | `Error 403: access_denied` khi đăng nhập | App Google còn ở Testing. Thêm Gmail vào Test users hoặc publish app |
 | `Error 400: origin_mismatch` | Thêm đúng địa chỉ web vào Authorized JavaScript origins |
 | Cửa sổ chọn file báo 403 hoặc khóa không hợp lệ | Bật Google Picker API, và cho phép cả địa chỉ app lẫn `https://docs.google.com/*` trong API key |
-| Cửa sổ chọn file trống | Mở file tiến độ một lần trên Drive bằng cùng tài khoản rồi chọn lại. Kiểm tra file đã cho phép chỉnh sửa |
-| "Không mở được thư mục này" | Đặt thư mục ở chế độ "Bất kỳ ai có đường liên kết" |
-| "Chỉ xem - Lưu tiến độ trên máy" | Bạn chưa chọn file tiến độ, hoặc tài khoản chưa có quyền chỉnh sửa file đó |
-| Google cảnh báo app xin quyền toàn bộ Drive | Xóa trống ô Google Client ID trong Cài đặt nếu bạn không cần mở lớp riêng tư |
+| Cửa sổ chọn file trống | Kiểm tra link và tài khoản Google đang dùng. File cũng có thể đã bị xóa |
+| "Bạn chưa chọn hết file" | Bấm chọn lại và chọn tất cả file trong danh sách |
+| "File vừa chọn không nằm trong thư mục này" | Bạn đã chọn registry của lớp khác. Chọn lại đúng thư mục |
+| "Chỉ xem - Lưu tiến độ trên máy" | Bạn chưa chọn file tiến độ, hoặc tài khoản không có quyền chỉnh sửa file đó |
+| Google cảnh báo app xin quyền toàn bộ Drive | Xóa trống ô Google Client ID trong Cài đặt để chỉ cho phép từng file |
 
 ## Phát triển
 

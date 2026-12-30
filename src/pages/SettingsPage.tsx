@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
+import { CloudAccountSettings } from '../components/cloud/CloudAccount'
 import { GoogleConnectButton } from '../components/GoogleConnect'
 import { AiSettings } from '../components/settings/AiSettings'
 import { ClassroomListSettings } from '../components/settings/ClassroomListSettings'
@@ -9,6 +10,7 @@ import { TranslateSettings } from '../components/settings/TranslateSettings'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Button } from '../components/ui'
 import { useAuthState } from '../lib/sync'
+import { hasCloud } from '../services/cloud/api'
 import { getGoogleClientIdOverride, setGoogleClientIdOverride } from '../services/drive/config'
 import {
   forgetAccessToken,
@@ -26,7 +28,12 @@ export function SettingsPage() {
     <>
       <h1 className="text-2xl font-bold">Cài đặt</h1>
       <div className="mt-6 max-w-xl space-y-10">
-        <Section title="Tài khoản Google">
+        {hasCloud && (
+          <Section title="Lớp học online">
+            <CloudAccountSettings />
+          </Section>
+        )}
+        <Section title={hasCloud ? 'Google Drive' : 'Tài khoản Google'}>
           <Account />
         </Section>
         <Section title="Giao diện">
@@ -68,7 +75,7 @@ function Account() {
       <p className="text-sm text-muted">
         {hasFullAccess()
           ? 'Client ID riêng cho phép ứng dụng mở mọi file trong Drive của bạn. Ứng dụng chỉ đọc các thư mục lớp bạn thêm, chỉ ghi file tiến độ và cài đặt thông báo của lớp.'
-          : 'Đăng nhập để lưu tiến độ lên lớp. Ứng dụng chỉ mở được những file bạn chọn trong cửa sổ của Google. Xem lớp công khai và lớp mẫu không cần đăng nhập.'}
+          : 'Đăng nhập để mở lớp riêng tư và lưu tiến độ lên Drive. Ứng dụng chỉ mở được những file bạn chọn trong cửa sổ của Google. Lớp mẫu không cần đăng nhập.'}
       </p>
       <div className="flex flex-wrap items-start gap-2">
         {auth !== 'connected' && <GoogleConnectButton />}
@@ -107,7 +114,7 @@ function ClientIdForm() {
       <label className="block text-sm">
         <span className="text-muted">
           {hasDefault
-            ? 'Chỉ cần nhập nếu bạn muốn mở lớp riêng tư. Với Client ID riêng, ứng dụng xin quyền xem và sửa toàn bộ Drive của bạn.'
+            ? 'Không bắt buộc. Với Client ID riêng, bạn không phải cho phép từng bài mới, nhưng ứng dụng xin quyền xem và sửa toàn bộ Drive của bạn.'
             : 'Ứng dụng chưa có Client ID mặc định. Hãy nhập Client ID của bạn để đăng nhập được. Khi đó ứng dụng xin quyền xem và sửa toàn bộ Drive.'}
         </span>
         <input

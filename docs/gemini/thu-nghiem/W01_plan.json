@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "weekly_plan",
+  "project_id": "lop-thu-english",
+  "week_number": 1,
+  "title": "Yêu cầu lịch sự",
+  "difficulty_level": 3,
+  "adaptation_notes": "Tuần đầu, chưa có dữ liệu học viên.",
+  "remedial_focus": [],
+  "sessions": [
+    {
+      "lesson_id": "W01_S01",
+      "session_number": 1,
+      "scheduled_day": "Mon",
+      "title": "Đưa ra yêu cầu lịch sự",
+      "objectives": [
+        "Dùng đúng 'Would you mind + V-ing'"
+      ],
+      "topic_tags": [
+        "polite_requests",
+        "modal_verbs"
+      ],
+      "is_remedial": false,
+      "estimated_minutes": 25,
+      "status": "planned"
+    },
+    {
+      "lesson_id": "W01_S02",
+      "session_number": 2,
+      "scheduled_day": "Wed",
+      "title": "Làm rõ thông tin",
+      "objectives": [
+        "Hỏi lại một cách lịch sự khi chưa nghe rõ"
+      ],
+      "topic_tags": [
+        "clarification"
+      ],
+      "is_remedial": false,
+      "estimated_minutes": 25,
+      "status": "planned"
+    },
+    {
+      "lesson_id": "W01_S03",
+      "session_number": 3,
+      "scheduled_day": "Fri",
+      "title": "Phàn nàn một cách lịch sự",
+      "objectives": [
+        "Nêu vấn đề và đề nghị cách giải quyết"
+      ],
+      "topic_tags": [
+        "complaints"
+      ],
+      "is_remedial": false,
+      "estimated_minutes": 25,
+      "status": "planned"
+    }
+  ],
+  "exercise_targets": [
+    {
+      "group_slug": "vocab_flashcards",
+      "target_new_items": 2,
+      "focus_concepts": [
+        "polite_requests"
+      ],
+      "preferred_block_types": [
+        "flashcard_deck",
+        "matching"
+      ]
+    }
+  ],
+  "created_at": "2026-12-29T00:00:00Z",
+  "updated_at": "2026-12-29T00:00:00Z"
+}

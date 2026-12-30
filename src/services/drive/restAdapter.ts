@@ -59,18 +59,20 @@ export class RestDriveAdapter implements DriveAdapter {
 
   async info(fileId: string): Promise<DriveFileInfo> {
     const response = await this.request(`${API}/${fileId}`, {
-      fields: 'capabilities/canEdit,ownedByMe,modifiedTime',
+      fields: 'capabilities/canEdit,ownedByMe,modifiedTime,parents',
     })
     const file = (await response.json()) as {
       capabilities?: { canEdit?: boolean }
       ownedByMe?: boolean
       modifiedTime?: string
+      parents?: string[]
     }
     return {
       canEdit: file.capabilities?.canEdit === true,
       // Absent for files in shared drives.
       ownedByMe: file.ownedByMe === true,
       modifiedTime: file.modifiedTime ?? '',
+      parents: file.parents,
     }
   }
 

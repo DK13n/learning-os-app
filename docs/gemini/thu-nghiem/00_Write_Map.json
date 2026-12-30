@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "write_map",
+  "project_id": "lop-thu-english",
+  "revision": 1,
+  "updated_at": "2026-12-29T00:00:00Z",
+  "course_plan_file_id": "KHONG_DUNG_TRONG_LOP_THU",
+  "manifest_file_id": "ID_MANIFEST",
+  "progress_file_id": "KHONG_DUNG_TRONG_LOP_THU",
+  "feedback_file_id": "ID_FEEDBACK",
+  "next": {
+    "fix": [],
+    "weekly_plan": null,
+    "lesson": "lesson:W01_S01"
+  },
+  "slots": [
+    {
+      "slot_key": "plan:1",
+      "file_type": "weekly_plan",
+      "file_id": "ID_KE_HOACH_TUAN",
+      "path": "W01_plan.json",
+      "title": "Yêu cầu lịch sự",
+      "status": "published"
+    },
+    {
+      "slot_key": "lesson:W01_S01",
+      "file_type": "lesson",
+      "file_id": "ID_BAI_1",
+      "path": "W01_S01_lesson.json",
+      "title": "Đưa ra yêu cầu lịch sự",
+      "status": "empty"
+    },
+    {
+      "slot_key": "lesson:W01_S02",
+      "file_type": "lesson",
+      "file_id": "ID_BAI_2",
+      "path": "W01_S02_lesson.json",
+      "title": "Làm rõ thông tin",
+      "status": "empty"
+    },
+    {
+      "slot_key": "lesson:W01_S03",
+      "file_type": "lesson",
+      "file_id": "ID_BAI_3",
+      "path": "W01_S03_lesson.json",
+      "title": "Phàn nàn một cách lịch sự",
+      "status": "empty"
+    },
+    {
+      "slot_key": "bank:vocab_flashcards",
+      "file_type": "exercise_bank",
+      "file_id": "ID_BO_BAI_TAP",
+      "path": "vocab_flashcards_bank.json",
+      "title": "Từ vựng và cụm từ",
+      "status": "published"
+    },
+    {
+      "slot_key": "log:guidelines",
+      "file_type": "teaching_guidelines",
+      "file_id": "ID_DINH_HUONG",
+      "path": "teaching_guidelines.json",
+      "title": "Định hướng soạn bài",
+      "status": "published"
+    }
+  ]
+}

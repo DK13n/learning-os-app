@@ -3,7 +3,9 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { ClassroomRedirect } from './components/ClassroomRedirect'
 import { Shell } from './components/Shell'
+import { FeedbackPage } from './pages/FeedbackPage'
 import { HubPage } from './pages/HubPage'
+import { ManagePage } from './pages/ManagePage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { ProgressPage } from './pages/ProgressPage'
 import { RoadmapPage } from './pages/RoadmapPage'
@@ -34,6 +36,8 @@ const router = createBrowserRouter([
       { path: '/classrooms/:id/practice/session', element: loading(<PracticeSessionPage />) },
       { path: '/progress', element: <ClassroomRedirect section="progress" /> },
       { path: '/classrooms/:id/progress', element: <ProgressPage /> },
+      { path: '/classrooms/:id/feedback', element: <FeedbackPage /> },
+      { path: '/classrooms/:id/manage', element: <ManagePage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
       { path: '*', element: <Navigate replace to="/" /> },

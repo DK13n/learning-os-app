@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>File và tạo lớp - Learning OS</title>
+    <style>
+      :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+      body { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+      button, .button { font: inherit; padding: .6rem 1rem; min-height: 44px; border-radius: .5rem;
+        border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer; text-decoration: none; display: inline-block; box-sizing: border-box; }
+      button:disabled { opacity: .5; cursor: default; }
+      button.plain { background: transparent; color: inherit; border-color: #888; }
+      section, article { border: 1px solid #8886; border-radius: .75rem; padding: 1rem; margin: 1rem 0; }
+      h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; } progress { width: 100%; }
+      summary { cursor: pointer; padding: .5rem 0; } .row { display: flex; flex-wrap: wrap; gap: .5rem; }
+      #message { min-height: 1.5rem; } .error { color: light-dark(#b91c1c, #f87171); } .ok { color: light-dark(#15803d, #4ade80); }
+      table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: .4rem .5rem .4rem 0; border-top: 1px solid #8886; overflow-wrap: anywhere; vertical-align: top; }
+      [hidden] { display: none !important; }
+    </style>
+    <script src="/owner/app.js" type="module"></script>
+  </head>
+  <body>
+    <p><a href="/">Về ứng dụng học</a>, nơi mời học viên, duyệt góp ý và đổi cài đặt lớp.</p>
+    <h1>File của lớp và tạo lớp mới</h1>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="signed-out" hidden>
+      <h2>Kết nối Google Drive</h2>
+      <p>App chỉ xin quyền với file do app tạo hoặc bạn tự chọn. Máy chủ lưu quyền này ở dạng mã hóa để đọc bài khi bạn đã đóng trang.</p>
+      <a class="button" href="/api/drive/connect">Kết nối Google Drive</a>
+    </section>
+    <div id="signed-in" hidden>
+      <p>Tài khoản: <strong id="email"></strong></p>
+      <section id="owned">
+        <h2>Lớp của bạn</h2>
+        <div id="classes"></div>
+        <button id="choose">Tạo lớp từ course_plan.json</button>
+        <div id="preview" hidden>
+          <div id="preview-text"></div>
+          <button id="confirm">Tạo lớp này</button>
+        </div>
+      </section>
+      <div class="row">
+        <button id="logout" class="plain">Đăng xuất</button>
+        <button id="disconnect" class="plain">Ngắt kết nối Drive</button>
+      </div>
+    </div>
+  </body>
+</html>

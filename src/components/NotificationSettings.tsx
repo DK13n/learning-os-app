@@ -1,10 +1,10 @@
-import { Check, Copy, Plus, X } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { Check, Copy } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { errorMessage } from '../lib/messages'
-import { addRecipient, normalizeConfig, recipients, removeRecipient } from '../lib/notifications'
+import { normalizeConfig } from '../lib/notifications'
 import { useAuthState } from '../lib/sync'
 import type { ClassroomView } from '../lib/useClassroom'
-import { normalizeEmail, type NotificationConfig, type ProjectManifest } from '../schemas'
+import { setNotify } from '../services/cloud/classes'
 import { addClassroom, syncClassroom } from '../services/drive/classroomSync'
 import { DriveError } from '../services/drive/errors'
 import { hasFullAccess } from '../services/drive/googleAuth'
@@ -12,8 +12,8 @@ import { linkManifest, linkProgress } from '../services/drive/linkFiles'
 import { openNotificationSettings, updateNotificationConfig } from '../services/drive/manifestSync'
 import { syncLearnerProgress, syncsProgress } from '../services/drive/progressSync'
 import { GoogleConnectButton } from './GoogleConnect'
-import { fieldClass } from './settings/field'
-import { Badge, Button, ErrorNote, iconButtonClass, Section } from './ui'
+import { ManageNotifications } from './ManageNotifications'
+import { Button, ErrorNote, Section } from './ui'
 
 /** What the learner can do about progress sync and study alerts, given how they are connected. */
 export function LearnerNotifications({ view }: { view: ClassroomView }) {
@@ -94,7 +94,8 @@ function LinkProgress({ view }: { view: ClassroomView }) {
 }
 
 function AlertSwitch({ view, email }: { view: ClassroomView; email: string }) {
-  const { id } = view.classroom
+  const { id, mode } = view.classroom
+  const isCloud = mode === 'cloud'
   const [error, setError] = useState<unknown>()
   const notify = view.learners.find((l) => l.email === email)?.notify ?? true
   const config = view.manifest?.notification_config
@@ -103,7 +104,12 @@ function AlertSwitch({ view, email }: { view: ClassroomView; email: string }) {
   const toggle = async () => {
     setError(undefined)
     try {
-      await syncLearnerProgress(id, [{ kind: 'learner', learner: { email, notify: !notify } }])
+      if (isCloud) {
+        await setNotify(view.classroom, !notify)
+        await syncLearnerProgress(id)
+      } else {
+        await syncLearnerProgress(id, [{ kind: 'learner', learner: { email, notify: !notify } }])
+      }
     } catch (e) {
       setError(e)
     }
@@ -130,10 +136,15 @@ function AlertSwitch({ view, email }: { view: ClassroomView; email: string }) {
         <p className="text-sm text-muted">Chủ lớp đang tắt email nhắc bài cho địa chỉ này.</p>
       )}
       {error !== undefined && (
-        <ErrorNote>Lựa chọn đã lưu trên máy và sẽ được gửi sau. {errorMessage(error)}</ErrorNote>
+        <ErrorNote>
+          {!isCloud && 'Lựa chọn đã lưu trên máy và sẽ được gửi sau. '}
+          {errorMessage(error)}
+        </ErrorNote>
       )}
       <p className="text-sm text-muted">
-        Gmail của bạn được ghi vào file tiến độ của lớp. Ai mở được thư mục lớp đều có thể thấy.
+        {isCloud
+          ? 'Chủ lớp và Gemini của chủ lớp thấy Gmail này.'
+          : 'Gmail của bạn được ghi vào file tiến độ của lớp. Ai mở được thư mục lớp đều có thể thấy.'}
       </p>
     </Section>
   )
@@ -203,7 +214,9 @@ export function ClassNotifications({ view }: { view: ClassroomView }) {
   const isOwner = view.learners.some((l) => l.email === view.learnerEmail && l.role === 'owner')
   const auth = useAuthState()
   const [canManage, setCanManage] = useState<boolean>()
-  const isConnected = syncsProgress(view.classroom) && auth === 'connected'
+  // Classes of the online store have a page for this.
+  const isConnected =
+    view.classroom.mode !== 'cloud' && syncsProgress(view.classroom) && auth === 'connected'
 
   useEffect(() => {
     if (!isConnected) return
@@ -226,7 +239,13 @@ export function ClassNotifications({ view }: { view: ClassroomView }) {
     if (!isOwner || hasFullAccess()) return null
     return <LinkManifest id={id} onLinked={() => setCanManage(true)} />
   }
-  return <ManageNotifications view={view} manifest={view.manifest} />
+  return (
+    <ManageNotifications
+      config={view.manifest.notification_config}
+      learners={view.learners}
+      onSave={(change) => updateNotificationConfig(id, change)}
+    />
+  )
 }
 
 function LinkManifest({ id, onLinked }: { id: string; onLinked: () => void }) {
@@ -251,141 +270,6 @@ function LinkManifest({ id, onLinked }: { id: string; onLinked: () => void }) {
       <Button variant="secondary" className="w-full" disabled={busy} onClick={() => void link()}>
         {busy ? 'Đang chờ Google' : 'Chọn file cài đặt lớp'}
       </Button>
-      {error !== undefined && <ErrorNote>{errorMessage(error)}</ErrorNote>}
-    </Section>
-  )
-}
-
-function ManageNotifications({
-  view,
-  manifest,
-}: {
-  view: ClassroomView
-  manifest: ProjectManifest
-}) {
-  const { learners } = view
-  const config = manifest.notification_config
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<unknown>()
-  const [email, setEmail] = useState('')
-  const [url, setUrl] = useState(config.app_url || window.location.origin)
-  const [invalid, setInvalid] = useState<'email' | 'url'>()
-
-  const owner = learners.find((l) => l.role === 'owner')?.email
-  const save = async (change: (config: NotificationConfig) => NotificationConfig) => {
-    setBusy(true)
-    setError(undefined)
-    try {
-      await updateNotificationConfig(view.classroom.id, (latest) => {
-        const main = normalizeEmail(latest.recipient_email) ?? owner
-        return change(normalizeConfig({ ...latest, recipient_email: main }))
-      })
-      return true
-    } catch (e) {
-      setError(e)
-      return false
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const add = async (event: FormEvent) => {
-    event.preventDefault()
-    const valid = normalizeEmail(email)
-    setInvalid(valid ? undefined : 'email')
-    if (valid && (await save((c) => addRecipient(c, valid)))) setEmail('')
-  }
-  const saveUrl = async (event: FormEvent) => {
-    event.preventDefault()
-    const text = url.trim().replace(/\/+$/, '')
-    const isValid = !text || (URL.canParse(text) && /^https?:\/\//i.test(text))
-    setInvalid(isValid ? undefined : 'url')
-    if (isValid) await save((c) => ({ ...c, app_url: text }))
-  }
-
-  const list = recipients(config, learners)
-  const isSaved = (config.app_url ?? '') === url.trim().replace(/\/+$/, '')
-  return (
-    <Section title="Quản lý thông báo của lớp">
-      {!config.enabled && (
-        <p className="text-sm text-muted">Email nhắc bài của lớp đang tắt trong manifest.</p>
-      )}
-      {!normalizeEmail(config.recipient_email) && (
-        <p className="text-sm text-muted">Người nhận chính là tài khoản đang chạy Gemini.</p>
-      )}
-      <ul aria-label="Người nhận email nhắc bài" className="divide-y divide-line">
-        {list.map((person) => (
-          <li key={person.email} className="flex items-center gap-2 py-1 text-sm">
-            <div className="min-w-0 flex-1">
-              {person.name && <p className="break-words">{person.name}</p>}
-              <p className="break-all text-muted">{person.email}</p>
-              {person.status === 'off' && <Badge>Tự tắt nhắc bài</Badge>}
-              {person.status === 'excluded' && <Badge tone="warn">Đã gỡ</Badge>}
-            </div>
-            {person.status === 'excluded' ? (
-              <button
-                type="button"
-                disabled={busy}
-                aria-label={`Thêm lại ${person.email}`}
-                onClick={() => void save((c) => addRecipient(c, person.email))}
-                className={iconButtonClass}
-              >
-                <Plus size={18} aria-hidden />
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={busy}
-                aria-label={`Gỡ ${person.email}`}
-                onClick={() => void save((c) => removeRecipient(c, person.email, learners))}
-                className={iconButtonClass}
-              >
-                <X size={18} aria-hidden />
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      <form noValidate onSubmit={(e) => void add(e)} className="space-y-2">
-        <label className="block text-sm font-medium">
-          Thêm người nhận
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="ten@gmail.com"
-            aria-invalid={invalid === 'email'}
-            className={`${fieldClass} mt-1`}
-          />
-        </label>
-        {invalid === 'email' && <ErrorNote>Email không đúng định dạng.</ErrorNote>}
-        <Button type="submit" variant="secondary" disabled={busy || !email.trim()}>
-          Thêm email
-        </Button>
-      </form>
-      <form noValidate onSubmit={(e) => void saveUrl(e)} className="space-y-2">
-        <label className="block text-sm font-medium">
-          Địa chỉ web app trong email
-          <input
-            type="url"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            aria-invalid={invalid === 'url'}
-            className={`${fieldClass} mt-1`}
-          />
-        </label>
-        {invalid === 'url' && (
-          <ErrorNote>Địa chỉ phải bắt đầu bằng http:// hoặc https://.</ErrorNote>
-        )}
-        {/^https?:\/\/(localhost|127\.)/i.test(url.trim()) && (
-          <p className="text-sm text-muted">
-            Địa chỉ localhost chỉ mở được trên máy này. Hãy nhập địa chỉ đã triển khai.
-          </p>
-        )}
-        <Button type="submit" variant="secondary" disabled={busy || isSaved}>
-          {isSaved ? 'Đã lưu địa chỉ' : 'Lưu địa chỉ'}
-        </Button>
-      </form>
       {error !== undefined && <ErrorNote>{errorMessage(error)}</ErrorNote>}
     </Section>
   )

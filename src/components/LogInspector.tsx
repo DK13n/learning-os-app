@@ -3,7 +3,8 @@ import { blockTypeLabels, errorMessage, formatDateTime, tagLabel, weekdayLabel }
 import { useAuthState } from '../lib/sync'
 import type { ClassroomView } from '../lib/useClassroom'
 import type { FileProblem } from '../services/cache/db'
-import { syncsProgress } from '../services/drive/progressSync'
+import { useCloudAccount } from '../services/cloud/account'
+import { hasSession, syncsProgress } from '../services/drive/progressSync'
 import { fetchLogs } from '../services/drive/classroomSync'
 import { Badge, ErrorNote } from './ui'
 
@@ -15,11 +16,16 @@ export function LogInspector({ view }: { view: ClassroomView }) {
   const { id, mode } = classroom
   const revision = registry?.revision
   const auth = useAuthState()
+  useCloudAccount()
+  // The store shows the agents' files to the owner only.
+  const isAllowed = classroom.cloud?.role !== 'learner'
+  const isReachable =
+    isAllowed && (mode === 'cloud' ? hasSession(classroom) : mode !== 'google' || auth === 'connected')
   const [problems, setProblems] = useState<FileProblem[]>([])
   const [error, setError] = useState<unknown>()
 
   useEffect(() => {
-    if (revision === undefined || (mode === 'google' && auth !== 'connected')) return
+    if (revision === undefined || !isReachable) return
     let current = true
     fetchLogs(id).then(
       (found) => {
@@ -32,7 +38,7 @@ export function LogInspector({ view }: { view: ClassroomView }) {
     return () => {
       current = false
     }
-  }, [id, mode, revision, auth])
+  }, [id, revision, isReachable])
 
   /** What to say about a file that is not on this device. */
   const absent = (filename: string) => {
@@ -56,66 +62,72 @@ export function LogInspector({ view }: { view: ClassroomView }) {
     <section className="mt-6">
       <h2 className="font-semibold">Nhật ký lớp học</h2>
       <p className="mt-1 text-sm text-muted">
-        Các file trong thư mục 04_Logs. Ứng dụng chỉ ghi vào learner_progress.json và chỉ hiện phần của bạn.
+        {mode === 'cloud'
+          ? 'Ứng dụng chỉ hiện tiến độ của bạn. Chủ lớp xem được tiến độ của mọi thành viên.'
+          : 'Các file trong thư mục 04_Logs. Ứng dụng chỉ ghi vào learner_progress.json và chỉ hiện phần của bạn.'}
       </p>
       <div className="mt-3 space-y-3">
         <ProgressLog view={view} />
-        <LogFile name="Kiểm định chất lượng" filename="qa_audit_log.json">
-          {logs.qa ? (
-            <Rows
-              empty="Chưa có lượt kiểm định nào."
-              rows={[...logs.qa.entries]
-                .sort((a, b) => Date.parse(b.audited_at) - Date.parse(a.audited_at))
-                .slice(0, RECENT)
-                .map((e) => ({
-                  key: e.audit_id,
-                  title: e.target_id,
-                  detail: [formatDateTime(e.audited_at), e.verifier_note].filter(Boolean).join('. '),
-                  value: `${e.total_score}/100`,
-                  badge: decisions[e.decision],
-                }))}
-            />
-          ) : (
-            absent('qa_audit_log.json')
-          )}
-        </LogFile>
-        <LogFile name="Nội dung đã soạn" filename="content_ledger.json">
-          {logs.ledger ? (
-            <Facts
-              facts={[
-                ['Tuần đã soạn', logs.ledger.covered_weeks.join(', ') || 'Chưa có'],
-                ['Bài học', logs.ledger.lessons_index.length],
-                ['Bài tập', logs.ledger.exercises_index.length],
-                ['Cập nhật', formatDateTime(logs.ledger.updated_at)],
-              ]}
-            />
-          ) : (
-            absent('content_ledger.json')
-          )}
-        </LogFile>
-        <LogFile name="Lịch soạn bài của Gemini" filename="pipeline_config.json">
-          {logs.pipeline ? (
-            <>
-              <Facts
-                facts={[
-                  ['Trạng thái', pipelineStatus[logs.pipeline.status]],
-                  ['Cập nhật', formatDateTime(logs.pipeline.updated_at)],
-                ]}
-              />
-              <Rows
-                empty="Chưa có lịch chạy nào."
-                rows={logs.pipeline.scheduled_tasks.map((t) => ({
-                  key: t.task_id,
-                  title: t.name,
-                  detail: [t.cadence, t.days?.map(weekdayLabel).join(', ')].filter(Boolean).join(', '),
-                  value: t.enabled ? 'Đang bật' : 'Đang tắt',
-                }))}
-              />
-            </>
-          ) : (
-            absent('pipeline_config.json')
-          )}
-        </LogFile>
+        {isAllowed && (
+          <>
+            <LogFile name="Kiểm định chất lượng" filename="qa_audit_log.json">
+              {logs.qa ? (
+                <Rows
+                  empty="Chưa có lượt kiểm định nào."
+                  rows={[...logs.qa.entries]
+                    .sort((a, b) => Date.parse(b.audited_at) - Date.parse(a.audited_at))
+                    .slice(0, RECENT)
+                    .map((e) => ({
+                      key: e.audit_id,
+                      title: e.target_id,
+                      detail: [formatDateTime(e.audited_at), e.verifier_note].filter(Boolean).join('. '),
+                      value: `${e.total_score}/100`,
+                      badge: decisions[e.decision],
+                    }))}
+                />
+              ) : (
+                absent('qa_audit_log.json')
+              )}
+            </LogFile>
+            <LogFile name="Nội dung đã soạn" filename="content_ledger.json">
+              {logs.ledger ? (
+                <Facts
+                  facts={[
+                    ['Tuần đã soạn', logs.ledger.covered_weeks.join(', ') || 'Chưa có'],
+                    ['Bài học', logs.ledger.lessons_index.length],
+                    ['Bài tập', logs.ledger.exercises_index.length],
+                    ['Cập nhật', formatDateTime(logs.ledger.updated_at)],
+                  ]}
+                />
+              ) : (
+                absent('content_ledger.json')
+              )}
+            </LogFile>
+            <LogFile name="Lịch soạn bài của Gemini" filename="pipeline_config.json">
+              {logs.pipeline ? (
+                <>
+                  <Facts
+                    facts={[
+                      ['Trạng thái', pipelineStatus[logs.pipeline.status]],
+                      ['Cập nhật', formatDateTime(logs.pipeline.updated_at)],
+                    ]}
+                  />
+                  <Rows
+                    empty="Chưa có lịch chạy nào."
+                    rows={logs.pipeline.scheduled_tasks.map((t) => ({
+                      key: t.task_id,
+                      title: t.name,
+                      detail: [t.cadence, t.days?.map(weekdayLabel).join(', ')].filter(Boolean).join(', '),
+                      value: t.enabled ? 'Đang bật' : 'Đang tắt',
+                    }))}
+                  />
+                </>
+              ) : (
+                absent('pipeline_config.json')
+              )}
+            </LogFile>
+          </>
+        )}
       </div>
     </section>
   )
@@ -145,7 +157,7 @@ function ProgressLog({ view }: { view: ClassroomView }) {
           isSynced
             ? [
                 [
-                  'Đồng bộ với Drive',
+                  classroom.mode === 'cloud' ? 'Đồng bộ với kho online' : 'Đồng bộ với Drive',
                   classroom.progressSyncedAt
                     ? formatDateTime(classroom.progressSyncedAt)
                     : 'Chưa lần nào',

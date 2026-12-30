@@ -16,7 +16,8 @@ export const toClassroomList = (classrooms: Classroom[]): ClassroomList => ({
   schema_version: '1.0.0',
   exported_at: new Date().toISOString(),
   classrooms: classrooms
-    .filter((c) => c.mode !== 'demo')
+    // Those of the online store come with signing in.
+    .filter((c) => c.mode !== 'demo' && c.mode !== 'cloud')
     .map((c) => ({ folder_id: c.id, title: c.title })),
 })
 

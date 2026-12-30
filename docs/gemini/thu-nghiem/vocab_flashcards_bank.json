@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "file_type": "exercise_bank",
+  "project_id": "lop-thu-english",
+  "group_slug": "vocab_flashcards",
+  "group_title": "Từ vựng và cụm từ",
+  "description": "Thẻ ghi nhớ và ghép cặp",
+  "updated_at": "2026-12-29T00:00:00Z",
+  "items": [
+    {
+      "exercise_id": "EX_vocab_flashcards_W01_S01_01",
+      "source_lesson_id": "W01_S01",
+      "week_number": 1,
+      "difficulty_level": 3,
+      "concept_tags": [
+        "polite_requests"
+      ],
+      "created_at": "2026-12-29T00:00:00Z",
+      "block": {
+        "block_id": "fc_01",
+        "block_type": "flashcard_deck",
+        "title": "Mở đầu lời yêu cầu",
+        "cards": [
+          {
+            "id": "c1",
+            "front": "Would you mind + V-ing?",
+            "back": "Bạn có phiền...?",
+            "example": "Would you mind waiting?",
+            "tts_lang": "en-US"
+          },
+          {
+            "id": "c2",
+            "front": "Could you please...?",
+            "back": "Bạn vui lòng... được không?",
+            "example": "Could you please help me?",
+            "tts_lang": "en-US"
+          }
+        ]
+      }
+    },
+    {
+      "exercise_id": "EX_vocab_flashcards_W01_S01_02",
+      "source_lesson_id": "W01_S01",
+      "week_number": 1,
+      "difficulty_level": 3,
+      "concept_tags": [
+        "polite_requests"
+      ],
+      "created_at": "2026-12-29T00:00:00Z",
+      "block": {
+        "block_id": "mt_01",
+        "block_type": "matching",
+        "instruction": "Ghép câu với nghĩa:",
+        "pairs": [
+          {
+            "id": "p1",
+            "left": "Would you mind waiting?",
+            "right": "Bạn có phiền đợi một chút không?"
+          },
+          {
+            "id": "p2",
+            "left": "Could I have the bill?",
+            "right": "Cho tôi xin hóa đơn được không?"
+          }
+        ],
+        "explanation": "Cả hai câu đều là yêu cầu lịch sự."
+      }
+    }
+  ]
+}
