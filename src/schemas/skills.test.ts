@@ -37,6 +37,12 @@ it.each([...copies.slice(1), 'skills/learning-qa-publisher-v2/SKILL.md'])('%s as
   expect(readFileSync(path, 'utf8')).toContain('có `sample_answers`, và mỗi câu mẫu')
 })
 
+it.each([standard, ...copies, 'skills/learning-qa-publisher-v2/SKILL.md'])('%s asks for a blank line before lists', (path) => {
+  const text = readFileSync(path, 'utf8')
+  expect(text).toContain('- **Danh sách:** luôn để một dòng trống (`\\n\\n`)')
+  expect(text).toContain('Mỗi danh sách trong trường hiểu Markdown có một dòng trống')
+})
+
 describe('visual_lab', () => {
   const section = sectionOf('visual_lab', standard)
   const examples = [...section.matchAll(/```json\n([\s\S]+?)```/g)].map(([, json]) => JSON.parse(json!))

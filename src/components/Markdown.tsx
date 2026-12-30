@@ -4,6 +4,7 @@ import ReactMarkdown, { type Components } from 'react-markdown'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
+import { separateLists } from '../lib/markdownLists'
 
 type Plugins = ComponentProps<typeof ReactMarkdown>['rehypePlugins']
 
@@ -37,7 +38,7 @@ export function Markdown({
       rehypePlugins={extraRehype ?? defaultRehype}
       components={components ?? (inline ? inlineComponents : blockComponents)}
     >
-      {children}
+      {inline ? children : separateLists(children)}
     </ReactMarkdown>
   )
   return inline ? (

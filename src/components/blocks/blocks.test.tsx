@@ -275,6 +275,17 @@ describe('visual_lab', () => {
   })
 })
 
+it('shows every vocabulary group as a list, also without a blank line before it', () => {
+  const { container } = show('markdown_math', {
+    markdown: '**Nhóm 1**\n1. **office**\n2. **staff**\n\n**Nhóm 2**\n7. **meeting**\n8. **schedule**',
+  })
+  const lists = [...container.querySelectorAll('ol')]
+  expect(lists.map((list) => [list.start, list.children.length])).toEqual([
+    [1, 2],
+    [7, 2],
+  ])
+})
+
 describe('untrusted content', () => {
   it('shows HTML in Markdown as text', () => {
     const { container } = show('markdown_math')

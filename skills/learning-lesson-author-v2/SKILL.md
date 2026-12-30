@@ -176,6 +176,7 @@ Chọn đúng 1 slot `lesson:{id}` theo thứ tự ưu tiên sau:
 
   Ngoài lệnh LaTeX và code, trong file không được có hai dấu `\` liền nhau.
 - Nhân đôi dấu `\` ở chỗ không phải LaTeX: `\\n`, `\\"`.
+- **Danh sách:** luôn để một dòng trống (`\n\n`) trước danh sách và mỗi mục một dòng, viết là `"**Nhóm 2**\n\n7. **meeting**: cuộc họp\n8. **schedule**: lịch trình"`. Thiếu dòng trống thì danh sách không bắt đầu từ số 1 bị dồn thành một đoạn.
 - Thiếu dấu phẩy giữa `"hint"` và `"explanation"`.
 - Dùng `null` thay vì bỏ trường.
 - Đáp án là số thay vì chuỗi (`"accepted_answers": ["2"]`, `"expected_output": "1"`).
@@ -873,6 +874,7 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 5. Số không nằm trong ngoặc kép; đáp án và `expected_output` là chuỗi?
 6. Mọi giá trị enum đúng từng chữ, `block_type` thuộc 13 loại cho phép và nằm trong `enabled_block_types`?
 7. Mọi dấu `\` của LaTeX đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
+   Mỗi danh sách trong trường hiểu Markdown có một dòng trống (`\n\n`) ở trước, và mỗi mục nằm trên một dòng?
 8. Không có `block_id` hoặc `id` con bị trùng; `correct_ids`, `correct_order`, `{{id}}` đều trỏ tới ID có thật; giữ nguyên mọi ID cũ nếu đang sửa bài?
 9. `expr` của `math_graph` có dấu nhân rõ ràng và đủ slider? `solution_code` của `code_exercise` đã qua mọi test?
    Mỗi `visual_lab` đã tính thử biểu thức, `holds` đúng sự thật, `Range` hợp lệ, và có `hide_conclusion: true` nếu nằm trong `mcq.media_block`?

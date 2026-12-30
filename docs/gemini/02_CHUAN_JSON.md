@@ -89,6 +89,7 @@ Dùng cùng một thẻ cho cùng một khái niệm ở mọi file. App tính �
 
 - Công thức đứng riêng: đặt `$$` trên dòng riêng, viết là `"...\n\n$$\nx^2\n$$\n\n..."`. Viết `$$x^2$$` giữa dòng thì công thức hiện nhỏ trong dòng.
 - Ký hiệu tiền phải viết `\\$` trong JSON: `"Giá \\$5"`. Hai dấu `$` trong một đoạn bị hiểu là công thức.
+- **Danh sách:** luôn để một dòng trống (`\n\n`) trước danh sách và mỗi mục một dòng, viết là `"**Nhóm 2**\n\n7. **meeting**: cuộc họp\n8. **schedule**: lịch trình"`. Thiếu dòng trống thì danh sách không bắt đầu từ số 1 bị dồn thành một đoạn.
 - Thẻ HTML trong Markdown không được dựng, chỉ hiện thành chữ.
 
 ---
@@ -1510,6 +1511,7 @@ Skill phải tự kiểm tra và sửa cho đến khi mọi câu đều đúng. 
 5. Số không nằm trong ngoặc kép; đáp án và `expected_output` là chuỗi?
 6. Mọi giá trị enum đúng từng chữ, `block_type` thuộc danh sách cho phép?
 7. Mọi dấu `\` của LaTeX đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
+   Mỗi danh sách trong trường hiểu Markdown có một dòng trống (`\n\n`) ở trước, và mỗi mục nằm trên một dòng?
 8. Không có ID trùng; `correct_ids`, `correct_order`, `{{id}}` đều trỏ tới ID có thật?
 9. `expr` của đồ thị có dấu nhân rõ ràng và đủ slider? `solution_code` đã qua mọi test?
    Mỗi `visual_lab` đã tính thử biểu thức, `holds` đúng sự thật, `Range` hợp lệ, và có `hide_conclusion: true` nếu nằm trong `mcq.media_block`?
