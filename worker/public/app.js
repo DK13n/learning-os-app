@@ -1,5 +1,3 @@
-import { moveClass } from './oldClass.js'
-
 const $ = (id) => document.getElementById(id)
 
 const ERRORS = {
@@ -58,45 +56,59 @@ function loadPicker() {
   })
 }
 
-/** Opens Google Picker with the view that `viewOf` makes. Returns the chosen IDs. */
-async function openPicker(viewOf, title = '', multiple = false) {
+/** Opens Google Picker with the view that `viewOf` makes. Returns the chosen ID, if any. */
+async function openPicker(viewOf, title) {
   const [{ apiKey, appId }, { accessToken }] = await Promise.all([
     api('GET', '/api/config'),
     api('GET', '/api/drive/picker-token'),
     loadPicker(),
   ])
   const { picker } = window.google
+  const view = viewOf(picker)
+  view.setMode(picker.DocsViewMode.LIST)
   return new Promise((resolve) => {
-    const builder = new picker.PickerBuilder()
-    if (title) builder.setTitle(title)
-    if (multiple) builder.enableFeature(picker.Feature.MULTISELECT_ENABLED)
-    builder
-      .addView(viewOf(new picker.DocsView().setMode(picker.DocsViewMode.LIST)))
+    new picker.PickerBuilder()
+      .setTitle(title)
+      .addView(view)
       .setAppId(appId)
       .setDeveloperKey(apiKey)
       .setOAuthToken(accessToken)
       .setCallback((result) => {
-        if (result.action === picker.Action.PICKED) resolve(result.docs.map((doc) => doc.id))
-        if (result.action === picker.Action.CANCEL) resolve([])
+        if (result.action === picker.Action.PICKED) resolve(result.docs[0].id)
+        if (result.action === picker.Action.CANCEL) resolve(undefined)
       })
       .build()
       .setVisible(true)
   })
 }
 
-const pickNamed = async (name, title) =>
-  (await openPicker((view) => view.setQuery(name), title))[0]
+const pickFolder = () =>
+  openPicker(
+    (picker) => {
+      const view = new picker.DocsView(picker.ViewId.FOLDERS)
+      view.setIncludeFolders(true).setSelectFolderEnabled(true)
+      view.setMimeTypes('application/vnd.google-apps.folder')
+      return view
+    },
+    'Chọn thư mục lớp',
+  )
 
-/** Shows just these files. */
-const pickThese = (ids) =>
-  openPicker((view) => view.setFileIds(ids.join(',')), 'Chọn tất cả các file bên dưới', true)
+/** Shows only what is in the folder: Google lets the app open a file once somebody chose it. */
+const pickPlan = (folderId) =>
+  openPicker((picker) => {
+    const view = new picker.DocsView()
+    view.setParent(folderId)
+    return view
+  }, 'Chọn course_plan.json trong thư mục lớp')
 
 // ------ Classes
 
 let classes = []
 /** The files of each class, by class ID. */
 const slots = new Map()
-/** The plan waiting for confirmation: `{ fileId, modifiedTime }`. */
+/** The folder for a new class: `{ id, name, is_shared, plan_ids }`. */
+let folder
+/** The plan waiting for confirmation: `{ folderId, fileId, modifiedTime }`. */
 let chosen
 
 function driveLink(parent, text, id) {
@@ -154,79 +166,6 @@ function showSlots(card, files) {
     for (const issue of file.errors) line(list, issueText(issue), 'error')
   }
   card.append(list)
-}
-
-// ------ Moving an old class
-
-/** Kept while the list is drawn again, so that a report stays. */
-const panels = new Map()
-
-const RESULTS = {
-  copied: 'đã chép, máy chủ đang kiểm tra',
-  kept: 'lớp mới đã có nội dung, giữ nguyên',
-  waiting: 'file ở lớp mới vừa thay đổi, đang chờ máy chủ đọc. Bấm lại sau vài phút',
-  not_in_plan: 'không có chỗ trong kế hoạch của lớp mới',
-  not_found: 'chưa được chọn',
-  failed: 'không chép được',
-}
-
-function movePanel(item) {
-  if (panels.has(item.class_id)) return panels.get(item.class_id)
-  const panel = document.createElement('details')
-  panel.className = 'slots'
-  panels.set(item.class_id, panel)
-  const summary = document.createElement('summary')
-  summary.textContent = 'Chuyển bài và tiến độ từ lớp cũ'
-  panel.append(summary)
-  line(panel, 'Dùng khi lớp này được lập từ kế hoạch của một lớp cũ có cùng mã lớp. App chỉ đọc file cũ, không sửa và không xóa.')
-  line(panel, 'Bấm nút, chọn file 00_Registry_Index.json của lớp cũ, rồi chọn tất cả các file ở cửa sổ hiện ra sau đó. Làm lại nhiều lần không tạo kết quả trùng.')
-  const report = document.createElement('div')
-  button(panel, 'Chọn file của lớp cũ', async () => {
-    say('Đang mở Google Picker...')
-    const result = await moveClass({ item, api, pickNamed, pickThese, say, ask: (text) => confirm(text) })
-    if (!result) return say('')
-    showReport(report, result)
-    say(result.isComplete ? 'Đã chuyển xong. Xem kết quả ở phần chuyển lớp cũ.' : 'Đã chạy xong, còn mục cần xem lại ở phần chuyển lớp cũ.', result.isComplete ? 'ok' : 'error')
-  }, '')
-  panel.append(report)
-  button(panel, 'Xóa kết quả của người chưa vào lớp', async () => {
-    if (!confirm('Xóa khỏi máy chủ kết quả đã nhập của những người chưa vào lớp? File ở lớp cũ vẫn được giữ.')) return
-    await api('DELETE', `/api/classes/${item.class_id}/import/progress`)
-    report.replaceChildren()
-    say('Đã xóa.')
-  })
-  return panel
-}
-
-function showReport(report, { files, people, notes }) {
-  report.replaceChildren()
-  const copied = files.filter(({ result }) => result === 'copied').length
-  line(report, `Nội dung: đã chép ${copied}/${files.length} file.`)
-  if (copied) line(report, `Máy chủ kiểm tra mỗi phút một file, nên cần khoảng ${copied + 3} phút. Bạn có thể đóng trang.`)
-  for (const { name, result, message } of files) {
-    if (result === 'copied') continue
-    line(report, `${name}: ${message ?? RESULTS[result]}`, ['kept', 'waiting'].includes(result) ? '' : 'error')
-  }
-  for (const note of notes) line(report, note)
-  if (!people.length) return
-  const table = document.createElement('table')
-  const addRow = (cells, tag = 'td') => {
-    const row = table.insertRow()
-    for (const text of cells) {
-      const cell = document.createElement(tag)
-      cell.textContent = text
-      row.append(cell)
-    }
-    return row
-  }
-  addRow(['Học viên', 'Lớp cũ', 'Lớp mới', 'Kết quả'], 'th')
-  const counts = ({ attempts, lessons }) => `${attempts} lượt làm, ${lessons} buổi`
-  for (const { email, before, after, joined, isMatch } of people) {
-    const state = !isMatch ? 'Chưa khớp' : joined ? 'Khớp, đã nhận' : 'Khớp, chờ vào lớp'
-    addRow([email, counts(before), counts(after), state]).className = isMatch ? '' : 'error'
-  }
-  report.append(table)
-  line(report, 'Người đang chờ sẽ nhận lại kết quả khi vào lớp bằng link mời và đúng Gmail ở trên.')
 }
 
 async function loadSlots(id) {
@@ -302,7 +241,6 @@ function showClasses() {
         line(card, 'Kế hoạch khóa vừa sửa có lỗi, lớp vẫn dùng kế hoạch cũ:', 'error')
         for (const issue of item.plan_issues) line(card, issueText(issue), 'error')
       }
-      card.append(movePanel(item))
       if (slots.has(item.class_id)) showSlots(card, slots.get(item.class_id))
       button(card, 'Cập nhật ngay', async () => {
         await api('POST', `/api/classes/${item.class_id}/scan`)
@@ -350,25 +288,48 @@ async function createFiles(id) {
   }
 }
 
-async function choosePlanForClass() {
+const ALREADY_HERE = 'Thư mục này đã có lớp ở danh sách trên. App giữ nguyên lớp và các file.'
+
+async function chooseFolder() {
+  const folderId = await pickFolder()
+  if (!folderId) return
   $('preview').hidden = true
-  const fileId = await pickNamed('course_plan')
-  if (!fileId) return
-  const plan = await api('POST', '/api/classes/preview', { fileId })
+  const found = await api('POST', '/api/classes/folder', { folderId })
+  if (found.existing_class_id) return say(ALREADY_HERE, 'ok')
+  folder = found.folder
+  showFolder()
+  await choosePlan(folder.plan_ids.length === 1 ? folder.plan_ids[0] : undefined)
+}
+
+/** Starts the preview over with what is known about the folder. */
+function showFolder() {
+  chosen = undefined
   const text = $('preview-text')
   text.replaceChildren()
-  chosen = { fileId, modifiedTime: plan.modified_time }
-  $('confirm').hidden = !plan.ok || Boolean(plan.existing_class_id)
+  line(text, `Thư mục lớp: ${folder.name}`, 'ok')
+  if (folder.is_shared) line(text, 'Thư mục này đang được chia sẻ. Gemini có thể dừng lại xin duyệt mỗi lần ghi bài. Nên bỏ chia sẻ trước khi tạo lớp.', 'error')
+  $('confirm').hidden = true
   $('preview').hidden = false
+  return text
+}
+
+/** Only a plan inside the folder counts, which the server checks. */
+async function choosePlan(known) {
+  const fileId = known ?? (await pickPlan(folder.id))
+  if (!fileId) return
+  const text = showFolder()
+  const plan = await api('POST', '/api/classes/preview', { folderId: folder.id, fileId })
   if (!plan.ok) {
     line(text, 'Kế hoạch có lỗi. Nhờ Gemini sửa các chỗ sau rồi chọn lại file:', 'error')
     for (const issue of plan.issues) line(text, issueText(issue), 'error')
     return
   }
+  if (!plan.title) return say(ALREADY_HERE, 'ok')
   line(text, `${plan.title}: ${plan.weeks} tuần, ${plan.lessons} buổi, ${plan.exercise_banks} bộ bài tập.`)
-  line(text, plan.existing_class_id
-    ? 'Bạn đã có lớp dùng kế hoạch này ở danh sách trên.'
-    : `App sẽ tạo thư mục riêng với ${plan.files} file trong Drive của bạn.`)
+  if (plan.existing_class_id) return line(text, 'Bạn đã có lớp dùng mã của kế hoạch này ở danh sách trên.', 'error')
+  line(text, `App sẽ tạo ${plan.files} file mới trong thư mục này, không sửa file đang có.`)
+  chosen = { folderId: folder.id, fileId, modifiedTime: plan.modified_time }
+  $('confirm').hidden = false
 }
 
 async function confirmClass() {
@@ -396,7 +357,8 @@ function onClick(id, busyText, action) {
   })
 }
 
-onClick('choose', 'Đang mở Google Picker...', choosePlanForClass)
+onClick('choose', 'Đang mở Google Picker...', chooseFolder)
+onClick('choose-plan', 'Đang mở Google Picker...', () => choosePlan())
 onClick('confirm', 'Đang tạo lớp. Bạn có thể đóng trang, máy chủ sẽ làm tiếp.', confirmClass)
 onClick('logout', '', async () => {
   await api('POST', '/api/auth/logout')

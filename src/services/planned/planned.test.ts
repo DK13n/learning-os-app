@@ -10,11 +10,12 @@ import { addClassroom, syncClassroom } from '../drive/classroomSync'
 import { updateNotificationConfig } from '../drive/manifestSync'
 import { recordAttempt } from '../drive/progressSync'
 import { listFeedback, listGuidelines, sendFeedback, switchGuideline } from './feedback'
-import { createPlannedClass, findPlannedClasses, previewPlan } from './open'
+import { createPlannedClass, findPlannedClasses, inspectFolder, previewPlan } from './open'
 import { nextTask } from './prompts'
 import { creationOf, fileOf } from './state'
 
 const DOC = 'application/vnd.google-apps.document'
+const FOLDER = 'application/vnd.google-apps.folder'
 const sampleText = (name: string) =>
   readFileSync(new URL(`../../../docs/gemini/thu-nghiem/${name}`, import.meta.url), 'utf8')
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests change files freely
@@ -50,6 +51,7 @@ interface FakeFile {
   name: string
   text: string
   trashed: boolean
+  parents?: string[]
   appProperties?: Record<string, string>
 }
 let google: {
@@ -91,10 +93,23 @@ beforeEach(async () => {
   signInAs('owner')
 })
 
-const addPlan = (change?: Change) =>
-  google.add({ name: 'course_plan.json', mimeType: DOC }, sample('course_plan.json', change)).id
+const addFolder = (extra: object = {}) =>
+  google.add({ name: 'Practical English B1', mimeType: FOLDER, ...extra }, '').id
+/** A course plan in a folder of its own, as Gemini or a person leaves it. */
+const addPlan = (change?: Change, folderId = addFolder()) =>
+  google.add(
+    { name: 'course_plan.json', mimeType: DOC, parents: [folderId] },
+    sample('course_plan.json', change),
+  ).id
+const folderOf = (planId: string) => google.state.files.get(planId)!.parents![0]!
+const free = async (folderId: string) => {
+  const state = await inspectFolder(folderId)
+  if ('existingId' in state) throw new Error('There is a class already')
+  return state.folder
+}
+const preview = async (planId: string) => previewPlan(await free(folderOf(planId)), planId)
 async function newClass(planId = addPlan()) {
-  const { id } = await createPlannedClass(await previewPlan(planId))
+  const id = await createPlannedClass(await preview(planId))
   await syncClassroom(id)
   return id
 }
@@ -131,7 +146,7 @@ it('creates every file of the course plan and nothing on a second sync', async (
 })
 
 it('goes on after an interruption without creating a file twice', async () => {
-  const { id } = await createPlannedClass(await previewPlan(addPlan()))
+  const id = await createPlannedClass(await preview(addPlan()))
   google.state.failOnce = { path: '/upload/', method: 'POST', status: 500, afterCreating: true }
   await expect(syncClassroom(id)).rejects.toThrow()
   expect(creationOf((await get(id)).planned!)).toBeDefined()
@@ -233,15 +248,76 @@ it('opens on another device by the folder, without choosing files', async () => 
   expect(writesOf()).toEqual([])
 })
 
-it('recognizes a course plan that was already used', async () => {
+it('makes the chosen folder the class and leaves the files in it alone', async () => {
+  const planId = addPlan()
+  const folderId = folderOf(planId)
+  const notes = google.add({ name: 'W01_S01_lesson.json', mimeType: DOC, parents: [folderId] }, 'của tôi')
+  const planText = google.state.files.get(planId)!.text
+  expect(await free(folderId)).toMatchObject({ name: 'Practical English B1', planIds: [planId], isShared: false })
+  const id = await newClass(planId)
+  expect(id).toBe(folderId)
+  const map = [...google.state.files.values()].find((file) => file.name === '00_Write_Map.json')!
+  expect(map.parents).toEqual([folderId])
+  expect(google.state.files.get(notes.id)!.text).toBe('của tôi')
+  expect(google.state.files.get(planId)!.text).toBe(planText)
+})
+
+it('opens the class a folder already has, and writes nothing', async () => {
+  const planId = addPlan()
+  const chosen = await preview(planId)
+  const id = await newClass(planId)
+  await write(id, 'plan:1', week())
+  await removeClassroom(id)
+  const before = JSON.stringify([...google.state.files])
+  expect(await inspectFolder(id)).toEqual({ existingId: id })
+  // Chosen before the class was made, such as on another device.
+  expect(await createPlannedClass(chosen)).toBe(id)
+  expect(JSON.stringify([...google.state.files])).toBe(before)
+  await syncClassroom(id)
+  expect(await getCachedFiles(id, 'weekly_plan')).toHaveLength(1)
+})
+
+it('accepts only a course plan from the folder', async () => {
+  const folder = await free(addFolder())
+  await expect(previewPlan(folder, addPlan())).rejects.toMatchObject({ reason: 'plan_outside_folder' })
+})
+
+it('refuses folders that belong to another class', async () => {
+  const online = addFolder({ appProperties: { losClass: 'c1', losSlot: 'folder:' } })
+  await expect(inspectFolder(online)).rejects.toMatchObject({ reason: 'online_class_folder' })
+  const inner = addFolder({ appProperties: { losKind: 'private', losClass: 'c1', losSlot: 'folder:lessons' } })
+  await expect(inspectFolder(inner)).rejects.toMatchObject({ reason: 'inside_class_folder' })
+  const old = addFolder()
+  google.add({ name: '00_Project_Manifest.json', mimeType: DOC, parents: [old] }, '{}')
+  await expect(inspectFolder(old)).rejects.toMatchObject({ reason: 'folder_occupied' })
+  await expect(inspectFolder(addPlan())).rejects.toMatchObject({ reason: 'not_a_folder' })
+  // The folder of another class next to the plan does not matter.
+  const parent = addFolder()
+  google.state.files.get(online)!.parents = [parent]
+  expect(await free(parent)).toBeTruthy()
+})
+
+it('finds a class made from the same plan in another folder', async () => {
   const planId = addPlan()
   const id = await newClass(planId)
-  expect((await previewPlan(planId)).existingId).toBe(id)
+  const other = addFolder()
+  google.state.files.get(planId)!.parents = [other]
+  expect((await preview(planId)).existing).toEqual({ folderId: id, title: 'Practical English B1' })
+})
+
+it('says that a class of the old kind is not supported, and keeps it', async () => {
+  const planId = addPlan()
+  const old = folderOf(planId)
+  await db.classrooms.put({ id: old, mode: 'google', title: 'Cũ', problems: [] } as never)
+  await expect(syncClassroom(old)).rejects.toMatchObject({ reason: 'old_class' })
+  expect((await get(old)).title).toBe('Cũ')
+  // Its folder can become a class of the new kind.
+  expect((await get(await newClass(planId))).planned).toBeTruthy()
 })
 
 it('says what is wrong with a course plan', async () => {
   const planId = addPlan((plan) => (plan.weeks[0].sessions[0].lesson_id = 'L1'))
-  await expect(previewPlan(planId)).rejects.toMatchObject({
+  await expect(preview(planId)).rejects.toMatchObject({
     problem: { issues: [{ path: 'weeks[0].sessions[0].lesson_id' }] },
   })
 })

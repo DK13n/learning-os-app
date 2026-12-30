@@ -21,13 +21,10 @@ function loadPicker(): Promise<void> {
   return loading
 }
 
-type View = google.picker.DocsView
-
 /** Shows Google's own window and returns the chosen IDs, or none if it was closed. */
 async function openPicker(
   title: string,
-  views: (picker: typeof google.picker) => View[],
-  multiple = false,
+  viewOf: (picker: typeof google.picker) => google.picker.DocsView,
 ): Promise<string[]> {
   await loadPicker()
   const { picker } = google
@@ -43,49 +40,29 @@ async function openPicker(
         if (action === picker.Action.PICKED) resolve((docs ?? []).map((doc) => doc.id))
         else if (action === picker.Action.CANCEL || action === picker.Action.ERROR) resolve([])
       })
-    for (const view of views(picker)) builder.addView(view)
-    if (multiple) builder.enableFeature(picker.Feature.MULTISELECT_ENABLED)
-    builder.build().setVisible(true)
+    builder.addView(viewOf(picker)).build().setVisible(true)
   })
 }
 
-/**
- * Shows just these files. Choosing one lets the app read and write it with this account from now
- * on. Returns the IDs that were chosen.
- */
-export const pickFiles = (fileIds: string[]): Promise<string[]> =>
-  openPicker(
-    fileIds.length > 1 ? 'Chọn tất cả các file bên dưới' : 'Chọn file bên dưới',
-    (picker) => [
-      new picker.DocsView().setFileIds(fileIds.join(',')).setMode(picker.DocsViewMode.LIST),
-    ],
-    fileIds.length > 1,
-  )
-
-export const pickFile = async (fileId: string): Promise<boolean> =>
-  (await pickFiles([fileId])).includes(fileId)
-
-/** Lets somebody choose the file a private class is made from. */
-export async function pickCoursePlan(): Promise<string | undefined> {
-  const [id] = await openPicker('Chọn file course_plan.json', (picker) => {
-    const view = new picker.DocsView()
+/** Lets somebody choose the folder of a class. */
+export async function pickClassFolder(): Promise<string | undefined> {
+  const [id] = await openPicker('Chọn thư mục lớp', (picker) => {
+    const view = new picker.DocsView(picker.ViewId.FOLDERS)
+    view.setIncludeFolders(true).setSelectFolderEnabled(true)
     view.setMode(picker.DocsViewMode.LIST)
-    view.setQuery('course_plan')
-    return [view]
+    view.setMimeTypes('application/vnd.google-apps.folder')
+    return view
   })
   return id
 }
 
-/** Lets the learner choose the registry of a private folder, whose files the app cannot list. */
-export async function pickRegistry(folderId: string, filename: string): Promise<string | undefined> {
-  const [id] = await openPicker(`Chọn file ${filename}`, (picker) => {
-    const inFolder = new picker.DocsView()
-    inFolder.setIncludeFolders(true).setMode(picker.DocsViewMode.LIST)
-    inFolder.setParent(folderId)
-    const byName = new picker.DocsView()
-    byName.setMode(picker.DocsViewMode.LIST)
-    byName.setQuery(filename.replace('.json', ''))
-    return [inFolder, byName]
+/** Shows only what is in the folder: Google lets the app open a file once somebody chose it. */
+export async function pickCoursePlan(folderId: string): Promise<string | undefined> {
+  const [id] = await openPicker('Chọn course_plan.json trong thư mục lớp', (picker) => {
+    const view = new picker.DocsView()
+    view.setParent(folderId)
+    view.setMode(picker.DocsViewMode.LIST)
+    return view
   })
   return id
 }

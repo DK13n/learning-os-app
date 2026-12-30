@@ -1,17 +1,17 @@
 import type { FileType, ProjectManifest, RegistryIndex } from '../../schemas'
-import { db, type Classroom, type ConnectionMode, type FileProblem, type LockedFile } from '../cache/db'
+import { db, type Classroom, type FileProblem } from '../cache/db'
 import { adapterFor, type DriveAdapter } from './adapter'
-import { hasGoogleApiKey } from './config'
 import { DriveError, InvalidFileError } from './errors'
 import { parseFolderId } from './folderLink'
-import { hasFullAccess, isSignedIn } from './googleAuth'
-import { canWrite, hasSession, syncLearnerProgress } from './progressSync'
+import { hasSession, syncLearnerProgress } from './progressSync'
 import { readDriveFile } from './readFile'
 
 const CONCURRENCY = 4
-export const REGISTRY_FILENAME = '00_Registry_Index.json'
+const REGISTRY_FILENAME = '00_Registry_Index.json'
 
-interface FileRef extends LockedFile {
+interface FileRef {
+  fileId: string
+  filename: string
   fileType: FileType
   version: string
   week?: number
@@ -80,18 +80,9 @@ const progressRef = (registry: RegistryIndex): FileRef => ({
   version: 'demo',
 })
 
-/** Every file of the class except the registry itself. */
-export const allFiles = (registry: RegistryIndex): LockedFile[] => [
-  ...curriculumRefs(registry),
-  progressRef(registry),
-  ...agentLogRefs(registry),
-]
-
-/** Private folders opened with the shared Client ID, which reaches only files chosen in Picker. */
-const opensChosenFiles = (mode: ConnectionMode) => mode === 'google' && !hasFullAccess()
-
-const isMissing = (error: unknown) =>
-  error instanceof DriveError && ['not_found', 'forbidden'].includes(error.code)
+/** Classes that Gemini listed in 00_Registry_Index.json. A device may still have one. */
+export const isOldClass = ({ mode, planned }: Classroom) =>
+  mode !== 'demo' && mode !== 'cloud' && !planned
 
 const manifestFields = (manifest: ProjectManifest) => ({
   projectId: manifest.project_id,
@@ -111,12 +102,6 @@ async function forEachLimited<T>(items: T[], work: (item: T) => Promise<void>): 
   await Promise.all(Array.from({ length: CONCURRENCY }, worker))
 }
 
-interface DownloadResult {
-  problems: FileProblem[]
-  /** Files Drive hides because the learner has not chosen them yet. */
-  locked: LockedFile[]
-}
-
 /**
  * Downloads the refs whose cached version is missing or different and returns the files that
  * failed. A failed file keeps its old cached copy and is retried on the next sync. Problems that
@@ -126,8 +111,8 @@ async function downloadStale(
   adapter: DriveAdapter,
   classroomId: string,
   refs: FileRef[],
-  { force = false, choosable = false } = {},
-): Promise<DownloadResult> {
+  { force = false } = {},
+): Promise<FileProblem[]> {
   const keys = refs.map((ref): [string, string] => [classroomId, ref.fileId])
   const cached = await db.cachedFiles.bulkGet(keys)
   const jobs = refs
@@ -135,7 +120,6 @@ async function downloadStale(
     .filter((job) => force || job.cached?.version !== job.ref.version)
 
   const problems: FileProblem[] = []
-  const locked: LockedFile[] = []
   await forEachLimited(jobs, async ({ ref, cached }) => {
     const { fileId, fileType, filename, version } = ref
     try {
@@ -143,9 +127,7 @@ async function downloadStale(
       await db.cachedFiles.put({ classroomId, fileId, fileType, version, ...file })
     } catch (error) {
       if (error instanceof InvalidFileError) problems.push(error.problem)
-      else if (choosable && error instanceof DriveError && error.code === 'not_found') {
-        locked.push({ fileId, filename })
-      } else if (
+      else if (
         error instanceof DriveError &&
         ['not_found', 'forbidden', 'http'].includes(error.code)
       ) {
@@ -153,126 +135,50 @@ async function downloadStale(
       } else throw error
     }
   })
-  return { problems, locked }
+  return problems
 }
 
-/** Adds a classroom from a folder link or ID and downloads its first files. */
-export async function addClassroom(link: string, mode?: ConnectionMode): Promise<Classroom> {
-  const id = mode === 'demo' ? link : parseFolderId(link)
-  const existing = await db.classrooms.get(id)
-  if (existing && (!mode || mode === existing.mode)) return syncClassroom(id)
-  if (mode === 'google') return connectSignedIn(id, existing)
-  if (mode) return connect(id, mode, existing)
-  if (isSignedIn() || !hasGoogleApiKey()) {
-    try {
-      return await connectSignedIn(id)
-    } catch (error) {
-      const isUnknown = error instanceof DriveError && error.code === 'private_folder'
-      if (!isUnknown && !isMissing(error)) throw error
-      // Without a registry it may still be a private class that this app made.
-      const { openPlannedClass } = await import('../planned/open')
-      const planned = isSignedIn() ? await openPlannedClass(id) : undefined
-      if (!planned) throw error
-      return syncClassroom(id)
-    }
-  }
-  try {
-    return await connect(id, 'public')
-  } catch (error) {
-    // Without sign-in, Drive reports a private folder as empty or missing.
-    if (isMissing(error)) {
-      throw new DriveError('auth_required', 'This folder is private or does not exist')
-    }
-    throw error
-  }
+/** Opens a private class this app made, from a link to its folder or the ID. */
+export async function addClassroom(link: string): Promise<Classroom> {
+  const { openPlannedClass } = await import('../planned/open')
+  return syncClassroom(await openPlannedClass(parseFolderId(link)))
 }
 
-/**
- * For sessions that cannot open whole folders themselves: reads with the API key if the folder is
- * public, otherwise with the files the learner has chosen. `private_folder` means they have to
- * choose first, see `openPrivateFolder`.
- */
-async function connectLimited(id: string, existing?: Classroom): Promise<Classroom> {
-  for (const mode of hasGoogleApiKey() ? (['public', 'google'] as const) : (['google'] as const)) {
-    try {
-      return await connect(id, mode, existing)
-    } catch (error) {
-      if (!isMissing(error)) throw error
-    }
-  }
-  throw new DriveError('private_folder', 'This folder is private or does not exist')
-}
-
-/**
- * Signing in only helps those who can write progress. Viewers of a public folder use the API key
- * instead, so their classroom keeps syncing after the Google session ends.
- */
-async function connectSignedIn(id: string, existing?: Classroom): Promise<Classroom> {
-  if (!hasFullAccess()) return connectLimited(id, existing)
-  const classroom = await connect(id, 'google', existing)
-  if (!classroom.readOnly || !hasGoogleApiKey()) return classroom
-  try {
-    return await connect(id, 'public', classroom)
-  } catch (error) {
-    if (error instanceof DriveError) return classroom
-    throw error
-  }
-}
-
-export async function connect(
-  id: string,
-  mode: ConnectionMode,
-  existing?: Classroom,
-  knownRegistryId?: string,
-): Promise<Classroom> {
-  const adapter = await adapterFor({ mode })
-  const registryFileId = knownRegistryId ?? (await adapter.findRegistry(id))
-  const registry = await readDriveFile(adapter, {
+async function addDemo(id: string, registryFileId: string): Promise<void> {
+  if (await db.classrooms.get(id)) return void (await syncClassroom(id))
+  const adapter = await adapterFor({ mode: 'demo' })
+  const { data: registry } = await readDriveFile(adapter, {
     fileId: registryFileId,
     fileType: 'registry_index',
     filename: REGISTRY_FILENAME,
   })
-  const manifestRef = curriculumRefs(registry.data)[0]!
-  const manifest = await readDriveFile(adapter, {
-    fileId: manifestRef.fileId,
+  const { data: manifest } = await readDriveFile(adapter, {
+    fileId: registry.manifest_file_id,
     fileType: 'project_manifest',
-    filename: manifestRef.filename,
+    filename: '00_Project_Manifest.json',
   })
-  const progressFileId = registry.data.logs.learner_progress_file_id
-  const classroom: Classroom = {
+  await db.classrooms.put({
     id,
-    mode,
-    readOnly: mode === 'demo' || !isSignedIn() || !(await canWrite(progressFileId)),
-    learnerEmail: existing?.learnerEmail,
-    progressSyncedAt: existing?.progressSyncedAt,
-    ...manifestFields(manifest.data),
+    mode: 'demo',
+    readOnly: true,
+    ...manifestFields(manifest),
     registryFileId,
-    progressFileId,
-    revision: registry.data.revision,
-    addedAt: existing?.addedAt ?? new Date().toISOString(),
+    progressFileId: registry.logs.learner_progress_file_id,
+    revision: registry.revision,
+    addedAt: new Date().toISOString(),
     lastSyncedAt: null,
     problems: [],
-  }
-  await db.transaction('rw', db.classrooms, db.cachedFiles, async () => {
-    await db.classrooms.put(classroom)
-    await db.cachedFiles.put({
-      classroomId: id,
-      fileId: manifestRef.fileId,
-      fileType: 'project_manifest',
-      version: manifestRef.version,
-      ...manifest,
-    })
   })
-  // Read-only progress exists nowhere else, so ask the browser not to evict it.
+  // Its progress exists nowhere else, so ask the browser not to evict it.
   void globalThis.navigator?.storage?.persist?.()
-  return applyRegistry(adapter, classroom, registry, false)
+  await syncClassroom(id)
 }
 
 const running = new Map<string, Promise<Classroom>>()
 
 /**
- * Brings a classroom up to date. When nothing changed this costs one Drive request.
- * `force` downloads everything again and re-checks whether progress can be written.
+ * Brings a classroom up to date. When nothing changed this costs one request.
+ * `force` downloads everything again.
  */
 export function syncClassroom(id: string, { force = false } = {}): Promise<Classroom> {
   const key = `${id}:${force}`
@@ -290,45 +196,26 @@ async function requireClassroom(id: string): Promise<Classroom> {
 }
 
 async function syncOnce(id: string, force: boolean): Promise<Classroom> {
-  let classroom = await requireClassroom(id)
+  const classroom = await requireClassroom(id)
   if (classroom.planned) return (await import('../planned/sync')).syncPlanned(id, force)
+  if (isOldClass(classroom)) {
+    throw new DriveError('not_found', 'Classes with a registry are not supported', 'old_class')
+  }
   const adapter = await adapterFor(classroom)
   const cached = await db.cachedFiles.get([id, classroom.registryFileId])
-  const readRegistry = (fileId: string) =>
-    readDriveFile(adapter, {
-      fileId,
+  let registry
+  try {
+    registry = await readDriveFile(adapter, {
+      fileId: classroom.registryFileId,
       fileType: 'registry_index',
       filename: REGISTRY_FILENAME,
       raw: cached?.raw,
     })
-  let registry
-  try {
-    registry = await readRegistry(classroom.registryFileId)
   } catch (error) {
-    if (error instanceof InvalidFileError) {
-      await db.classrooms.update(id, { problems: [error.problem] })
-      return requireClassroom(id)
-    }
-    if (!(error instanceof DriveError) || error.code !== 'not_found') throw error
-    if (classroom.mode === 'cloud') throw error
-    // Another account, or a classroom added with a Client ID that could open whole folders.
-    if (opensChosenFiles(classroom.mode)) return connectLimited(id, classroom)
-    // The agent may have recreated the file under a new ID.
-    const registryFileId = await adapter.findRegistry(id)
-    await db.cachedFiles.delete([id, classroom.registryFileId])
-    await db.classrooms.update(id, { registryFileId })
-    registry = await readRegistry(registryFileId)
+    if (!(error instanceof InvalidFileError)) throw error
+    await db.classrooms.update(id, { problems: [error.problem] })
+    return requireClassroom(id)
   }
-  const progressFileId = registry.data.logs.learner_progress_file_id
-  // Every member of a class in the online store may save their progress.
-  if (classroom.mode !== 'cloud' && (force || progressFileId !== classroom.progressFileId)) {
-    const isNew = progressFileId !== classroom.progressFileId
-    const readOnly = isSignedIn()
-      ? classroom.mode === 'demo' || !(await canWrite(progressFileId))
-      : isNew || classroom.readOnly
-    await db.classrooms.update(id, { progressFileId, readOnly })
-  }
-  classroom = await requireClassroom(id)
   return applyRegistry(adapter, classroom, registry, force)
 }
 
@@ -358,24 +245,17 @@ async function applyRegistry(
       .map((f): [string, string] => [id, f.fileId]),
   )
 
-  const choosable = opensChosenFiles(classroom.mode)
-  // Lessons of other weeks are left for prefetchWeek unless this device already has them. Where
-  // files must be chosen, all are fetched: only that shows which ones still need permission.
+  // Lessons of other weeks are left for prefetchWeek unless this device already has them.
   const cachedIds = new Set(cached.map((f) => f.fileId))
   const wanted = refs.filter(
     (ref) =>
-      choosable || ref.fileType !== 'lesson' || ref.week === current_week || cachedIds.has(ref.fileId),
+      ref.fileType !== 'lesson' || ref.week === current_week || cachedIds.has(ref.fileId),
   )
-  const { problems, locked } = await downloadStale(adapter, id, wanted, { force, choosable })
-  // Nothing else can become locked while the registry stays the same.
-  const mayLock =
-    force || !classroom.lastSyncedAt || revision !== classroom.revision || classroom.locked?.length
-  if (choosable && mayLock) locked.push(...(await lockedLogs(adapter, classroom, registry.data, cachedIds)))
-
+  const problems = await downloadStale(adapter, id, wanted, { force })
   const hasProgress = cached.some((f) => f.fileId === classroom.progressFileId)
   if (classroom.mode === 'demo') {
     const progress = await downloadStale(adapter, id, [progressRef(registry.data)], { force })
-    problems.push(...progress.problems)
+    problems.push(...progress)
   } else if (!classroom.readOnly && hasSession(classroom) && (force || !hasProgress || revision !== classroom.revision)) {
     try {
       await syncLearnerProgress(id)
@@ -391,38 +271,8 @@ async function applyRegistry(
     revision,
     lastSyncedAt: new Date().toISOString(),
     problems,
-    locked,
   })
   return requireClassroom(id)
-}
-
-/** Logs and the progress file are not part of a normal sync, so their access is checked here. */
-async function lockedLogs(
-  adapter: DriveAdapter,
-  classroom: Classroom,
-  registry: RegistryIndex,
-  cachedIds: Set<string>,
-): Promise<LockedFile[]> {
-  const files: LockedFile[] = agentLogRefs(registry).filter((ref) => !cachedIds.has(ref.fileId))
-  if (classroom.readOnly) files.push(progressRef(registry))
-  return findLocked(adapter, files)
-}
-
-/** Which of these files the app cannot open with this account yet. */
-export async function findLocked(
-  adapter: DriveAdapter,
-  files: LockedFile[],
-): Promise<LockedFile[]> {
-  const locked = new Set<LockedFile>()
-  await forEachLimited(files, async (file) => {
-    try {
-      await adapter.info(file.fileId)
-    } catch (error) {
-      if (!(error instanceof DriveError) || error.code !== 'not_found') throw error
-      locked.add(file)
-    }
-  })
-  return files.filter((file) => locked.has(file)).map(({ fileId, filename }) => ({ fileId, filename }))
 }
 
 /** Downloads all lessons of a week so it can be studied offline. */
@@ -430,10 +280,10 @@ export async function prefetchWeek(classroomId: string, week: number): Promise<v
   const classroom = await requireClassroom(classroomId)
   const registry = await db.cachedFiles.get([classroomId, classroom.registryFileId])
   if (registry?.data.file_type !== 'registry_index') return
-  // Private classrooms get every week with a sync.
-  if (classroom.planned || opensChosenFiles(classroom.mode)) return
+  // A private class gets every week with a sync.
+  if (classroom.planned || isOldClass(classroom)) return
   const refs = curriculumRefs(registry.data).filter((ref) => ref.week === week)
-  const { problems } = await downloadStale(await adapterFor(classroom), classroomId, refs)
+  const problems = await downloadStale(await adapterFor(classroom), classroomId, refs)
   const checked = new Set(refs.map((ref) => ref.filename))
   await db.classrooms
     .where({ id: classroomId })
@@ -446,15 +296,14 @@ export async function prefetchWeek(classroomId: string, week: number): Promise<v
 export async function fetchLogs(classroomId: string): Promise<FileProblem[]> {
   const classroom = await requireClassroom(classroomId)
   // A sync reads these too.
-  if (classroom.planned) return classroom.problems
+  if (classroom.planned || isOldClass(classroom)) return classroom.problems
   const registry = await db.cachedFiles.get([classroomId, classroom.registryFileId])
   if (registry?.data.file_type !== 'registry_index') return []
   const adapter = await adapterFor(classroom)
-  const choosable = opensChosenFiles(classroom.mode)
-  return (await downloadStale(adapter, classroomId, agentLogRefs(registry.data), { choosable })).problems
+  return downloadStale(adapter, classroomId, agentLogRefs(registry.data))
 }
 
 export async function addDemoClassrooms(): Promise<void> {
-  const { demoFolderIds } = await import('./demoAdapter')
-  await Promise.all(demoFolderIds.map((id) => addClassroom(id, 'demo')))
+  const { demoRegistries } = await import('./demoAdapter')
+  await Promise.all([...demoRegistries].map(([id, registryId]) => addDemo(id, registryId)))
 }

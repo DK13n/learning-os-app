@@ -8,11 +8,8 @@ import type { DriveAdapter, DriveFileInfo, DriveText } from './adapter'
 import { DriveError } from './errors'
 import { forgetAccessToken } from './googleAuth'
 
-type Credential = { token: string } | { apiKey: string }
-
 export const API = 'https://www.googleapis.com/drive/v3/files'
 export const UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files'
-const REGISTRY_NAMES = ['00_Registry_Index.json', '00_Registry_Index']
 const MAX_RETRIES = 3
 const TIMEOUT_MS = 30_000
 
@@ -21,24 +18,9 @@ const WRONG_FORMAT_REASONS = ['fileNotExportable', 'fileNotDownloadable']
 
 export class RestDriveAdapter implements DriveAdapter {
   constructor(
-    private readonly credential: () => Credential,
+    private readonly token: () => string,
     private readonly retryDelayMs = 500,
   ) {}
-
-  async findRegistry(folderId: string): Promise<string> {
-    const names = REGISTRY_NAMES.map((name) => `name = '${name}'`).join(' or ')
-    const response = await this.request(API, {
-      q: `'${folderId}' in parents and trashed = false and (${names})`,
-      orderBy: 'modifiedTime desc',
-      fields: 'files(id)',
-      includeItemsFromAllDrives: 'true',
-    })
-    const { files } = (await response.json()) as { files: { id: string }[] }
-    if (!files[0]) {
-      throw new DriveError('not_found', '00_Registry_Index.json was not found in this folder')
-    }
-    return files[0].id
-  }
 
   async read(fileId: string, raw = false): Promise<DriveText> {
     const readAs = async (asRaw: boolean) => {
@@ -59,20 +41,18 @@ export class RestDriveAdapter implements DriveAdapter {
 
   async info(fileId: string): Promise<DriveFileInfo> {
     const response = await this.request(`${API}/${fileId}`, {
-      fields: 'capabilities/canEdit,ownedByMe,modifiedTime,parents',
+      fields: 'capabilities/canEdit,ownedByMe,modifiedTime',
     })
     const file = (await response.json()) as {
       capabilities?: { canEdit?: boolean }
       ownedByMe?: boolean
       modifiedTime?: string
-      parents?: string[]
     }
     return {
       canEdit: file.capabilities?.canEdit === true,
       // Absent for files in shared drives.
       ownedByMe: file.ownedByMe === true,
       modifiedTime: file.modifiedTime ?? '',
-      parents: file.parents,
     }
   }
 
@@ -98,12 +78,9 @@ export class RestDriveAdapter implements DriveAdapter {
     params: Record<string, string>,
     init: { method?: string; headers?: Record<string, string>; body?: string } = {},
   ): Promise<Response> {
-    const credential = this.credential()
     const url = new URL(base)
     url.search = new URLSearchParams({ ...params, supportsAllDrives: 'true' }).toString()
-    const headers = { ...init.headers }
-    if ('token' in credential) headers.Authorization = `Bearer ${credential.token}`
-    else url.searchParams.set('key', credential.apiKey)
+    const headers = { ...init.headers, Authorization: `Bearer ${this.token()}` }
 
     for (let attempt = 0; ; attempt++) {
       let response: Response

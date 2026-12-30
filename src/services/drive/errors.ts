@@ -9,7 +9,6 @@ export type DriveErrorCode =
   | 'invalid_folder_link'
   | 'network'
   | 'not_found'
-  | 'private_folder'
   | 'rate_limited'
 
 export class DriveError extends Error {

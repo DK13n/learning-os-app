@@ -14,6 +14,7 @@ import {
   createClass,
   deleteClass,
   listClasses,
+  inspectFolder,
   previewClass,
 } from './classes'
 import type { Env } from './env'
@@ -27,13 +28,6 @@ import {
 import { GoogleError } from './google'
 import { ApiError, json, rawJson } from './http'
 import { getContent, getRegistry } from './learn'
-import {
-  copyOldFile,
-  forgetImported,
-  importProgress,
-  listImported,
-  readOldFile,
-} from './import'
 import {
   createInvite,
   join,
@@ -103,7 +97,9 @@ async function route(request: Request, env: Env): Promise<Response> {
       })
     }
     case 'POST /api/classes/preview':
-      return json(await previewClass(env, user, (await readBody(request)).fileId))
+      return json(await previewClass(env, user, await readBody(request)))
+    case 'POST /api/classes/folder':
+      return json(await inspectFolder(env, user, (await readBody(request)).folderId))
     case 'POST /api/classes':
       return json(await classSummary(env, await createClass(env, user, await readBody(request))), 201)
     case 'DELETE /api/drive/connect':
@@ -177,17 +173,6 @@ async function classRoute(
       return json(await getSettings(env, classId, user))
     case 'PATCH ':
       await saveSettings(env, classId, await readBody(request))
-      return done()
-    case 'POST import/read':
-      return readOldFile(env, user, (await readBody(request)).file_id)
-    case 'POST import/file':
-      return json(await copyOldFile(env, classId, user, await readBody(request)))
-    case 'POST import/progress':
-      return json(await importProgress(env, classId, await readBody(request)))
-    case 'GET import/progress':
-      return json(await listImported(env, classId))
-    case 'DELETE import/progress':
-      await forgetImported(env, classId)
       return done()
     case 'GET guidelines':
       return json(await listGuidelines(env, classId))

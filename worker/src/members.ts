@@ -2,7 +2,6 @@ import { isInviteCode, type User } from './account'
 import { randomToken, sha256 } from './crypto'
 import type { Env } from './env'
 import { ApiError } from './http'
-import { claimImported } from './import'
 
 const MAX_MEMBERS = 100
 
@@ -54,8 +53,6 @@ export async function join(env: Env, user: User, code: unknown) {
          LEFT JOIN members m ON m.class_id = i.class_id AND m.user_id = ?2
        WHERE i.code_hash = ?1`,
     ).bind(hash, user.user_id),
-    // What they did in an old class that was moved here.
-    ...claimImported(env, hash, '(SELECT class_id FROM invites WHERE code_hash = ?1)'),
   ])
   const row = joined!.results[0] as { class_id: string; role: string | null } | undefined
   if (!row) throw noInvite()
@@ -97,13 +94,7 @@ export async function setNotify(env: Env, classId: string, userId: string, notif
 
 /** Deletes what they did in the class too. The files in Drive follow at the next runs. */
 export async function removeMember(env: Env, classId: string, userId: string): Promise<void> {
-  const [, removed] = await env.DB.batch([
-    // Nor may an old class bring it back when they join again.
-    env.DB.prepare(
-      `DELETE FROM imported_progress WHERE class_id = ?1 AND email = (
-         SELECT u.email FROM members m JOIN users u USING (user_id)
-         WHERE m.class_id = ?1 AND m.user_id = ?2 AND m.role = 'learner')`,
-    ).bind(classId, userId),
+  const [removed] = await env.DB.batch([
     env.DB.prepare(
       `DELETE FROM members WHERE class_id = ? AND user_id = ? AND role = 'learner'`,
     ).bind(classId, userId),

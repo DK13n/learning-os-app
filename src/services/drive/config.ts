@@ -16,8 +16,6 @@ export function setGoogleClientIdOverride(id: string): void {
   else localStorage.removeItem(CLIENT_ID_KEY)
 }
 
-export const hasGoogleApiKey = () => Boolean(import.meta.env.VITE_GOOGLE_API_KEY)
-
 export function getGoogleApiKey(): string {
   const key = import.meta.env.VITE_GOOGLE_API_KEY
   if (!key) throw new DriveError('config_missing', 'VITE_GOOGLE_API_KEY is not set')

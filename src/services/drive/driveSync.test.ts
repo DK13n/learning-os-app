@@ -7,11 +7,11 @@ import type {
   ProjectManifest,
   RegistryIndex,
 } from '../../schemas'
-import { cacheBytes, clearCachedContent, db, getCachedFiles, removeClassroom } from '../cache/db'
-import { addClassroom, addDemoClassrooms, fetchLogs, prefetchWeek, syncClassroom } from './classroomSync'
+import { clearCachedContent, db, getCachedFiles, removeClassroom } from '../cache/db'
+import { addDemoClassrooms, syncClassroom } from './classroomSync'
 import { getGoogleClientId, setGoogleClientIdOverride } from './config'
 import { parseFolderId } from './folderLink'
-import { forgetAccessToken, getAccountEmail, getAuthState, isSignedIn, signIn, signOut } from './googleAuth'
+import { getAccountEmail, getAuthState, isSignedIn, signIn, signOut } from './googleAuth'
 import {
   flushAllProgress,
   syncLearnerProgress,
@@ -20,14 +20,10 @@ import {
   registerLearner,
   scheduleFlush,
 } from './progressSync'
-import { allowNewFiles, linkManifest, linkProgress, openPrivateFolder } from './linkFiles'
 import { openNotificationSettings, updateNotificationConfig } from './manifestSync'
-import { pickFile, pickFiles, pickRegistry } from './picker'
 import { learnerView } from './progressMerge'
 import { parseDriveJson } from './readFile'
 import { RestDriveAdapter } from './restAdapter'
-
-vi.mock('./picker', () => ({ pickFile: vi.fn(), pickFiles: vi.fn(), pickRegistry: vi.fn() }))
 
 const FOLDER = 'folder_id_0123456789abcdef'
 const PROGRESS = 'DEMO_PROGRESS_EN'
@@ -38,17 +34,11 @@ const ME = 'learner@example.com'
 /** In-memory Google Drive behind `fetch`, holding the English fixture classroom. */
 class FakeDrive {
   files = new Map<string, string>()
-  registryId = 'REGISTRY'
-  raw = false
   canEdit = true
   ownedByMe = true
   account = { email: 'Learner@Example.com', name: 'Lan' }
-  parents?: string[]
   private changes = 0
-  isPublic = false
   offline = false
-  /** What a `drive.file` session may open: the files chosen in Google Picker. */
-  picked = new Set<string>()
   requests: { method: string; url: URL; headers: Record<string, string> }[] = []
   /** Lets a test answer a request itself. */
   intercept: (url: URL, method: string) => Response | undefined = () => undefined
@@ -99,13 +89,9 @@ class FakeDrive {
     this.requests.push({ method, url, headers })
     const special = this.intercept(url, method)
     if (special) return special
-    if (!headers.Authorization && !this.isPublic) return fail(404, 'notFound')
-    if (!headers.Authorization && method !== 'GET') return fail(401, 'required')
+    if (!headers.Authorization) return fail(404, 'notFound')
 
     const [, id = '', action] = url.pathname.split('/files')[1]!.split('/')
-    const limited = headers.Authorization === 'Bearer FILE'
-    if (!id) return Response.json({ files: limited ? [] : [{ id: this.registryId }] })
-    if (limited && !this.picked.has(id)) return fail(404, 'notFound')
     const text = this.files.get(id)
     if (text === undefined) return fail(404, 'notFound')
     if (method === 'PATCH') {
@@ -114,15 +100,12 @@ class FakeDrive {
       this.changes++
       return Response.json({ id })
     }
-    if (action === 'export') return this.raw ? fail(403, 'fileNotExportable') : new Response(text)
-    if (url.searchParams.get('alt') === 'media') {
-      return this.raw ? new Response(text) : fail(403, 'fileNotDownloadable')
-    }
+    if (action === 'export') return new Response(text)
+    if (url.searchParams.get('alt') === 'media') return fail(403, 'fileNotDownloadable')
     return Response.json({
       capabilities: { canEdit: this.canEdit },
       ownedByMe: this.ownedByMe,
       modifiedTime: String(this.changes),
-      parents: this.parents,
     })
   }
 }
@@ -153,14 +136,14 @@ const memoryStorage = () => {
 }
 
 function stubGoogle(granted = true) {
-  type Config = { scope: string; callback: (r: unknown) => void }
+  type Config = { callback: (r: unknown) => void }
   vi.stubGlobal('google', {
     accounts: {
       oauth2: {
-        initTokenClient: ({ scope, callback }: Config) => ({
+        initTokenClient: ({ callback }: Config) => ({
           requestAccessToken: () =>
             callback({
-              access_token: scope.split(' ')[0]!.endsWith('/drive') ? 'TOKEN' : 'FILE',
+              access_token: 'TOKEN',
               expires_in: '3600',
             }),
         }),
@@ -178,13 +161,37 @@ beforeEach(async () => {
   vi.stubGlobal('localStorage', memoryStorage())
   vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'env-client')
   vi.stubEnv('VITE_GOOGLE_API_KEY', '')
-  // Most tests use a learner's own Client ID, which can open private folders.
-  setGoogleClientIdOverride('own-client')
   stubGoogle()
   drive = new FakeDrive()
   vi.stubGlobal('fetch', drive.fetch)
   await Promise.all(db.tables.map((table) => table.clear()))
 })
+
+/** A class of the owner on this device, whose files are already in Drive. */
+async function openClass(): Promise<void> {
+  const files = [
+    ['registry', 'registry_index', drive.json<RegistryIndex>('REGISTRY')],
+    [MANIFEST, 'project_manifest', drive.json<ProjectManifest>(MANIFEST)],
+  ] as const
+  await db.classrooms.put({
+    id: FOLDER,
+    mode: 'google',
+    readOnly: !drive.canEdit,
+    projectId: files[1][2].project_id,
+    title: files[1][2].title,
+    subjectDomain: 'language',
+    registryFileId: 'registry',
+    progressFileId: PROGRESS,
+    revision: 1,
+    addedAt: '2026-01-01',
+    lastSyncedAt: null,
+    problems: [],
+  })
+  for (const [fileId, fileType, data] of files) {
+    await db.cachedFiles.put({ classroomId: FOLDER, fileId, fileType, data, version: '', raw: false, bytes: 0 })
+  }
+  await syncLearnerProgress(FOLDER)
+}
 
 describe('parseFolderId', () => {
   it.each([
@@ -245,13 +252,13 @@ describe('sign-in', () => {
   it('forgets the token when Drive rejects it', async () => {
     await signIn()
     drive.intercept = () => fail(401, 'authError')
-    await expect(addClassroom(FOLDER)).rejects.toMatchObject({ code: 'auth_required' })
+    await expect(openClass()).rejects.toMatchObject({ code: 'auth_required' })
     expect(getAuthState()).toBe('expired')
   })
 })
 
 describe('REST adapter', () => {
-  const adapter = new RestDriveAdapter(() => ({ token: 'T' }), 1)
+  const adapter = new RestDriveAdapter(() => 'T', 1)
 
   it('retries rate limits and then succeeds', async () => {
     let failures = 2
@@ -270,93 +277,8 @@ describe('REST adapter', () => {
 describe('signed-in classroom', () => {
   beforeEach(signIn)
 
-  it('adds the classroom with all current files', async () => {
-    const classroom = await addClassroom(`https://drive.google.com/drive/folders/${FOLDER}`)
-    expect(classroom).toMatchObject({
-      id: FOLDER,
-      mode: 'google',
-      readOnly: false,
-      title: 'Practical English B1',
-      problems: [],
-    })
-    expect(await db.cachedFiles.count()).toBe(7)
-    expect(await cacheBytes(FOLDER)).toBeGreaterThan(10_000)
-    expect(drive.requests[0]!.headers.Authorization).toBe('Bearer TOKEN')
-  })
-
-  it('needs one request when nothing changed', async () => {
-    await addClassroom(FOLDER)
-    expect(await drive.during(() => syncClassroom(FOLDER))).toEqual(['GET /REGISTRY/export'])
-  })
-
-  it('needs one request for raw .json files too', async () => {
-    drive.raw = true
-    await addClassroom(FOLDER)
-    expect(await drive.during(() => syncClassroom(FOLDER))).toEqual(['GET /REGISTRY'])
-  })
-
-  it('downloads only changed files after a new revision', async () => {
-    await addClassroom(FOLDER)
-    drive.edit<RegistryIndex>('REGISTRY', (r) => {
-      r.revision++
-      r.weeks[0]!.lessons[0]!.updated_at = '2027-01-01T00:00:00Z'
-      r.exercise_banks.pop()
-    })
-    drive.edit<{ title: string }>(LESSON, (l) => (l.title = 'New title'))
-    const requests = await drive.during(() => syncClassroom(FOLDER))
-    // The manifest has no timestamp in the registry, so it follows the revision.
-    expect(requests.sort()).toEqual([
-      'GET /DEMO_MANIFEST_EN/export',
-      `GET /${PROGRESS}`,
-      `GET /${PROGRESS}/export`,
-      `GET /${LESSON}/export`,
-      'GET /REGISTRY/export',
-    ].sort())
-    expect((await getCachedFiles(FOLDER, 'lesson'))[0]!.title).toBe('New title')
-    expect(await getCachedFiles(FOLDER, 'exercise_bank')).toHaveLength(1)
-  })
-
-  it('leaves other weeks for prefetchWeek', async () => {
-    drive.edit<RegistryIndex>('REGISTRY', (r) => (r.current_week = 2))
-    await addClassroom(FOLDER)
-    expect(await getCachedFiles(FOLDER, 'lesson')).toHaveLength(0)
-    await prefetchWeek(FOLDER, 1)
-    expect(await getCachedFiles(FOLDER, 'lesson')).toHaveLength(1)
-    expect(await drive.during(() => prefetchWeek(FOLDER, 1))).toEqual([])
-  })
-
-  it('reports a malformed file, keeps the old copy and retries it', async () => {
-    await addClassroom(FOLDER)
-    const good = drive.files.get(LESSON)!
-    drive.edit<{ sections: unknown }>(LESSON, (l) => (l.sections = []))
-    const broken = await syncClassroom(FOLDER, { force: true })
-    expect(broken.problems).toMatchObject([
-      { filename: 'W01_S01_lesson.json', issues: [{ path: 'sections' }] },
-    ])
-    expect(await getCachedFiles(FOLDER, 'lesson')).toHaveLength(1)
-
-    drive.files.set(LESSON, good)
-    expect((await syncClassroom(FOLDER, { force: true })).problems).toEqual([])
-  })
-
-  it('finds a registry that was recreated under a new ID', async () => {
-    await addClassroom(FOLDER)
-    drive.files.set('REGISTRY_2', drive.files.get('REGISTRY')!)
-    drive.files.delete('REGISTRY')
-    drive.registryId = 'REGISTRY_2'
-    expect((await syncClassroom(FOLDER)).registryFileId).toBe('REGISTRY_2')
-    expect(await getCachedFiles(FOLDER, 'registry_index')).toHaveLength(1)
-  })
-
-  it('keeps cached content when offline', async () => {
-    await addClassroom(FOLDER)
-    drive.offline = true
-    await expect(syncClassroom(FOLDER)).rejects.toMatchObject({ code: 'network' })
-    expect(await db.cachedFiles.count()).toBe(7)
-  })
-
   it('merges queued attempts with changes made on another device', async () => {
-    await addClassroom(FOLDER)
+    await openClass()
     drive.offline = true
     await recordAttempt(FOLDER, attempt('mine', 0))
     await flushAllProgress()
@@ -379,26 +301,15 @@ describe('signed-in classroom', () => {
     expect(await getProgress(FOLDER)).toEqual(saved)
   })
 
-  it('fetches the agent logs only on request and once per revision', async () => {
-    await addClassroom(FOLDER)
-    const requested = await drive.during(() => fetchLogs(FOLDER))
-    expect(requested).toHaveLength(3)
-    // The fake folder has no pipeline_config.json: the others still arrive.
-    expect(await getCachedFiles(FOLDER, 'qa_audit_log')).toHaveLength(1)
-    await syncClassroom(FOLDER)
-    expect(await drive.during(() => fetchLogs(FOLDER))).toEqual(['GET /DEMO_PIPE_EN/export'])
-    expect((await db.classrooms.get(FOLDER))!.problems).toEqual([])
-  })
-
   it('records when progress was last exchanged with Drive', async () => {
-    await addClassroom(FOLDER)
+    await openClass()
     await db.classrooms.update(FOLDER, { progressSyncedAt: undefined })
     await syncLearnerProgress(FOLDER)
     expect((await db.classrooms.get(FOLDER))!.progressSyncedAt).toBeTruthy()
   })
 
   it('uploads a run of answers once', async () => {
-    await addClassroom(FOLDER)
+    await openClass()
     drive.requests = []
     for (const id of ['a', 'b', 'c']) {
       await recordAttempt(FOLDER, attempt(id))
@@ -410,9 +321,9 @@ describe('signed-in classroom', () => {
   })
 
   it('writes to the progress file only', async () => {
-    await addClassroom(FOLDER)
+    await openClass()
     await recordAttempt(FOLDER, attempt('a'))
-    await syncClassroom(FOLDER, { force: true })
+    await syncLearnerProgress(FOLDER)
     const writes = drive.requests.filter((r) => r.method !== 'GET')
     // One for joining the class, one for the attempt.
     expect(writes.map((r) => r.url.pathname)).toEqual(
@@ -422,12 +333,11 @@ describe('signed-in classroom', () => {
   })
 
   it('never overwrites a progress ID that points at another file', async () => {
-    drive.edit<RegistryIndex>('REGISTRY', (r) => (r.logs.learner_progress_file_id = LESSON))
+    await openClass()
+    await db.classrooms.update(FOLDER, { progressFileId: LESSON })
     const before = drive.files.get(LESSON)
-    const classroom = await addClassroom(FOLDER)
     await recordAttempt(FOLDER, attempt('a'))
     await expect(syncLearnerProgress(FOLDER)).rejects.toThrow('learner_progress.json is not valid')
-    expect(classroom.problems[0]!.issues[0]!.path).toBe('file_type')
     expect(drive.files.get(LESSON)).toBe(before)
     expect(await db.pendingProgressOps.count()).toBe(1)
   })
@@ -452,13 +362,13 @@ describe('learners sharing a classroom', () => {
   it('registers whoever opens the classroom, under a normalized email', async () => {
     makeLegacy()
     await signIn()
-    await addClassroom(FOLDER)
+    await openClass()
     expect(learner(ME)).toMatchObject({ name: 'Lan', notify: true, role: 'owner' })
   })
 
   it('registers once, then only refreshes a stale record', async () => {
     await signIn()
-    await addClassroom(FOLDER)
+    await openClass()
     expect(await drive.during(() => registerLearner(FOLDER))).toEqual([])
     vi.useFakeTimers({ now: Date.now() + 2 * 3_600_000, toFake: ['Date'] })
     try {
@@ -475,12 +385,12 @@ describe('learners sharing a classroom', () => {
   it('keeps both learners when they write one after the other', async () => {
     makeLegacy()
     await signInAs('an@example.com', 'An')
-    await addClassroom(FOLDER)
+    await openClass()
     await syncLearnerProgress(FOLDER, [{ kind: 'attempt', attempt: attempt('an-1') }])
     await newDevice()
     drive.ownedByMe = false
     await signInAs('binh@example.com', 'Bình')
-    await addClassroom(FOLDER)
+    await openClass()
     await syncLearnerProgress(FOLDER, [{ kind: 'attempt', attempt: attempt('binh-1', 0) }])
 
     expect(saved().registered_learners!.map((l) => [l.email, l.role])).toEqual([
@@ -505,7 +415,7 @@ describe('learners sharing a classroom', () => {
 
   it('merges again when somebody writes between reading and writing', async () => {
     await signIn()
-    await addClassroom(FOLDER)
+    await openClass()
     let interrupted = false
     drive.intercept = (url) => {
       if (url.pathname.endsWith('/export') && url.pathname.includes(PROGRESS) && !interrupted) {
@@ -523,7 +433,7 @@ describe('learners sharing a classroom', () => {
 
   it('keeps changes queued when the conflicts do not stop', async () => {
     await signIn()
-    await addClassroom(FOLDER)
+    await openClass()
     drive.intercept = (url) => {
       if (url.pathname.endsWith('/export')) drive.edit(PROGRESS, () => undefined)
       return undefined
@@ -535,7 +445,7 @@ describe('learners sharing a classroom', () => {
 
   it('keeps notify off through later syncs, sign-ins and devices', async () => {
     await signIn()
-    await addClassroom(FOLDER)
+    await openClass()
     await syncLearnerProgress(FOLDER, [{ kind: 'learner', learner: { email: ME, notify: false } }])
     expect(learner(ME)).toMatchObject({ notify: false, name: 'Lan' })
     await syncLearnerProgress(FOLDER, [{ kind: 'attempt', attempt: attempt('a') }])
@@ -544,13 +454,13 @@ describe('learners sharing a classroom', () => {
       p.registered_learners!.find((l) => l.email === ME)!.last_active_at = '2020-01-01T00:00:00Z'
     })
     await signInAs(ME, 'New name')
-    await addClassroom(FOLDER)
+    await openClass()
     expect(learner(ME)).toMatchObject({ notify: false, name: 'New name' })
   })
 
   it('stores a switch made offline and sends it later', async () => {
     await signIn()
-    await addClassroom(FOLDER)
+    await openClass()
     drive.offline = true
     const off = syncLearnerProgress(FOLDER, [{ kind: 'learner', learner: { email: ME, notify: false } }])
     await expect(off).rejects.toMatchObject({ code: 'network' })
@@ -563,7 +473,7 @@ describe('learners sharing a classroom', () => {
 
   it('changes only the notification settings of the manifest', async () => {
     await signIn()
-    await addClassroom(FOLDER)
+    await openClass()
     expect(await openNotificationSettings(FOLDER)).toBe(true)
     // Written by an agent after this device cached the file.
     drive.edit<ProjectManifest>(MANIFEST, (m) => (m.title = 'Renamed'))
@@ -585,7 +495,7 @@ describe('read-only classroom', () => {
 
   it('gives a Viewer their own empty progress and never writes', async () => {
     drive.canEdit = false
-    expect((await addClassroom(FOLDER)).readOnly).toBe(true)
+    await openClass()
     await recordAttempt(FOLDER, attempt('a'))
     expect(await drive.during(() => syncLearnerProgress(FOLDER))).toEqual([])
     const { summary } = await getProgress(FOLDER)
@@ -593,7 +503,7 @@ describe('read-only classroom', () => {
   })
 
   it('switches on a denied write, then uploads once access is granted', async () => {
-    await addClassroom(FOLDER)
+    await openClass()
     await recordAttempt(FOLDER, attempt('a'))
     drive.canEdit = false
     expect(await syncLearnerProgress(FOLDER)).toBe('local_only')
@@ -601,278 +511,18 @@ describe('read-only classroom', () => {
     expect((await getProgress(FOLDER)).summary.total_exercises_attempted).toBe(2)
 
     drive.canEdit = true
-    expect((await syncClassroom(FOLDER, { force: true })).readOnly).toBe(false)
+    // As a forced sync does once the file is writable.
+    await db.classrooms.update(FOLDER, { readOnly: false })
+    expect(await syncLearnerProgress(FOLDER)).toBe('synced')
     expect(drive.json<LearnerProgress>(PROGRESS).exercise_attempts).toHaveLength(2)
   })
 
   it('does not switch on a 403 unrelated to file permissions', async () => {
-    await addClassroom(FOLDER)
+    await openClass()
     await recordAttempt(FOLDER, attempt('a'))
     drive.intercept = (_, method) => (method === 'PATCH' ? fail(403, 'accessNotConfigured') : undefined)
     await expect(syncLearnerProgress(FOLDER)).rejects.toMatchObject({ code: 'forbidden' })
     expect(await db.classrooms.get(FOLDER)).toMatchObject({ readOnly: false })
-  })
-})
-
-describe('public folder', () => {
-  beforeEach(() => vi.stubEnv('VITE_GOOGLE_API_KEY', 'KEY'))
-
-  it('works without sign-in and never touches the owner progress file', async () => {
-    drive.isPublic = true
-    const classroom = await addClassroom(FOLDER)
-    expect(classroom).toMatchObject({ mode: 'public', readOnly: true, problems: [] })
-    expect(drive.requests.every((r) => r.url.searchParams.get('key') === 'KEY')).toBe(true)
-    expect(drive.requests.some((r) => r.url.pathname.includes(PROGRESS))).toBe(false)
-    expect((await getProgress(FOLDER)).summary.total_sessions_completed).toBe(0)
-  })
-
-  it('stays independent of sign-in for viewers', async () => {
-    drive.isPublic = true
-    drive.canEdit = false
-    await signIn()
-    expect((await addClassroom(FOLDER)).mode).toBe('public')
-  })
-
-  it('uploads local progress once an editor connects Google', async () => {
-    drive.isPublic = true
-    await addClassroom(FOLDER)
-    await recordAttempt(FOLDER, attempt('a'))
-    await signIn()
-    const upgraded = await addClassroom(FOLDER, 'google')
-    expect(upgraded).toMatchObject({ mode: 'google', readOnly: false })
-    expect(drive.json<LearnerProgress>(PROGRESS).exercise_attempts).toHaveLength(2)
-    expect(await db.pendingProgressOps.count()).toBe(0)
-  })
-
-  it('asks for sign-in when the folder is private', async () => {
-    await expect(addClassroom(FOLDER)).rejects.toMatchObject({ code: 'auth_required' })
-    expect(await db.classrooms.count()).toBe(0)
-  })
-})
-
-describe('shared Client ID, which reaches only chosen files', () => {
-  const recorded = () => drive.json<LearnerProgress>(PROGRESS).exercise_attempts.map((a) => a.attempt_id)
-  const choose = () =>
-    vi.mocked(pickFile).mockImplementation((id) => {
-      drive.picked.add(id)
-      return Promise.resolve(true)
-    })
-
-  beforeEach(() => {
-    vi.stubEnv('VITE_GOOGLE_API_KEY', 'KEY')
-    setGoogleClientIdOverride('')
-    drive.isPublic = true
-    vi.mocked(pickFile).mockReset().mockResolvedValue(false)
-  })
-
-  it('never asks for the whole Drive', async () => {
-    const init = vi.spyOn(google.accounts.oauth2, 'initTokenClient')
-    await signIn()
-    const scopes = init.mock.calls[0]![0].scope.split(' ')
-    expect(scopes).toContain('https://www.googleapis.com/auth/drive.file')
-    expect(scopes).not.toContain('https://www.googleapis.com/auth/drive')
-  })
-
-  it('reads with the key and writes with the account once the file is chosen', async () => {
-    await signIn()
-    expect(await addClassroom(FOLDER)).toMatchObject({ mode: 'public', readOnly: true })
-    await recordAttempt(FOLDER, attempt('early'))
-    choose()
-    expect(await linkProgress(FOLDER)).toBe(true)
-    expect(recorded()).toContain('early')
-    expect(await db.classrooms.get(FOLDER)).toMatchObject({ mode: 'public', readOnly: false, learnerEmail: ME })
-
-    drive.requests = []
-    await recordAttempt(FOLDER, attempt('later'))
-    await syncClassroom(FOLDER, { force: true })
-    expect(recorded()).toContain('later')
-    for (const { url, headers } of drive.requests) {
-      expect(Boolean(headers.Authorization)).toBe(url.pathname.includes(PROGRESS))
-    }
-  })
-
-  it('does not ask again on another device', async () => {
-    drive.picked.add(PROGRESS)
-    await signIn()
-    expect((await addClassroom(FOLDER)).readOnly).toBe(false)
-    expect(pickFile).not.toHaveBeenCalled()
-  })
-
-  it('keeps progress here when the window is closed or the file is view-only', async () => {
-    await signIn()
-    await addClassroom(FOLDER)
-    await recordAttempt(FOLDER, attempt('a'))
-    await expect(linkProgress(FOLDER)).rejects.toMatchObject({ reason: 'file_not_picked' })
-    choose()
-    drive.canEdit = false
-    expect(await linkProgress(FOLDER)).toBe(false)
-    expect(await db.classrooms.get(FOLDER)).toMatchObject({ readOnly: true })
-    expect(await db.pendingProgressOps.count()).toBe(1)
-  })
-
-  it('keeps reading lessons after the session expired, and the link too', async () => {
-    drive.picked.add(PROGRESS)
-    await signIn()
-    await addClassroom(FOLDER)
-    forgetAccessToken()
-    await recordAttempt(FOLDER, attempt('a'))
-    const synced = await syncClassroom(FOLDER, { force: true })
-    expect(synced).toMatchObject({ readOnly: false, problems: [] })
-    expect(await db.pendingProgressOps.count()).toBe(1)
-    await signIn()
-    await flushAllProgress()
-    expect(recorded()).toContain('a')
-  })
-
-  it('goes back to this device when another account has not linked the file', async () => {
-    drive.picked.add(PROGRESS)
-    await signIn()
-    await addClassroom(FOLDER)
-    drive.picked.clear()
-    await recordAttempt(FOLDER, attempt('a'))
-    expect(await syncLearnerProgress(FOLDER)).toBe('local_only')
-    expect(await db.pendingProgressOps.count()).toBe(1)
-  })
-
-  it('takes over a classroom added with full access', async () => {
-    setGoogleClientIdOverride('own-client')
-    await signIn()
-    await addClassroom(FOLDER)
-    setGoogleClientIdOverride('')
-    await signIn()
-    expect(await syncClassroom(FOLDER)).toMatchObject({ mode: 'public', learnerEmail: ME })
-    drive.isPublic = false
-    await expect(addClassroom('another_folder_0123456789')).rejects.toMatchObject({ code: 'private_folder' })
-  })
-
-  it('lets the owner choose the manifest to manage notifications', async () => {
-    await signIn()
-    await addClassroom(FOLDER)
-    expect(await openNotificationSettings(FOLDER)).toBe(false)
-    choose()
-    expect(await linkManifest(FOLDER)).toBe(true)
-    await updateNotificationConfig(FOLDER, (c) => ({ ...c, app_url: 'https://app.test' }))
-    expect(drive.json<ProjectManifest>(MANIFEST).notification_config.app_url).toBe('https://app.test')
-  })
-})
-
-describe('private classroom with the shared Client ID', () => {
-  const LINK = `https://drive.google.com/drive/folders/${FOLDER}`
-  /** Chooses the offered files, except those listed. */
-  const chooseAllBut = (...skipped: string[]) =>
-    vi.mocked(pickFiles).mockImplementation((ids) => {
-      const chosen = ids.filter((id) => !skipped.includes(id))
-      chosen.forEach((id) => drive.picked.add(id))
-      return Promise.resolve(chosen)
-    })
-
-  beforeEach(() => {
-    vi.stubEnv('VITE_GOOGLE_API_KEY', 'KEY')
-    setGoogleClientIdOverride('')
-    // The fixture folder has no pipeline_config.json, which would stay locked.
-    drive.files.set('DEMO_PIPE_EN', readFileSync('fixtures/demo_english/pipeline_config.json', 'utf8'))
-    vi.mocked(pickFiles).mockReset()
-    vi.mocked(pickRegistry).mockReset().mockImplementation(() => {
-      drive.picked.add('REGISTRY')
-      return Promise.resolve('REGISTRY')
-    })
-    chooseAllBut()
-  })
-
-  it('asks to sign in first, then to choose files', async () => {
-    await expect(addClassroom(LINK)).rejects.toMatchObject({ code: 'auth_required' })
-    await signIn()
-    await expect(addClassroom(LINK)).rejects.toMatchObject({ code: 'private_folder' })
-    expect(await db.classrooms.count()).toBe(0)
-  })
-
-  it('opens the chosen files and syncs progress both ways without the API key', async () => {
-    await signIn()
-    drive.requests = []
-    expect(await openPrivateFolder(LINK)).toMatchObject({
-      id: FOLDER,
-      mode: 'google',
-      readOnly: false,
-      problems: [],
-      locked: [],
-    })
-    expect(vi.mocked(pickFiles).mock.calls).toHaveLength(1)
-    expect(vi.mocked(pickFiles).mock.calls[0]![0]).toHaveLength(9)
-    expect(drive.requests.every((r) => r.headers.Authorization === 'Bearer FILE')).toBe(true)
-    await recordAttempt(FOLDER, attempt('mine'))
-    expect(await syncLearnerProgress(FOLDER)).toBe('synced')
-    const saved = drive.json<LearnerProgress>(PROGRESS)
-    expect(saved.exercise_attempts.map((a) => a.attempt_id)).toContain('mine')
-    expect(saved.registered_learners!.map((l) => l.email)).toContain('demo.learner@example.com')
-    expect(await drive.during(() => syncClassroom(FOLDER))).toEqual(['GET /REGISTRY/export'])
-  })
-
-  it('asks once for a new lesson, also one of another week', async () => {
-    await signIn()
-    await openPrivateFolder(LINK)
-    drive.files.set('NEW_LESSON', drive.files.get(LESSON)!)
-    drive.edit<{ lesson_id: string }>('NEW_LESSON', (l) => (l.lesson_id = 'W01_S02'))
-    drive.edit<RegistryIndex>('REGISTRY', (r) => {
-      r.revision++
-      r.current_week = 5
-      r.weeks[0]!.lessons.push({
-        lesson_id: 'W01_S02',
-        session_number: 2,
-        title: 'New',
-        file_id: 'NEW_LESSON',
-        status: 'published',
-      })
-    })
-    const locked = [{ fileId: 'NEW_LESSON', filename: 'W01_S02_lesson.json' }]
-    expect(await syncClassroom(FOLDER)).toMatchObject({ problems: [], locked })
-    // Closing the window changes nothing.
-    vi.mocked(pickFiles).mockResolvedValueOnce([])
-    await allowNewFiles(FOLDER)
-    expect(await db.classrooms.get(FOLDER)).toMatchObject({ locked })
-
-    await allowNewFiles(FOLDER)
-    expect(vi.mocked(pickFiles).mock.lastCall).toEqual([['NEW_LESSON']])
-    expect(await db.classrooms.get(FOLDER)).toMatchObject({ problems: [], locked: [] })
-    expect(await getCachedFiles(FOLDER, 'lesson')).toHaveLength(2)
-  })
-
-  it('keeps track of skipped files, including progress', async () => {
-    await signIn()
-    chooseAllBut(PROGRESS, LESSON)
-    const classroom = await openPrivateFolder(LINK)
-    expect(classroom.readOnly).toBe(true)
-    expect(classroom.locked!.map((f) => f.fileId).sort()).toEqual([LESSON, PROGRESS].sort())
-    await recordAttempt(FOLDER, attempt('early'))
-    chooseAllBut()
-    await allowNewFiles(FOLDER)
-    expect(await db.classrooms.get(FOLDER)).toMatchObject({ readOnly: false, locked: [] })
-    expect(drive.json<LearnerProgress>(PROGRESS).exercise_attempts).toHaveLength(2)
-  })
-
-  it('needs the manifest, and does not ask for the registry twice', async () => {
-    await signIn()
-    chooseAllBut(MANIFEST)
-    await expect(openPrivateFolder(LINK)).rejects.toMatchObject({ reason: 'files_not_picked' })
-    expect(await db.classrooms.count()).toBe(0)
-    chooseAllBut()
-    await openPrivateFolder(LINK)
-    expect(vi.mocked(pickFiles).mock.lastCall).toEqual([[MANIFEST]])
-    expect(pickRegistry).toHaveBeenCalledTimes(1)
-  })
-
-  it('refuses a registry from another folder', async () => {
-    await signIn()
-    drive.parents = ['other_folder']
-    await expect(openPrivateFolder(LINK)).rejects.toMatchObject({ reason: 'wrong_folder' })
-  })
-
-  it('asks another account to choose again and keeps what is on this device', async () => {
-    await signIn()
-    await openPrivateFolder(LINK)
-    drive.picked.clear()
-    await expect(syncClassroom(FOLDER)).rejects.toMatchObject({ code: 'private_folder' })
-    expect(await getCachedFiles(FOLDER, 'lesson')).toHaveLength(1)
-    expect(await openPrivateFolder(FOLDER)).toMatchObject({ readOnly: false, locked: [] })
   })
 })
 

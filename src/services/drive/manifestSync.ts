@@ -7,7 +7,7 @@ import { readDriveFile } from './readFile'
 
 const MAX_CONFLICTS = 3
 
-export async function locateManifest(classroomId: string) {
+async function locateManifest(classroomId: string) {
   const classroom = await db.classrooms.get(classroomId)
   const registry = classroom && (await db.cachedFiles.get([classroomId, classroom.registryFileId]))
   if (!classroom || registry?.data.file_type !== 'registry_index') return undefined

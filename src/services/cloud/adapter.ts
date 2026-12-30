@@ -24,7 +24,6 @@ export function cloudAdapter(classroom: Pick<Classroom, 'cloud'>): DriveAdapter 
   const { classId, userId } = linkOf(classroom)
   const refuse = () => Promise.reject(new CloudError('forbidden', 'Không ghi được vào kho online.'))
   return {
-    findRegistry: () => Promise.resolve('registry'),
     // The browser revalidates the registry with its ETag, so an unchanged class costs no download.
     read: async (fileId) => ({
       text: await cloudText(

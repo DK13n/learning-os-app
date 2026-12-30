@@ -1,7 +1,6 @@
 import { ArrowLeft, BadgeCheck, CheckCircle2, Clock, Star } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { AllowFiles } from '../components/AllowFiles'
 import { BlockRenderer } from '../components/blocks/BlockRenderer'
 import { FeedbackForm } from '../components/cloud/FeedbackForm'
 import type { ClassroomContext } from '../components/blocks/types'
@@ -80,7 +79,6 @@ function MissingLesson({ view, lessonId }: { view: ClassroomView; lessonId: stri
   return (
     <div className="mt-6 space-y-3">
       <p>Chưa mở được bài học này.</p>
-      <AllowFiles view={view} />
       {error !== undefined && <ErrorNote>{errorMessage(error)}</ErrorNote>}
       {problem && (
         <ErrorNote>

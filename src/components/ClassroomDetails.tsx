@@ -7,7 +7,6 @@ import { hasSession } from '../services/drive/progressSync'
 import { needsSession, runSync, useAuthState, useSyncActivity } from '../lib/sync'
 import { useClassroom, type ClassroomView } from '../lib/useClassroom'
 import { clearCachedContent, removeClassroom } from '../services/cache/db'
-import { AllowFiles } from './AllowFiles'
 import { ClassroomBadges } from './ClassroomBadges'
 import { GoogleConnectButton } from './GoogleConnect'
 import { ClassNotifications, LearnerNotifications } from './NotificationSettings'
@@ -72,7 +71,6 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
   const auth = useAuthState()
   const [confirming, setConfirming] = useState(false)
   const signedOut = auth !== 'connected'
-  // Public content keeps syncing without a session.
   useCloudAccount()
   const blocked = mode === 'cloud' ? !hasSession(classroom) : mode === 'google' && signedOut
 
@@ -109,7 +107,6 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
 
       <Section title="Đồng bộ">
         <SyncStatus view={view} />
-        <AllowFiles view={view} />
         {needsSession(classroom) && signedOut && <GoogleConnectButton />}
         {problems.map((problem) => (
           <ErrorNote key={problem.filename}>

@@ -12,20 +12,24 @@ const byCode: Record<DriveErrorCode, string> = {
   invalid_folder_link: 'Đây không phải link thư mục Google Drive.',
   network: 'Không kết nối được. Hãy kiểm tra mạng.',
   not_found: 'Không tìm thấy lớp học trong thư mục này. Hãy kiểm tra link và quyền xem thư mục.',
-  private_folder:
-    'Lớp này đang riêng tư hoặc link chưa đúng. Hãy bấm Thêm lớp học, dán link rồi chọn các file của lớp.',
   rate_limited: 'Google Drive đang giới hạn lượt gọi. Hãy thử lại sau ít phút.',
 }
 
 const byReason: Record<string, string> = {
-  files_not_picked: 'Bạn chưa chọn hết file. Hãy chọn lại và nhớ chọn tất cả file trong danh sách.',
-  registry_not_picked: 'Bạn chưa chọn file 00_Registry_Index.json.',
-  wrong_folder: 'File vừa chọn không nằm trong thư mục này. Hãy chọn lại đúng thư mục.',
-  file_not_picked: 'Bạn chưa chọn file nên ứng dụng chưa ghi được vào lớp.',
+  old_class:
+    'Lớp kiểu cũ này không còn được hỗ trợ. Bạn vẫn xem được bài đã tải, hoặc gỡ lớp khỏi máy.',
   class_not_found:
     'Không thấy lớp này trong tài khoản Google đang dùng. Hãy kết nối bằng tài khoản đã tạo lớp.',
   plan_not_found:
     'Không tìm thấy course_plan.json của lớp này. Hãy khôi phục file từ thùng rác của Drive.',
+  not_a_folder: 'Mục vừa chọn không phải thư mục. Hãy chọn thư mục lớp.',
+  online_class_folder:
+    'Thư mục này là của một lớp online nên không tạo lớp riêng tư ở đây được. Hãy chọn thư mục khác.',
+  inside_class_folder: 'Đây là thư mục con của một lớp. Hãy chọn đúng thư mục lớp.',
+  folder_occupied:
+    'Thư mục này đã có file của một lớp khác. Ứng dụng không ghi đè lên các file đó. Hãy chọn thư mục khác.',
+  plan_outside_folder:
+    'File vừa chọn không nằm trong thư mục lớp. Hãy chọn course_plan.json ở ngay trong thư mục đó.',
   still_creating: 'App đang tạo file cho lớp. Hãy thử lại sau ít phút.',
   popup_closed: 'Bạn đã đóng cửa sổ Google trước khi hoàn tất.',
   popup_failed_to_open: 'Trình duyệt đã chặn cửa sổ Google. Hãy cho phép popup rồi thử lại.',

@@ -10,10 +10,10 @@ import type {
 import type { PlannedClass } from '../planned/state'
 
 /**
- * How content is read. `google`: signed in; `public`: API key; `demo`: bundled fixtures;
- * `cloud`: the online store.
+ * How content is read. `google`: from the owner's Drive; `demo`: bundled fixtures; `cloud`: the
+ * online store.
  */
-export type ConnectionMode = 'google' | 'public' | 'demo' | 'cloud'
+export type ConnectionMode = 'google' | 'demo' | 'cloud'
 
 /** The class in the online store, and what the person is in it. */
 export interface CloudLink {
@@ -31,12 +31,6 @@ export interface FileProblem {
   issues: FileIssue[]
 }
 
-/** A file the class lists but this account has not let the app open yet. */
-export interface LockedFile {
-  fileId: string
-  filename: string
-}
-
 export interface Classroom {
   /** The Drive folder ID, or made by `cloudClassroomId`. */
   id: string
@@ -45,7 +39,7 @@ export interface Classroom {
   cloud?: CloudLink
   /** Set for a private class whose files this app made from a `course_plan.json`. */
   planned?: PlannedClass
-  /** Progress stays on this device: the learner cannot write it, or has not linked the file yet. */
+  /** Progress stays on this device: the learner cannot write it. */
   readOnly: boolean
   projectId: string
   title: string
@@ -64,8 +58,6 @@ export interface Classroom {
   learnerEmail?: string
   /** Files that could not be read or validated at the last attempt. */
   problems: FileProblem[]
-  /** Private classrooms opened file by file: what the learner still has to allow. */
-  locked?: LockedFile[]
 }
 
 export interface CachedFile {

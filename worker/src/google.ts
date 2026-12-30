@@ -147,9 +147,12 @@ export interface DriveFile {
   modifiedTime: string
   trashed?: boolean
   appProperties?: Record<string, string>
+  /** Absent if the app may open the file but not its folder. */
+  parents?: string[]
+  shared?: boolean
 }
 
-const FIELDS = 'id,name,mimeType,modifiedTime,trashed,appProperties'
+const FIELDS = 'id,name,mimeType,modifiedTime,trashed,appProperties,parents,shared'
 
 export class Drive {
   private readonly headers: { Authorization: string }
@@ -161,12 +164,18 @@ export class Drive {
   }
 
   /** Files this app created for one class, found by the private mark it gave them. */
-  async listClass(classId: string): Promise<DriveFile[]> {
+  listClass = (classId: string) =>
+    this.list(`appProperties has { key='losClass' and value='${classId}' }`)
+
+  /** What the app can see in a folder: files it made, and files the owner chose for it. */
+  listFolder = (folderId: string) => this.list(`'${folderId}' in parents and trashed = false`)
+
+  private async list(q: string): Promise<DriveFile[]> {
     const files: DriveFile[] = []
     let pageToken = ''
     do {
       const params = new URLSearchParams({
-        q: `appProperties has { key='losClass' and value='${classId}' }`,
+        q,
         fields: `nextPageToken,files(${FIELDS})`,
         pageSize: '1000',
       })
@@ -184,6 +193,15 @@ export class Drive {
       headers: this.headers,
     })
     return response.json()
+  }
+
+  /** Makes a folder the owner chose the folder of a class. */
+  async markFolder(folderId: string, appProperties: Record<string, string>): Promise<void> {
+    await call(`${this.url.files}/${folderId}?fields=id`, {
+      method: 'PATCH',
+      headers: { ...this.headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appProperties }),
+    })
   }
 
   async readText(file: DriveFile): Promise<string> {

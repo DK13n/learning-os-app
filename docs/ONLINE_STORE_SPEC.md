@@ -430,10 +430,12 @@ App hiện sẵn đoạn lệnh này với ID thật để chủ lớp sao chép
 ### 5.2 Tạo lớp
 
 1. Chủ lớp bấm **Tạo lớp**, đồng ý quyền Drive.
-2. Chọn `course_plan.json` trong Google Picker. Picker phải dùng cùng dự án Google Cloud với Worker.
+2. Chọn **thư mục lớp** trong Google Picker, rồi chọn `course_plan.json` trong thư mục đó. Worker từ chối file nằm ngoài thư mục. Phải chọn cả hai vì với `drive.file`, chọn thư mục không cho app đọc file có sẵn bên trong. Picker phải dùng cùng dự án Google Cloud với Worker.
 3. App hiển thị tên khóa, số tuần, số buổi, số file sẽ tạo. Chủ lớp xác nhận.
-4. Worker tạo thư mục mới `{title} - Learning OS` trong Drive của chủ lớp, rồi tạo thư mục con và file. Thư mục của Gemini chứa kế hoạch không bị đụng tới.
+4. Worker gắn dấu `losClass` lên thư mục đã chọn, rồi tạo thư mục con và file trong đó. File có sẵn không bị sửa.
 5. App hiện mẫu lệnh Gemini và link mời học viên.
+
+**Không ghi đè:** thư mục đã có lớp online thì app mở lớp đó, không tạo gì. Thư mục của lớp riêng tư, thư mục con của một lớp, hay thư mục còn file của lớp khác (kể cả lớp online đã xóa) bị từ chối. App chỉ thấy file do app tạo hoặc người dùng đã chọn; các file khác không bị ảnh hưởng, vì app luôn ghi theo ID file do chính nó tạo. Quy tắc nằm ở `worker/src/content/classFolder.ts`, dùng chung với lớp riêng tư.
 
 **Tạo theo lô:** một lượt Worker miễn phí chỉ gọi được 50 request ra ngoài, và 10 ms CPU, nên mỗi lượt tạo tối đa 5 file hoặc thư mục. App gọi tiếp đến khi xong và hiện tiến trình. Nếu người dùng đóng trang, lịch chạy nền làm tiếp.
 
@@ -807,7 +809,6 @@ Chủ lớp gửi ──────────── không cần duyệt ─�
 - Màn hình mới: tạo lớp, trạng thái từng file kèm lỗi, học viên và link mời.
 - Feedback: nút gửi ở cuối bài học và trong trang lớp; màn hình duyệt và quản lý định hướng cho chủ lớp.
 - Link mời: `?join={code}`. Mã được giữ lại qua bước đăng nhập.
-- Lớp kiểu cũ (`google`, `public`) vẫn chạy trong giai đoạn chuyển tiếp.
 - Phần online chỉ có trong bản dựng `npm run build:cloud`. Bản `npm run build` của app đang chạy không gọi `/api`.
 - Tạo lớp và trạng thái từng file nằm ở trang riêng `/owner/`, không được lưu để dùng offline.
 - Mỗi người trên cùng một máy có lớp và hàng đợi riêng. Yêu cầu của lớp gửi kèm `X-Account`; máy chủ từ chối (401 `other_account`) nếu phiên đăng nhập là của người khác, nên kết quả không bị ghi nhầm người.
@@ -920,26 +921,11 @@ Link mời, chế độ `cloud`, gửi tiến độ, bản tiến độ trên Dr
 
 ### Giai đoạn 5: Chuyển đổi và phát hành
 
-Cập nhật skill, trang quyền riêng tư, tài liệu, và chuyển lớp cũ:
+Cập nhật skill, trang quyền riêng tư và tài liệu.
 
-1. Gemini tạo `course_plan.json` từ manifest và kế hoạch cũ, giữ nguyên `project_id` và `lesson_id`.
-2. App tạo lớp mới. Chủ lớp chọn các file cũ một lần để Worker chép nội dung sang.
-3. Nhập `learner_progress.json` cũ. Mỗi học viên nhận lại kết quả khi đăng nhập bằng đúng Gmail đã xác minh.
-4. Dừng tác vụ Gemini cũ rồi mới bật tác vụ mới. Giữ thư mục cũ làm bản dự phòng.
-
-**Đạt khi:** số lượt làm bài và buổi hoàn thành của từng học viên khớp trước và sau khi chuyển.
-
-**Tình trạng (2026-12-30):** việc 1 đến 3 đã viết và chạy thử trên máy với Google giả lập, chưa triển khai và chưa thử với Gemini hay Google thật. Chủ dự án chọn không chuyển thử trên bản thử. Việc 4 chưa làm.
+**Lớp kiểu cũ (2026-12-30):** chủ dự án xác nhận không còn lớp nào có `00_Registry_Index.json`, nên phần mở lớp cũ và chuyển lớp cũ đã bỏ khỏi code. Bảng D1 `imported_progress` (migration `0006`) còn đó nhưng không dùng nữa.
 
 **Đưa vào trang chính:** đã chuẩn bị và thử trên máy, chưa phát hành. Cấu hình `worker/wrangler.production.jsonc`, các bước và cách quay lại ở [PHAT_HANH.md](PHAT_HANH.md). Người không có trong `OWNER_EMAILS` không thấy nút tạo lớp. Tài liệu ở mục 11 đã sửa, trừ `docs/JSON_SCHEMAS.md`, `schemas/` và `docs/GEMINI_JSON_STANDARD.md`: chuẩn của các file mới nằm ở `docs/gemini/02_CHUAN_JSON.md`.
-
-- **Kế hoạch từ lớp cũ:** Prompt 12 trong `docs/gemini/03_PROMPT.md`. Gemini chỉ đọc lớp cũ và tạo đúng một file `course_plan.json`.
-- **Chọn file:** ở trang file của lớp, chủ lớp chọn `00_Registry_Index.json`; app đọc danh sách trong đó rồi mở Google Picker với đúng các file cần, mỗi cửa sổ tối đa 50 file. Mã lớp cũ và mới phải trùng nhau.
-- **Chép nội dung:** mỗi yêu cầu chép một file (kế hoạch tuần, bài học, bộ bài tập, danh mục nội dung, nhật ký kiểm định) đè lên file của lớp mới. Lượt quét sau đó kiểm tra và đăng như bài Gemini viết, nên lỗi hiện ở trạng thái từng file. Không ghi đè file đã có nội dung hoặc vừa thay đổi mà chưa được đọc. File cũ không bị ghi.
-- **Tiến độ:** bảng D1 `imported_progress` (migration `0006`) giữ kết quả theo Gmail. Người đã ở trong lớp nhận ngay; người khác nhận khi vào lớp bằng Gmail đó, trong cùng một lần ghi. Nhập lại không trùng và không đổi lựa chọn nhận nhắc bài họ đã sửa. Bản ghi kiểm tra kết nối bị bỏ. Kết quả không ghi của ai chỉ nhập khi chủ lớp xác nhận là của mình. File cũ chỉ giữ 500 lượt gần nhất của mỗi người, nên tổng từng đếm có thể lớn hơn số chuyển được; app báo rõ trường hợp này.
-- **Đối chiếu:** app hiện bảng số lượt làm và số buổi của từng người, trước và sau khi chuyển.
-- **Thông báo:** app hỏi chủ lớp trước khi thêm người nhận và người đã gỡ của lớp cũ vào lớp mới.
-- **Xóa:** chủ lớp xóa được kết quả của người chưa vào lớp. Người rời lớp thì phần nhập của họ cũng bị xóa.
 
 ## 10. Kiểm thử bắt buộc
 
@@ -982,7 +968,7 @@ Cập nhật skill, trang quyền riêng tư, tài liệu, và chuyển lớp c�
 | Độ trễ đăng bài | Khoảng 15-20 phút, có nút cập nhật ngay |
 | Bài chưa đạt điểm kiểm định | Không đăng |
 | Gemini đọc tiến độ | Có Gmail của học viên, để gửi email nhắc học |
-| Lớp kiểu cũ | Giữ song song cho đến hết Giai đoạn 5 |
+| Lớp kiểu cũ | Đã bỏ hỗ trợ ngày 2026-12-30 |
 
 ## Nguồn
 

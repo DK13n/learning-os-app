@@ -128,10 +128,10 @@ Dùng skill learning-project-architect-v2 để lập khóa học:
 - Ngôn ngữ giảng dạy: <...>
 
 Trước tiên trình bày kế hoạch để tôi duyệt. Sau khi tôi đồng ý, tạo đúng hai file
-trong một thư mục riêng tư: bản đọc và course_plan.json theo mục 2.1 của
+trong một thư mục mới, riêng tư, chỉ dùng cho khóa này: bản đọc và course_plan.json theo mục 2.1 của
 02_CHUAN_JSON.md. Không tạo file nào khác.
 
-Đọc lại course_plan.json từ Drive, kiểm tra theo mục 6, rồi gửi tôi link hai file.
+Đọc lại course_plan.json từ Drive, kiểm tra theo mục 6, rồi gửi tôi link thư mục và hai file.
 ```
 
 ## Prompt 9: Sửa file bị web app báo lỗi
@@ -180,54 +180,3 @@ Chỉ làm đúng việc này rồi dừng. Ghi đè đúng file có sẵn, khô
 Nếu không ghi đè được hoặc bị yêu cầu duyệt, dừng và báo.
 Kết thúc bằng mẫu báo cáo trong skill.
 ```
-
-## Prompt 12: Tạo kế hoạch từ lớp cũ
-
-Dùng khi chuyển một lớp cũ (mở bằng link thư mục) sang lớp online. Đính kèm `02_CHUAN_JSON.md`. Prompt này chỉ đọc lớp cũ.
-
-```text
-Tôi muốn chuyển một lớp Learning OS cũ sang lớp online. Hãy lập course_plan.json
-từ nội dung đang có, KHÔNG thiết kế lại khóa học.
-
-File 00_Registry_Index.json của lớp cũ có ID: <ID FILE 00_Registry_Index.json>
-
-Bước 1. Chỉ đọc, không sửa, không di chuyển, không xóa file nào của lớp cũ:
-- Registry, manifest (manifest_file_id), mọi kế hoạch tuần (plan_file_id).
-- Mọi bài học có file_id và mọi bộ bài tập trong registry.
-File nào không đọc được thì dừng và báo tên file, không đoán.
-
-Bước 2. Lập course_plan.json theo mục 2.1 của 02_CHUAN_JSON.md:
-- project_id: chép nguyên văn từ manifest cũ.
-- title, subtitle, subject_domain, icon, theme_color, language, learner_profile,
-  lesson_blueprint, knowledge_verification_policy: chép từ manifest cũ.
-- weeks: giữ đủ mọi tuần, mọi buổi đang có. lesson_id, session_number và title chép
-  nguyên văn. difficulty lấy từ difficulty_level của bài học, nếu chưa có bài thì lấy
-  từ registry hoặc kế hoạch tuần. topic_tags và estimated_minutes lấy từ bài học hoặc
-  kế hoạch tuần.
-- Tuần chưa có trong lớp cũ: soạn tiếp cho đủ total_weeks theo lộ trình trong manifest.
-  curriculum_roadmap.total_weeks phải bằng đúng số phần tử của weeks.
-- exercise_groups: có đủ một nhóm cho mỗi bộ bài tập cũ, slug trùng group_slug cũ.
-- plan_revision: 1. Không đưa notification_config hay file_id nào vào.
-
-Bước 3. Trước khi tạo file, cho tôi xem bảng: tuần | lesson_id | tiêu đề |
-đã có bài hay chưa | lấy từ file nào. Nêu riêng:
-- lesson_id nào không đúng dạng W01_S01, tuần hoặc buổi nào không liên tục từ 1.
-  Không tự đổi mã; hỏi tôi, vì đổi mã là mất liên kết với kết quả cũ của học viên.
-- Bài học có project_id, lesson_id, week_number hoặc session_number khác registry.
-- Bài học có qa_score thấp hơn minimum_qa_score.
-Chờ tôi đồng ý.
-
-Bước 4. Sau khi tôi đồng ý, tạo đúng một file Google Docs tên course_plan.json trong
-một thư mục mới, riêng tư, KHÔNG nằm trong thư mục lớp cũ. Đọc lại file, kiểm tra theo
-mục 6 của 02_CHUAN_JSON.md, rồi gửi tôi link.
-```
-
-Sau đó:
-
-1. **Tạm dừng các tác vụ theo lịch cũ** của lớp này trong Gemini, để không có bài nào được ghi vào lớp cũ sau khi đã chép. Chưa xóa tác vụ hay skill cũ.
-2. Mở trang **File của lớp và tạo lớp mới**, bấm **Tạo lớp từ course_plan.json** và chọn file vừa tạo.
-3. Khi lớp báo đã tạo đủ file, mở **Chuyển bài và tiến độ từ lớp cũ** rồi bấm **Chọn file của lớp cũ**. Chọn `00_Registry_Index.json`, sau đó chọn tất cả file ở cửa sổ hiện ra tiếp theo.
-4. Kiểm tra bảng học viên: số lượt làm và số buổi ở hai cột phải khớp.
-5. Gửi link mời. Học viên vào lớp bằng **đúng Gmail đã dùng ở lớp cũ** thì nhận lại kết quả.
-6. Học viên còn học trên lớp cũ trong lúc chờ? Khi họ chuyển xong, làm lại việc 3 một lần nữa. App bổ sung phần mới và không nhập trùng.
-7. Chỉ bật tác vụ mới (skill `-v2`) khi trang file không còn file nào báo lỗi. Giữ thư mục cũ làm bản dự phòng.

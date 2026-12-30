@@ -28,7 +28,7 @@ it('adds what is missing and carries on after a failure', async () => {
   await db.classrooms.add(classroom('folder_00001', 'google'))
   add.mockRejectedValueOnce(new Error('no'))
   const list = toClassroomList(
-    ['folder_00001', 'folder_00002', 'folder_00003'].map((id) => classroom(id, 'public')),
+    ['folder_00001', 'folder_00002', 'folder_00003'].map((id) => classroom(id, 'google')),
   )
   const outcomes = await importClassroomList(list)
   expect(outcomes.map((o) => o.status)).toEqual(['existing', 'failed', 'added'])

@@ -29,14 +29,12 @@ export function PrivacyPage() {
             bài cho bạn.
           </li>
           <li>
-            <strong>Các file Drive bạn tự chọn</strong> trong cửa sổ của Google: bài học, kế hoạch,
-            bài tập, cài đặt, nhật ký và tiến độ của lớp. Ứng dụng chỉ ghi vào file tiến độ và phần
-            cài đặt thông báo, và không xem được file khác.
+            <strong>Thư mục lớp và file course_plan.json bạn tự chọn</strong> trong cửa sổ của Google.
+            Ứng dụng chỉ đọc kế hoạch, không sửa file đó, và không xem được các file khác.
           </li>
           <li>
-            <strong>Các file ứng dụng tạo cho lớp riêng tư của bạn:</strong> khi bạn tạo lớp từ
-            course_plan.json, ứng dụng tạo một thư mục trong Drive của bạn, đọc bài do Gemini ghi vào
-            đó và cập nhật danh sách file, thông tin lớp, tiến độ và góp ý. Các dữ liệu này không gửi
+            <strong>Các file ứng dụng tạo cho lớp riêng tư của bạn:</strong> ứng dụng tạo
+            file mới trong thư mục bạn chọn, đọc bài do Gemini ghi vào đó và cập nhật danh sách file, thông tin lớp, tiến độ và góp ý. Các dữ liệu này không gửi
             lên máy chủ của ứng dụng.
           </li>
         </ul>
@@ -157,11 +155,6 @@ function OnlineClasses() {
         tên và kết quả học vào thư mục lớp trên Drive của chủ lớp để Gemini của chủ lớp đọc. Góp ý
         được chủ lớp duyệt chuyển cho Gemini mà không kèm tên người gửi. Các học viên không xem được
         dữ liệu của nhau.
-      </p>
-      <p>
-        Khi chuyển một lớp cũ sang lớp online, chủ lớp có thể nhập kết quả học từ file tiến độ của lớp
-        cũ. Kết quả được giữ theo Gmail ghi trong file cho đến khi người có Gmail đó vào lớp, hoặc đến
-        khi chủ lớp xóa phần đang chờ hay xóa lớp online.
       </p>
       <p>
         Khi bạn rời lớp hoặc chủ lớp cho bạn rời lớp, kết quả và góp ý của bạn trong lớp đó bị xóa

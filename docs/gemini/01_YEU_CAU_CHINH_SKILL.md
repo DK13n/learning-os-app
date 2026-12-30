@@ -125,7 +125,7 @@ XỬ LÝ FEEDBACK LEARNING OS (làm trước khi chọn bài hoặc soạn kế 
 
 - Đây là skill duy nhất được tạo file mới: hai file trên, đều là Google Docs, trong một thư mục riêng tư mới tên `{title} - Kế hoạch` ở My Drive, hoặc trong thư mục chủ lớp chỉ định. Không tạo gì khác.
 - Sửa kế hoạch: ghi đè đúng `course_plan.json` cũ, tăng `plan_revision`, cập nhật bản đọc.
-- Kết thúc bằng câu nhắc chủ lớp: "Mở web app, bấm **Tạo lớp** và chọn `course_plan.json`".
+- Kết thúc bằng câu nhắc chủ lớp: "Mở web app, bấm **Chọn thư mục lớp**, chọn thư mục này rồi chọn `course_plan.json`".
 
 ### 4.2 `learning-pipeline-orchestrator`
 

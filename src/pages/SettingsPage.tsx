@@ -74,8 +74,8 @@ function Account() {
       </p>
       <p className="text-sm text-muted">
         {hasFullAccess()
-          ? 'Client ID riêng cho phép ứng dụng mở mọi file trong Drive của bạn. Ứng dụng chỉ đọc các thư mục lớp bạn thêm, chỉ ghi file tiến độ và cài đặt thông báo của lớp.'
-          : 'Đăng nhập để mở lớp riêng tư và lưu tiến độ lên Drive. Ứng dụng chỉ mở được những file bạn chọn trong cửa sổ của Google. Lớp mẫu không cần đăng nhập.'}
+          ? 'Client ID riêng cho phép ứng dụng mở mọi file trong Drive của bạn. Ứng dụng chỉ đọc thư mục lớp bạn chọn và chỉ ghi các file do ứng dụng tạo.'
+          : 'Đăng nhập để tạo và mở lớp riêng tư. Ứng dụng chỉ mở được file do ứng dụng tạo và những mục bạn chọn trong cửa sổ của Google. Lớp mẫu không cần đăng nhập.'}
       </p>
       <div className="flex flex-wrap items-start gap-2">
         {auth !== 'connected' && <GoogleConnectButton />}
@@ -114,7 +114,7 @@ function ClientIdForm() {
       <label className="block text-sm">
         <span className="text-muted">
           {hasDefault
-            ? 'Không bắt buộc. Với Client ID riêng, bạn không phải cho phép từng bài mới, nhưng ứng dụng xin quyền xem và sửa toàn bộ Drive của bạn.'
+            ? 'Không bắt buộc và thường không cần. Với Client ID riêng, ứng dụng xin quyền xem và sửa toàn bộ Drive của bạn.'
             : 'Ứng dụng chưa có Client ID mặc định. Hãy nhập Client ID của bạn để đăng nhập được. Khi đó ứng dụng xin quyền xem và sửa toàn bộ Drive.'}
         </span>
         <input

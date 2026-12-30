@@ -58,7 +58,8 @@ describe('connecting Drive', () => {
     expect((await send('POST', path, { origin: 'https://evil.example' })).status).toBe(403)
     cookies.clear()
     expect((await send('POST', path)).status).toBe(401)
-    expect(google.state.files.size).toBe(1)
+    // The plan and its folder.
+    expect(google.state.files.size).toBe(2)
   })
 
   it('forgets everything and tells Google when disconnecting', async () => {

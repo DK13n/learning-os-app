@@ -30,13 +30,13 @@ const MAX_LOGS = 2_000
 
 // ------ Receiving
 
-export interface Attempt {
+interface Attempt {
   key: string
   at: string
   score: number
   data: object
 }
-export interface Log {
+interface Log {
   key: string
   lesson: string
   completed: string | null
@@ -84,7 +84,7 @@ export function readOp(op: unknown, attempts: Attempt[], logs: Log[]): string | 
 }
 
 /** The later answer wins. */
-export const MERGE_ATTEMPT = `
+const MERGE_ATTEMPT = `
   ON CONFLICT DO UPDATE SET attempted_at = excluded.attempted_at,
     score_pct = excluded.score_pct, json = excluded.json
   WHERE excluded.attempted_at > attempted_at`
@@ -93,7 +93,7 @@ export const MERGE_ATTEMPT = `
  * Merges like mergeLessonLog() in the app: the later completion wins, but a finished lesson stays
  * finished, from its first start and with its longest time.
  */
-export const MERGE_LOG = `
+const MERGE_LOG = `
   ON CONFLICT DO UPDATE SET
     completed_at = nullif(max(ifnull(completed_at, ''), ifnull(excluded.completed_at, '')), ''),
     json = json_set(

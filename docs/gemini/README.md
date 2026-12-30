@@ -5,10 +5,9 @@
 | [01_YEU_CAU_CHINH_SKILL.md](01_YEU_CAU_CHINH_SKILL.md) | **Đính kèm cho Gemini.** Quy trình mới và việc của từng skill |
 | [02_CHUAN_JSON.md](02_CHUAN_JSON.md) | **Đính kèm cho Gemini.** Chuẩn JSON khớp quy trình mới |
 | [03_PROMPT.md](03_PROMPT.md) | Các prompt để dán, theo thứ tự |
-| Prompt 12 trong [03_PROMPT.md](03_PROMPT.md#prompt-12-tạo-kế-hoạch-từ-lớp-cũ) | Chuyển một lớp cũ sang lớp online |
 | [thu-nghiem/](thu-nghiem/) | Nội dung cho lớp thử |
 
-> Skill mới có đuôi `-v2`, dùng cho **lớp online** và **lớp riêng tư tạo từ `course_plan.json`**. Lớp cũ có `00_Registry_Index.json` vẫn dùng skill cũ.
+> Skill mới có đuôi `-v2`, dùng cho **lớp online** và **lớp riêng tư tạo từ `course_plan.json`**. Mỗi lớp dùng một thư mục riêng, `course_plan.json` nằm ngay trong đó.
 >
 > Với lớp riêng tư, app chỉ cập nhật `00_Write_Map.json` khi chủ lớp mở app.
 >

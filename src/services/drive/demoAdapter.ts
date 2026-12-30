@@ -35,7 +35,8 @@ function fileIdOf(file: DriveFile, registry: RegistryIndex, folderId: string): s
 }
 
 const texts = new Map<string, string>()
-export const demoFolderIds: string[] = []
+/** The registry of each demo class, by the ID of its folder. */
+export const demoRegistries = new Map<string, string>()
 
 const slugOf = (path: string) => path.split('/').at(-2)
 for (const slug of new Set(Object.keys(modules).map(slugOf))) {
@@ -46,7 +47,7 @@ for (const slug of new Set(Object.keys(modules).map(slugOf))) {
   const manifest = files.map((f) => f.file).find((f) => f.file_type === 'project_manifest')
   if (!registry || !manifest) continue
   const folderId = manifest.drive_root_folder_id
-  demoFolderIds.push(folderId)
+  demoRegistries.set(folderId, fileIdOf(registry, registry, folderId)!)
   for (const { text, file } of files) {
     const id = fileIdOf(file, registry, folderId)
     if (id) texts.set(id, text)
@@ -54,9 +55,6 @@ for (const slug of new Set(Object.keys(modules).map(slugOf))) {
 }
 
 export const demoDriveAdapter: DriveAdapter = {
-  async findRegistry(folderId) {
-    return `${folderId}_REGISTRY`
-  },
   async read(fileId) {
     const text = texts.get(fileId)
     if (text === undefined) throw new DriveError('not_found', `No demo file ${fileId}`)

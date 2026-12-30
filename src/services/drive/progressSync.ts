@@ -227,7 +227,7 @@ export function scheduleFlush(classroomId: string, delayMs = FLUSH_DELAY_MS): vo
 
 /** Other 403s, such as the Drive API being disabled, must stay visible as errors. */
 async function isWriteDenied(error: unknown, adapter: DriveAdapter, fileId: string) {
-  // With access to chosen files only, Drive hides a file this account has not linked.
+  // With access to its own files only, the app cannot see what this account did not make.
   if (error instanceof DriveError && error.code === 'not_found') return !hasFullAccess()
   if (!(error instanceof DriveError) || error.code !== 'forbidden') return false
   return error.reason === 'insufficientFilePermissions' || !(await adapter.info(fileId)).canEdit

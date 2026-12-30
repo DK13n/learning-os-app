@@ -19,8 +19,7 @@ Worker này tách khỏi app đang chạy: có tên riêng, cơ sở dữ liệu
 | `src/warmUp.ts` | Chạy thử mọi schema lúc khởi động. Thêm schema thì phải thêm ở đây |
 | `src/account.ts`, `src/google.ts` | Đăng nhập, refresh token đã mã hóa, gọi Google |
 | `src/settings.ts` | Cài đặt thông báo và tạm dừng lớp |
-| `src/import.ts` | Chuyển lớp cũ: chép từng file cũ, nhập tiến độ và giữ theo Gmail đến khi người đó vào lớp |
-| `public/` | Trang tạo lớp, trạng thái file và chuyển lớp cũ (`oldClass.js`), mở ở `/owner/` |
+| `public/` | Trang tạo lớp và trạng thái file, mở ở `/owner/` |
 | `dev/fakeGoogle.mjs` | Google giả lập cho kiểm thử |
 
 ## Chạy trên máy

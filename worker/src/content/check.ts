@@ -18,7 +18,7 @@ import { coursePlanSchema, type CoursePlan } from './coursePlan'
 import { guidelinesSchema, type Guidelines } from './guidelines'
 import { parseWithRepair } from './repair'
 
-export const MAX_BYTES = 1_500_000
+const MAX_BYTES = 1_500_000
 const MAX_ISSUES = 20
 
 export type CheckResult<T> =

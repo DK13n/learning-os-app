@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { validateDriveFile } from '../../src/schemas'
 import { writeMapSchema } from '../src/content/writeMap'
 import {
+  addFolder,
   addPlan,
   classes,
   connect,
@@ -10,6 +11,7 @@ import {
   create,
   cron,
   env,
+  folderOf,
   google,
   makeAllDue,
   newClass,
@@ -73,7 +75,7 @@ describe('previewing a course plan', () => {
       exercise_banks: 2,
       files: 16,
     })
-    expect(google.state.files.size).toBe(1)
+    expect(google.state.calls.every((call) => call.startsWith('GET') || !call.includes('/drive/'))).toBe(true)
     expect(await classes()).toEqual([])
   })
 
@@ -88,9 +90,72 @@ describe('previewing a course plan', () => {
     const result = await preview(fileId)
     expect(result.ok).toBe(false)
     expect(result.issues.map((issue) => issue.path)).toEqual([path])
-    const forced = await send('POST', '/api/classes', { body: { fileId } })
+    const forced = await send('POST', '/api/classes', { body: { folderId: folderOf(fileId), fileId } })
     expect(forced.status).toBe(422)
     expect(await classes()).toEqual([])
+  })
+})
+
+describe('the folder of a class', () => {
+  const inspect = async (folderId: string) => {
+    const answer = await send('POST', '/api/classes/folder', { body: { folderId } })
+    return (await answer.json()) as Record<string, unknown>
+  }
+
+  it('is the one the owner chose, and what is in it stays as it was', async () => {
+    await connect()
+    const planId = addPlan()
+    const folderId = folderOf(planId)
+    const notes = google.add({ name: 'W01_S01_lesson.json', mimeType: DOC, parents: [folderId] }, 'của tôi')
+    expect(await inspect(folderId)).toMatchObject({ folder: { id: folderId, is_shared: false, plan_ids: [planId] } })
+    const id = ((await (await create(planId)).json()) as Summary).class_id
+    expect(await provisionAll(id)).toMatchObject({ folder_id: folderId, created: 16 })
+    expect(google.state.files.get(notes.id)!.text).toBe('của tôi')
+    expect(google.state.files.get(planId)!.text).toBe(planText)
+  })
+
+  it('leads to the class it already has', async () => {
+    await connect()
+    const planId = addPlan()
+    const id = ((await (await create(planId)).json()) as Summary).class_id
+    await provisionAll(id)
+    const before = JSON.stringify([...google.state.files])
+    expect(await inspect(folderOf(planId))).toEqual({ existing_class_id: id })
+    expect(((await (await create(planId)).json()) as Summary).class_id).toBe(id)
+    expect(JSON.stringify([...google.state.files])).toBe(before)
+    // Nothing on the server knows the files any more, but they are still somebody's work.
+    await send('DELETE', `/api/classes/${id}`)
+    expect(await inspect(folderOf(planId))).toMatchObject({ error: { code: 'folder_occupied' } })
+    expect(await (await create(planId)).json()).toMatchObject({ error: { code: 'folder_occupied' } })
+    expect(JSON.stringify([...google.state.files])).toBe(before)
+  })
+
+  it('may not belong to another class', async () => {
+    await connect()
+    const mine = (losSlot: string) => ({ losKind: 'private', losClass: 'c1', losSlot })
+    for (const slot of ['folder:', 'folder:lessons']) {
+      const answer = await inspect(addFolder({ appProperties: mine(slot) }))
+      expect(answer).toMatchObject({ error: { code: 'folder_occupied' } })
+    }
+    expect(await inspect(addPlan())).toMatchObject({ error: { code: 'not_a_folder' } })
+  })
+
+  it('has to contain the plan', async () => {
+    await connect()
+    const fileId = addPlan()
+    const answer = await send('POST', '/api/classes/preview', { body: { folderId: addFolder(), fileId } })
+    expect(await answer.json()).toMatchObject({ error: { code: 'plan_outside_folder' } })
+  })
+
+  it('leaves no class behind when Google fails to mark it', async () => {
+    await connect()
+    const planId = addPlan()
+    const { modified_time: modifiedTime } = await preview(planId)
+    google.state.failOnce = { path: folderOf(planId), method: 'PATCH', status: 503 }
+    const body = { folderId: folderOf(planId), fileId: planId, modifiedTime }
+    expect((await send('POST', '/api/classes', { body })).status).toBe(502)
+    expect(await classes()).toEqual([])
+    expect((await send('POST', '/api/classes', { body })).status).toBe(201)
   })
 })
 
@@ -240,7 +305,7 @@ describe('creating a class', () => {
     const fileId = addPlan()
     const { modified_time: modifiedTime } = await preview(fileId)
     google.write(fileId, planText.replace('Practical English B1', 'Khác'))
-    const answer = await send('POST', '/api/classes', { body: { fileId, modifiedTime } })
+    const answer = await send('POST', '/api/classes', { body: { folderId: folderOf(fileId), fileId, modifiedTime } })
     expect(await answer.json()).toMatchObject({ error: { code: 'plan_changed' } })
   })
 

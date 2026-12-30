@@ -41,9 +41,6 @@ export function SyncStatus({ view }: { view: ClassroomView }) {
     if (classroom.problems.length) {
       return { Icon: CircleAlert, text: `${classroom.problems.length} file bị lỗi` }
     }
-    if (classroom.mode === 'google' && classroom.locked?.length) {
-      return { Icon: CircleAlert, text: `${classroom.locked.length} file chờ bạn cho phép` }
-    }
     if (syncsProgress(classroom) && unsent) {
       return { Icon: CloudUpload, text: `${unsent} thay đổi chờ gửi` }
     }

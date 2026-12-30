@@ -154,19 +154,24 @@ export interface Preview {
 }
 
 const DOC = 'application/vnd.google-apps.document'
+const FOLDER = 'application/vnd.google-apps.folder'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tests change plans freely
 export const planWith = (change: (plan: any) => void) => {
   const plan = JSON.parse(planText)
   change(plan)
   return JSON.stringify(plan)
 }
-export const addPlan = (text = planText) =>
-  google.add({ name: 'course_plan.json', mimeType: DOC }, text).id
-export const preview = async (fileId: string): Promise<Preview> =>
-  (await send('POST', '/api/classes/preview', { body: { fileId } })).json()
+export const addFolder = (extra: object = {}) =>
+  google.add({ name: 'Practical English B1 - Learning OS', mimeType: FOLDER, ...extra }).id
+/** A course plan in a folder of its own, as Gemini or a person leaves it. */
+export const addPlan = (text = planText, folderId = addFolder()) =>
+  google.add({ name: 'course_plan.json', mimeType: DOC, parents: [folderId] }, text).id
+export const folderOf = (fileId: string): string => google.state.files.get(fileId)!.parents[0]
+export const preview = async (fileId: string, folderId = folderOf(fileId)): Promise<Preview> =>
+  (await send('POST', '/api/classes/preview', { body: { folderId, fileId } })).json()
 export const create = async (fileId: string) => {
   const { modified_time: modifiedTime } = await preview(fileId)
-  return send('POST', '/api/classes', { body: { fileId, modifiedTime } })
+  return send('POST', '/api/classes', { body: { folderId: folderOf(fileId), fileId, modifiedTime } })
 }
 export const newClass = async (text?: string) =>
   ((await (await create(addPlan(text))).json()) as Summary).class_id

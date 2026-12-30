@@ -123,7 +123,7 @@ export async function startFakeGoogle({ clientId, port = 0 }) {
       if (afterCreating) create(request, url, body)
       return send(status, { error: { errors: [{ reason: 'backendError' }] } })
     }
-    const meta = (file) => ({ ...file, text: undefined, ownedByMe: true, capabilities: { canEdit: true } })
+    const meta = (file) => ({ ...file, text: undefined, ownedByMe: true, shared: file.shared ?? false, capabilities: { canEdit: true } })
     if (url.pathname === '/upload/drive/v3/files') {
       return send(200, meta(create(request, url, body)))
     }
@@ -132,8 +132,10 @@ export async function startFakeGoogle({ clientId, port = 0 }) {
       const query = url.searchParams.get('q')
       const marks = [...query.matchAll(/key='([^']+)' and value='([^']+)'/g)]
       const names = [...query.matchAll(/name = '([^']+)'/g)].map(([, name]) => name)
+      const [, parent] = query.match(/'([^']+)' in parents/) ?? []
       const files = [...state.files.values()].filter(
         (file) =>
+          (!parent || file.parents?.includes(parent)) &&
           (!names.length || names.includes(file.name)) &&
           marks.every(([, key, value]) => file.appProperties?.[key] === value) &&
           !(query.includes('trashed = false') && file.trashed),
@@ -144,6 +146,13 @@ export async function startFakeGoogle({ clientId, port = 0 }) {
     if (updated && request.method === 'PATCH' && state.files.has(updated)) {
       write(updated, body, new Date())
       return send(200, { id: updated, modifiedTime: state.files.get(updated).modifiedTime })
+    }
+    const [, marked] = url.pathname.match(/^\/drive\/v3\/files\/([\w-]+)$/) ?? []
+    if (request.method === 'PATCH' && state.files.has(marked)) {
+      const { appProperties } = JSON.parse(body)
+      const file = state.files.get(marked)
+      file.appProperties = { ...file.appProperties, ...appProperties }
+      return send(200, { id: marked })
     }
     const [, id, exporting] = url.pathname.match(/^\/drive\/v3\/files\/([\w-]+)(\/export)?$/) ?? []
     const file = state.files.get(id)
