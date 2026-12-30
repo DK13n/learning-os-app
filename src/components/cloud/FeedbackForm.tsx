@@ -2,11 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { errorMessage } from '../../lib/messages'
 import { useAction } from '../../lib/useRemote'
 import type { Classroom } from '../../services/cache/db'
-import {
-  categoryLabels,
-  sendFeedback,
-  type FeedbackCategory,
-} from '../../services/cloud/classes'
+import { categoryLabels, type FeedbackCategory } from '../../services/cloud/classes'
+import { ownsClass, sendFeedback } from '../../services/feedback'
 import { fieldClass } from '../settings/field'
 import { Button, ErrorNote } from '../ui'
 
@@ -28,7 +25,7 @@ export function FeedbackForm({
   const [categories, setCategories] = useState<FeedbackCategory[]>([])
   const [comment, setComment] = useState('')
   const [sent, setSent] = useState(false)
-  const isOwner = classroom.cloud?.role === 'owner'
+  const isOwner = ownsClass(classroom)
   const mustExplain = categories.includes('error') || categories.includes('other')
   const isReady = categories.length > 0 && (!mustExplain || comment.trim() !== '')
 

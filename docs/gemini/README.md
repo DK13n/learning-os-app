@@ -8,7 +8,9 @@
 | Prompt 12 trong [03_PROMPT.md](03_PROMPT.md#prompt-12-tạo-kế-hoạch-từ-lớp-cũ) | Chuyển một lớp cũ sang lớp online |
 | [thu-nghiem/](thu-nghiem/) | Nội dung cho lớp thử |
 
-> Skill mới có đuôi `-v2`, chỉ dùng cho **lớp online**. Lớp Drive cũ vẫn dùng skill cũ cho đến khi được chuyển.
+> Skill mới có đuôi `-v2`, dùng cho **lớp online** và **lớp riêng tư tạo từ `course_plan.json`**. Lớp cũ có `00_Registry_Index.json` vẫn dùng skill cũ.
+>
+> Với lớp riêng tư, app chỉ cập nhật `00_Write_Map.json` khi chủ lớp mở app.
 >
 > Không đính kèm `docs/GEMINI_JSON_STANDARD.md` cùng bộ này. File đó mô tả quy trình registry cũ và sẽ làm Gemini nhầm.
 

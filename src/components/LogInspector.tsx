@@ -64,7 +64,9 @@ export function LogInspector({ view }: { view: ClassroomView }) {
       <p className="mt-1 text-sm text-muted">
         {mode === 'cloud'
           ? 'Ứng dụng chỉ hiện tiến độ của bạn. Chủ lớp xem được tiến độ của mọi thành viên.'
-          : 'Các file trong thư mục 04_Logs. Ứng dụng chỉ ghi vào learner_progress.json và chỉ hiện phần của bạn.'}
+          : classroom.planned
+            ? 'Các file trong thư mục 04_Logs.'
+            : 'Các file trong thư mục 04_Logs. Ứng dụng chỉ ghi vào learner_progress.json và chỉ hiện phần của bạn.'}
       </p>
       <div className="mt-3 space-y-3">
         <ProgressLog view={view} />

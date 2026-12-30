@@ -4,6 +4,7 @@ import { useCloudAccount } from '../services/cloud/account'
 import { needsSession, useAuthState, useSyncActivity } from '../lib/sync'
 import type { ClassroomView } from '../lib/useClassroom'
 import { DriveError } from '../services/drive/errors'
+import { creationOf } from '../services/planned/state'
 import { hasSession, syncsProgress } from '../services/drive/progressSync'
 
 export function SyncStatus({ view }: { view: ClassroomView }) {
@@ -14,6 +15,11 @@ export function SyncStatus({ view }: { view: ClassroomView }) {
   useCloudAccount()
 
   const status = () => {
+    const creation = classroom.planned && creationOf(classroom.planned)
+    if (syncing && creation) {
+      const text = `Đang tạo file ${creation.created}/${creation.total}`
+      return { Icon: RefreshCw, text, spin: true }
+    }
     if (syncing) return { Icon: RefreshCw, text: 'Đang đồng bộ', spin: true }
     if (needsSession(classroom) && auth !== 'connected') {
       return { Icon: CloudOff, text: 'Chờ kết nối lại Google' }
@@ -41,6 +47,7 @@ export function SyncStatus({ view }: { view: ClassroomView }) {
     if (syncsProgress(classroom) && unsent) {
       return { Icon: CloudUpload, text: `${unsent} thay đổi chờ gửi` }
     }
+    if (creation) return { Icon: CircleAlert, text: 'Chưa tạo xong file của lớp' }
     if (!classroom.lastSyncedAt) return { Icon: CloudOff, text: 'Chưa đồng bộ xong' }
     return { Icon: Check, text: `Đồng bộ ${timeAgo(classroom.lastSyncedAt)}` }
   }

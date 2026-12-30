@@ -6,14 +6,14 @@ import { errorMessage, timeAgo } from '../lib/messages'
 import { useAction, useRemote } from '../lib/useRemote'
 import type { ClassroomView } from '../lib/useClassroom'
 import type { Classroom } from '../services/cache/db'
+import { categoryLabels, reviewFeedback, type Feedback } from '../services/cloud/classes'
 import {
-  categoryLabels,
   listFeedback,
   listGuidelines,
-  reviewFeedback,
+  ownsClass,
   switchGuideline,
-  type Feedback,
-} from '../services/cloud/classes'
+  takesFeedback,
+} from '../services/feedback'
 
 const states: Record<Feedback['state'], { text: string; tone?: 'accent' | 'good' | 'warn' }> = {
   pending: { text: 'Chờ duyệt', tone: 'warn' },
@@ -27,14 +27,14 @@ export function FeedbackPage() {
   const { id = '' } = useParams()
   const view = useOpenClassroom(id)
   if (view === undefined) return null
-  if (view?.classroom.mode !== 'cloud') return <Navigate replace to="/" />
+  if (!view || !takesFeedback(view.classroom)) return <Navigate replace to="/" />
   return <FeedbackView key={id} view={view} />
 }
 
 function FeedbackView({ view }: { view: ClassroomView }) {
   const { classroom } = view
   const { data: items, error, reload } = useRemote(() => listFeedback(classroom), classroom.id)
-  const isOwner = classroom.cloud?.role === 'owner'
+  const isOwner = ownsClass(classroom)
   const pending = items?.filter((item) => item.review_status === 'pending') ?? []
   const others = items?.filter((item) => item.review_status !== 'pending') ?? []
   const titleOf = (lessonId: string | null) =>

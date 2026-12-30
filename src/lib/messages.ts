@@ -11,7 +11,7 @@ const byCode: Record<DriveErrorCode, string> = {
   http: 'Google Drive đang gặp lỗi. Hãy thử lại sau.',
   invalid_folder_link: 'Đây không phải link thư mục Google Drive.',
   network: 'Không kết nối được. Hãy kiểm tra mạng.',
-  not_found: 'Không tìm thấy file 00_Registry_Index.json. Hãy kiểm tra link và quyền xem thư mục.',
+  not_found: 'Không tìm thấy lớp học trong thư mục này. Hãy kiểm tra link và quyền xem thư mục.',
   private_folder:
     'Lớp này đang riêng tư hoặc link chưa đúng. Hãy bấm Thêm lớp học, dán link rồi chọn các file của lớp.',
   rate_limited: 'Google Drive đang giới hạn lượt gọi. Hãy thử lại sau ít phút.',
@@ -22,6 +22,11 @@ const byReason: Record<string, string> = {
   registry_not_picked: 'Bạn chưa chọn file 00_Registry_Index.json.',
   wrong_folder: 'File vừa chọn không nằm trong thư mục này. Hãy chọn lại đúng thư mục.',
   file_not_picked: 'Bạn chưa chọn file nên ứng dụng chưa ghi được vào lớp.',
+  class_not_found:
+    'Không thấy lớp này trong tài khoản Google đang dùng. Hãy kết nối bằng tài khoản đã tạo lớp.',
+  plan_not_found:
+    'Không tìm thấy course_plan.json của lớp này. Hãy khôi phục file từ thùng rác của Drive.',
+  still_creating: 'App đang tạo file cho lớp. Hãy thử lại sau ít phút.',
   popup_closed: 'Bạn đã đóng cửa sổ Google trước khi hoàn tất.',
   popup_failed_to_open: 'Trình duyệt đã chặn cửa sổ Google. Hãy cho phép popup rồi thử lại.',
 }

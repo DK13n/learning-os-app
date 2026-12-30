@@ -22,6 +22,7 @@ import { useStudyTime } from '../lib/useStudyTime'
 import type { Block, Lesson, LessonLog } from '../schemas'
 import { prefetchWeek } from '../services/drive/classroomSync'
 import { recordAttempt, recordLessonLog, scheduleFlush } from '../services/drive/progressSync'
+import { takesFeedback } from '../services/feedback'
 
 const sectionTypes: Record<string, string> = {
   warmup: 'Khởi động',
@@ -258,7 +259,7 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
         isOnline={classroom.mode === 'cloud'}
         onComplete={complete}
       />
-      {classroom.mode === 'cloud' && (
+      {takesFeedback(classroom) && (
         <details className="mt-6 rounded-2xl border border-line bg-card px-5">
           <summary className="min-h-11 cursor-pointer py-3 font-medium">Góp ý về bài này</summary>
           <div className="pb-5">

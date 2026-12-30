@@ -10,8 +10,8 @@ import { forgetAccessToken } from './googleAuth'
 
 type Credential = { token: string } | { apiKey: string }
 
-const API = 'https://www.googleapis.com/drive/v3/files'
-const UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files'
+export const API = 'https://www.googleapis.com/drive/v3/files'
+export const UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files'
 const REGISTRY_NAMES = ['00_Registry_Index.json', '00_Registry_Index']
 const MAX_RETRIES = 3
 const TIMEOUT_MS = 30_000
@@ -93,7 +93,7 @@ export class RestDriveAdapter implements DriveAdapter {
     )
   }
 
-  private async request(
+  protected async request(
     base: string,
     params: Record<string, string>,
     init: { method?: string; headers?: Record<string, string>; body?: string } = {},
@@ -115,7 +115,9 @@ export class RestDriveAdapter implements DriveAdapter {
       if (response.ok) return response
 
       const error = await toDriveError(response)
-      const retryable = error.code === 'rate_limited' || response.status >= 500
+      // Google may have created a file before it failed, and would then create another.
+      const mayRepeat = init.method !== 'POST' && response.status >= 500
+      const retryable = error.code === 'rate_limited' || mayRepeat
       if (!retryable || attempt === MAX_RETRIES) {
         if (response.status === 401) forgetAccessToken()
         throw error

@@ -13,6 +13,7 @@ import { GoogleConnectButton } from './GoogleConnect'
 import { ClassNotifications, LearnerNotifications } from './NotificationSettings'
 import { SyncStatus } from './SyncStatus'
 import { LeaveClass } from './cloud/LeaveClass'
+import { PlannedPanel } from './planned/PlannedPanel'
 import { Button, buttonClass, ErrorNote, iconButtonClass, Section } from './ui'
 
 /** Split pane beside the page on desktop, bottom sheet on mobile. */
@@ -97,6 +98,15 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
         </Section>
       )}
 
+      {classroom.planned && (
+        <Section title="Lớp riêng tư">
+          <PlannedPanel classroom={classroom} />
+          <Link to={`/classrooms/${id}/feedback`} className={buttonClass('secondary')}>
+            Góp ý cho Gemini
+          </Link>
+        </Section>
+      )}
+
       <Section title="Đồng bộ">
         <SyncStatus view={view} />
         <AllowFiles view={view} />
@@ -152,7 +162,7 @@ function DetailsBody({ view, onRemoved }: { view: ClassroomView; onRemoved: () =
                   ? 'Tiến độ của lớp này chỉ lưu trên máy và sẽ mất vĩnh viễn.'
                   : unsent > 0
                     ? `${unsent} thay đổi chưa gửi lên Drive sẽ mất vĩnh viễn. Phần đã gửi vẫn còn trên Drive.`
-                    : 'Lớp học và tiến độ trên Drive không bị ảnh hưởng.'}
+                    : `Lớp học và tiến độ trên Drive không bị ảnh hưởng.${classroom.planned ? ' Bạn mở lại được trong Thêm lớp học.' : ''}`}
               </p>
               <div className="flex gap-2">
                 <Button

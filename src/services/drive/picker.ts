@@ -65,6 +65,17 @@ export const pickFiles = (fileIds: string[]): Promise<string[]> =>
 export const pickFile = async (fileId: string): Promise<boolean> =>
   (await pickFiles([fileId])).includes(fileId)
 
+/** Lets somebody choose the file a private class is made from. */
+export async function pickCoursePlan(): Promise<string | undefined> {
+  const [id] = await openPicker('Chọn file course_plan.json', (picker) => {
+    const view = new picker.DocsView()
+    view.setMode(picker.DocsViewMode.LIST)
+    view.setQuery('course_plan')
+    return [view]
+  })
+  return id
+}
+
 /** Lets the learner choose the registry of a private folder, whose files the app cannot list. */
 export async function pickRegistry(folderId: string, filename: string): Promise<string | undefined> {
   const [id] = await openPicker(`Chọn file ${filename}`, (picker) => {

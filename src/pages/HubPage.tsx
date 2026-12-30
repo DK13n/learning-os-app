@@ -31,8 +31,8 @@ export function HubPage() {
       </div>
       {classrooms.length === 0 && (
         <p className="mt-6 max-w-prose text-muted">
-          Learning OS mở lớp học lưu trên Google Drive thành bài học, bài tập và biểu đồ tiến độ. Hãy
-          dán link thư mục lớp để bắt đầu.
+          Learning OS mở lớp học lưu trên Google Drive thành bài học, bài tập và biểu đồ tiến độ. Bấm
+          Thêm lớp học để tạo lớp riêng tư hoặc mở lớp bằng link.
         </p>
       )}
       {/* Sized by container: the details pane narrows this grid without changing the viewport. */}

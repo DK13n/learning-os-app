@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { errorMessage } from '../lib/messages'
 import { useAuthState } from '../lib/sync'
@@ -8,6 +8,11 @@ import { DriveError } from '../services/drive/errors'
 import { openPrivateFolder } from '../services/drive/linkFiles'
 import { GoogleConnectButton } from './GoogleConnect'
 import { Button, ErrorNote } from './ui'
+
+// Carries the checks for every kind of class file.
+const PrivateClassSection = lazy(() =>
+  import('./planned/PrivateClassSection').then((m) => ({ default: m.PrivateClassSection })),
+)
 
 /**
  * Opens for `?add=1` and for invite links `?addFolder={FOLDER_ID}`, which start by themselves.
@@ -50,14 +55,20 @@ function OpenDialog({ invited }: { invited: string }) {
     setError(undefined)
     return add()
   }
+  /** A modal dialog would cover Google's window and block clicks on it. */
+  const aside = async <T,>(work: () => Promise<T>): Promise<T> => {
+    dialog.current?.close()
+    try {
+      return await work()
+    } finally {
+      if (dialog.current && !dialog.current.open) dialog.current.showModal()
+    }
+  }
   const chooseFiles = async () => {
     setBusy(true)
     setChoosing(true)
     setError(undefined)
-    // A modal dialog would cover Google's window and block clicks on it.
-    dialog.current?.close()
-    await add(openPrivateFolder)
-    if (dialog.current && !dialog.current.open) dialog.current.showModal()
+    await aside(() => add(openPrivateFolder))
   }
 
   const onOpen = useEffectEvent(() => {
@@ -85,7 +96,7 @@ function OpenDialog({ invited }: { invited: string }) {
       className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl bg-card p-6 text-ink backdrop:bg-black/50"
     >
       <h2 id="add-title" className="text-lg font-semibold">
-        {hasCloud ? 'Thêm lớp học' : 'Thêm lớp học từ Google Drive'}
+        Thêm lớp học
       </h2>
       <form
         className="mt-4 space-y-4"
@@ -95,7 +106,7 @@ function OpenDialog({ invited }: { invited: string }) {
         }}
       >
         <label className="block text-sm font-medium">
-          {hasCloud ? 'Link mời hoặc link thư mục Google Drive' : 'Link thư mục'}
+          {hasCloud ? 'Link mời hoặc link thư mục Google Drive' : 'Link thư mục Google Drive'}
           <input
             type="text"
             required
@@ -124,7 +135,7 @@ function OpenDialog({ invited }: { invited: string }) {
         {mustChoose && (
           <div className="space-y-3 rounded-lg bg-soft p-3 text-sm">
             <p>
-              Đây là lớp riêng tư. Hãy cho phép ứng dụng mở các file của lớp trong cửa sổ Google:
+              Đây là lớp kiểu cũ và đang riêng tư. Hãy cho phép ứng dụng mở các file của lớp trong cửa sổ Google:
             </p>
             <ol className="list-decimal space-y-1 pl-5">
               <li>
@@ -157,6 +168,16 @@ function OpenDialog({ invited }: { invited: string }) {
           )}
         </div>
       </form>
+      {!invited && (
+        <div className="mt-6 border-t border-line pt-5">
+          <Suspense fallback={<p className="text-sm text-muted">Đang tải.</p>}>
+            <PrivateClassSection
+              aside={aside}
+              onOpened={(id) => void navigate(`/classrooms/${id}/roadmap`, { replace: true })}
+            />
+          </Suspense>
+        </div>
+      )}
     </dialog>
   )
 }

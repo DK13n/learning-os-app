@@ -11,11 +11,28 @@ Có hai kiểu lớp: **lớp Drive**, mở thẳng từ thư mục của bạn 
 | Bạn muốn | Đọc phần |
 |---|---|
 | Tạo lớp học của mình | [Tạo lớp bằng agent](#tạo-lớp-bằng-agent) |
+| Tự tạo lớp cho riêng mình | [Lớp riêng tư](#lớp-riêng-tư) |
 | Học trên app | [Mở lớp trong app](#mở-lớp-trong-app) |
 | Vào lớp của người khác, hoặc mở lớp cho học viên | [Lớp online](#lớp-online) |
 | Tự chạy app | [Tự deploy](#tự-deploy) |
 
-## Tạo lớp bằng agent
+## Lớp riêng tư
+
+Lớp chỉ mình bạn học, bài do Gemini soạn. Bài học và kết quả nằm trong Drive và trên máy của bạn, không lên máy chủ của app.
+
+1. Nhờ Gemini soạn `course_plan.json` bằng bộ skill `-v2` trong [docs/gemini/](docs/gemini/README.md).
+2. Trong app, bấm **Thêm lớp học**, kết nối Google rồi bấm **Chọn course_plan.json**.
+3. Xem lại số tuần và số buổi, rồi bấm **Tạo lớp**. Giữ app mở đến khi tạo đủ file.
+4. Ở trang lớp, mở **Soạn bài với Gemini**, bấm **Sao chép lệnh** và gửi cho Gemini.
+5. Khi Gemini ghi xong, mở lớp hoặc bấm **Kiểm tra bài mới**.
+
+- **App chỉ đọc bài mới và cập nhật danh sách cho Gemini khi bạn mở lớp.** Muốn cập nhật cả khi đóng app, dùng [lớp online](#lớp-online).
+- Trên máy khác: bấm **Thêm lớp học**, kết nối cùng tài khoản Google rồi chọn lớp trong danh sách.
+- Đừng chia sẻ thư mục lớp và đừng xóa `course_plan.json`.
+
+## Tạo lớp bằng agent (kiểu cũ)
+
+Kiểu lớp này dùng `00_Registry_Index.json` và vẫn mở được. Lớp mới nên tạo theo [Lớp riêng tư](#lớp-riêng-tư).
 
 Skill dành cho agent sẽ nằm trong thư mục `skills/` của repo này. **Phần này đang được bổ sung.**
 
@@ -39,6 +56,8 @@ Tên lớp/
 
 ## Mở lớp trong app
 
+Phần này dành cho lớp kiểu cũ có `00_Registry_Index.json`.
+
 1. Trên Drive, copy link thư mục lớp. Trong app, bấm **Thêm lớp học** rồi dán link.
 2. Đăng nhập bằng tài khoản Google đã tạo lớp.
 3. Bấm **Chọn file của lớp**. Trong cửa sổ Google, chọn `00_Registry_Index.json`.
@@ -52,7 +71,7 @@ Phiên Google kéo dài khoảng một giờ. Khi hết hạn, bạn vẫn học
 
 Để cài app: trên Android hoặc máy tính, chọn **Cài đặt ứng dụng** trong menu trình duyệt; trên iPhone, chọn **Chia sẻ** rồi **Thêm vào MH chính**.
 
-Lớp Drive chỉ dành cho bạn. Muốn dạy người khác, dùng [lớp online](#lớp-online).
+Lớp trên Drive chỉ dành cho bạn. Muốn dạy người khác, dùng [lớp online](#lớp-online).
 
 ### Không muốn cho phép từng bài mới
 

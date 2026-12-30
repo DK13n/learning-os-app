@@ -1,4 +1,4 @@
-import { Cloud, Download, Eye, FlaskConical, Pause } from 'lucide-react'
+import { Cloud, Download, Eye, FlaskConical, Lock, Pause } from 'lucide-react'
 import type { ClassroomView } from '../lib/useClassroom'
 import { domainLabels } from '../lib/messages'
 import { Badge } from './ui'
@@ -11,6 +11,11 @@ export function ClassroomBadges({ view }: { view: ClassroomView }) {
       {classroom.mode === 'demo' && (
         <Badge tone="accent">
           <FlaskConical size={12} aria-hidden /> Lớp mẫu
+        </Badge>
+      )}
+      {classroom.planned && (
+        <Badge tone="accent">
+          <Lock size={12} aria-hidden /> Lớp riêng tư
         </Badge>
       )}
       {classroom.cloud && (

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -58,7 +58,9 @@ it('joins only after a click, then opens the class', async () => {
   expect(joinClass).not.toHaveBeenCalled()
   await userEvent.click(button)
   expect(joinClass).toHaveBeenCalledWith('CODE')
-  expect(screen.getByRole('status').textContent).toBe('/classrooms/c1/roadmap')
+  await waitFor(() =>
+    expect(screen.getByRole('status').textContent).toBe('/classrooms/c1/roadmap'),
+  )
 })
 
 it('asks for an explanation where it needs one, and repeats a failed try under the same ID', async () => {

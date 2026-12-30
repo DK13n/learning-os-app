@@ -163,7 +163,19 @@ export async function addClassroom(link: string, mode?: ConnectionMode): Promise
   if (existing && (!mode || mode === existing.mode)) return syncClassroom(id)
   if (mode === 'google') return connectSignedIn(id, existing)
   if (mode) return connect(id, mode, existing)
-  if (isSignedIn() || !hasGoogleApiKey()) return connectSignedIn(id)
+  if (isSignedIn() || !hasGoogleApiKey()) {
+    try {
+      return await connectSignedIn(id)
+    } catch (error) {
+      const isUnknown = error instanceof DriveError && error.code === 'private_folder'
+      if (!isUnknown && !isMissing(error)) throw error
+      // Without a registry it may still be a private class that this app made.
+      const { openPlannedClass } = await import('../planned/open')
+      const planned = isSignedIn() ? await openPlannedClass(id) : undefined
+      if (!planned) throw error
+      return syncClassroom(id)
+    }
+  }
   try {
     return await connect(id, 'public')
   } catch (error) {
@@ -279,6 +291,7 @@ async function requireClassroom(id: string): Promise<Classroom> {
 
 async function syncOnce(id: string, force: boolean): Promise<Classroom> {
   let classroom = await requireClassroom(id)
+  if (classroom.planned) return (await import('../planned/sync')).syncPlanned(id, force)
   const adapter = await adapterFor(classroom)
   const cached = await db.cachedFiles.get([id, classroom.registryFileId])
   const readRegistry = (fileId: string) =>
@@ -418,7 +431,7 @@ export async function prefetchWeek(classroomId: string, week: number): Promise<v
   const registry = await db.cachedFiles.get([classroomId, classroom.registryFileId])
   if (registry?.data.file_type !== 'registry_index') return
   // Private classrooms get every week with a sync.
-  if (opensChosenFiles(classroom.mode)) return
+  if (classroom.planned || opensChosenFiles(classroom.mode)) return
   const refs = curriculumRefs(registry.data).filter((ref) => ref.week === week)
   const { problems } = await downloadStale(await adapterFor(classroom), classroomId, refs)
   const checked = new Set(refs.map((ref) => ref.filename))
@@ -432,6 +445,8 @@ export async function prefetchWeek(classroomId: string, week: number): Promise<v
 /** Downloads the agents' logs if the classroom changed since; returns files that failed. */
 export async function fetchLogs(classroomId: string): Promise<FileProblem[]> {
   const classroom = await requireClassroom(classroomId)
+  // A sync reads these too.
+  if (classroom.planned) return classroom.problems
   const registry = await db.cachedFiles.get([classroomId, classroom.registryFileId])
   if (registry?.data.file_type !== 'registry_index') return []
   const adapter = await adapterFor(classroom)

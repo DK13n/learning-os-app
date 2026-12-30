@@ -2,6 +2,7 @@ import { CheckCircle2, Circle, Clock, Download, Sparkles } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { ClassroomHeader, NoContent, useOpenClassroom } from '../components/ClassroomHeader'
+import { PlannedPanel } from '../components/planned/PlannedPanel'
 import { Badge } from '../components/ui'
 import { tagLabel, weekdayLabel } from '../lib/messages'
 import { pickWeek, weekSessions, type SessionCard } from '../lib/roadmap'
@@ -20,6 +21,17 @@ export function RoadmapPage() {
   return (
     <>
       <ClassroomHeader view={view} />
+      {view.classroom.planned && (
+        <details
+          open={!registry?.weeks.length}
+          className="mt-6 max-w-2xl"
+        >
+          <summary className="min-h-11 w-fit cursor-pointer py-3 font-medium">
+            Soạn bài với Gemini
+          </summary>
+          <PlannedPanel classroom={view.classroom} />
+        </details>
+      )}
       {registry ? <Weeks view={view} registry={registry} /> : <NoContent id={id} />}
     </>
   )

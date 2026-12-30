@@ -7,6 +7,7 @@ import type {
   LessonLog,
   RegisteredLearner,
 } from '../../schemas'
+import type { PlannedClass } from '../planned/state'
 
 /**
  * How content is read. `google`: signed in; `public`: API key; `demo`: bundled fixtures;
@@ -42,6 +43,8 @@ export interface Classroom {
   mode: ConnectionMode
   /** Set in mode `cloud`. */
   cloud?: CloudLink
+  /** Set for a private class whose files this app made from a `course_plan.json`. */
+  planned?: PlannedClass
   /** Progress stays on this device: the learner cannot write it, or has not linked the file yet. */
   readOnly: boolean
   projectId: string

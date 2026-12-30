@@ -33,11 +33,16 @@ export function PrivacyPage() {
             bài tập, cài đặt, nhật ký và tiến độ của lớp. Ứng dụng chỉ ghi vào file tiến độ và phần
             cài đặt thông báo, và không xem được file khác.
           </li>
+          <li>
+            <strong>Các file ứng dụng tạo cho lớp riêng tư của bạn:</strong> khi bạn tạo lớp từ
+            course_plan.json, ứng dụng tạo một thư mục trong Drive của bạn, đọc bài do Gemini ghi vào
+            đó và cập nhật danh sách file, thông tin lớp, tiến độ và góp ý. Các dữ liệu này không gửi
+            lên máy chủ của ứng dụng.
+          </li>
         </ul>
         <p>
           Nếu bạn nhập Google Client ID riêng trong Cài đặt, ứng dụng xin quyền với toàn bộ Drive.
-          Khi đó ứng dụng vẫn chỉ đọc các thư mục lớp bạn thêm, chỉ ghi file tiến
-          độ và cài đặt thông báo của lớp.
+          Khi đó ứng dụng vẫn chỉ đọc các thư mục lớp bạn thêm và chỉ ghi những file nêu trên.
         </p>
         <p>
           Dữ liệu Google chỉ dùng cho các việc trên. Ứng dụng không bán dữ liệu, không dùng cho

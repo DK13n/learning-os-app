@@ -123,20 +123,27 @@ export async function startFakeGoogle({ clientId, port = 0 }) {
       if (afterCreating) create(request, url, body)
       return send(status, { error: { errors: [{ reason: 'backendError' }] } })
     }
-    const meta = (file) => ({ ...file, text: undefined })
+    const meta = (file) => ({ ...file, text: undefined, ownedByMe: true, capabilities: { canEdit: true } })
     if (url.pathname === '/upload/drive/v3/files') {
       return send(200, meta(create(request, url, body)))
     }
     if (url.pathname === '/drive/v3/files') {
       if (request.method === 'POST') return send(200, meta(create(request, url, body)))
-      const value = url.searchParams.get('q').match(/value='([^']+)'/)[1]
-      const files = [...state.files.values()].filter((file) => file.appProperties?.losClass === value)
+      const query = url.searchParams.get('q')
+      const marks = [...query.matchAll(/key='([^']+)' and value='([^']+)'/g)]
+      const names = [...query.matchAll(/name = '([^']+)'/g)].map(([, name]) => name)
+      const files = [...state.files.values()].filter(
+        (file) =>
+          (!names.length || names.includes(file.name)) &&
+          marks.every(([, key, value]) => file.appProperties?.[key] === value) &&
+          !(query.includes('trashed = false') && file.trashed),
+      )
       return send(200, { files: files.map(meta) })
     }
     const [, updated] = url.pathname.match(/^\/upload\/drive\/v3\/files\/([\w-]+)$/) ?? []
     if (updated && request.method === 'PATCH' && state.files.has(updated)) {
       write(updated, body, new Date())
-      return send(200, { id: updated })
+      return send(200, { id: updated, modifiedTime: state.files.get(updated).modifiedTime })
     }
     const [, id, exporting] = url.pathname.match(/^\/drive\/v3\/files\/([\w-]+)(\/export)?$/) ?? []
     const file = state.files.get(id)
