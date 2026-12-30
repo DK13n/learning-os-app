@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { validateDriveFile } from '../../src/schemas'
-import { classes, google, planWith } from './harness'
+import { classes, cron, env, google, planWith } from './harness'
 import { lesson, map, openClass, planId, published, readDoc, settle, slot, slots, write } from './openClass'
 
 beforeEach(openClass)
@@ -87,6 +87,28 @@ describe('changing the course plan', () => {
     google.write(planId, planWith(() => {}))
     await settle()
     expect((await classes())[0]!.plan_issues).toEqual([])
+  })
+
+  it('adds a new block type to the manifest', async () => {
+    google.write(planId, planWith((plan) => plan.lesson_blueprint.enabled_block_types.push('visual_lab')))
+    await settle()
+    expect((await readDoc('manifest')).lesson_blueprint.enabled_block_types).toContain('visual_lab')
+  })
+
+  it('takes over a plan that only an older version of the app refused', async () => {
+    google.write(planId, planWith((plan) => plan.lesson_blueprint.enabled_block_types.push('visual_lab')))
+    const { modifiedTime } = google.state.files.get(planId)!
+    await env.DB.prepare('UPDATE classes SET plan_issues = ?, plan_modified_time = ?')
+      .bind('[{"path":"lesson_blueprint.enabled_block_types[7]","message":"Invalid option"}]', modifiedTime)
+      .run()
+    // Lessons do not wait for a plan that may be refused again.
+    await write('lesson:W01_S01', lesson())
+    await cron()
+    expect(await published('lesson:W01_S01')).not.toBeNull()
+    await settle()
+    await settle()
+    expect((await classes())[0]!.plan_issues).toEqual([])
+    expect((await readDoc('manifest')).lesson_blueprint.enabled_block_types).toContain('visual_lab')
   })
 
   it('tells the owner when the plan is in the trash', async () => {

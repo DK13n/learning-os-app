@@ -451,7 +451,7 @@ Trong một lượt:
 2. Liệt kê file của lớp (`id, modifiedTime, trashed`) và đọc thông tin `course_plan.json`.
 3. So `modifiedTime` với lần xử lý trước. Bỏ qua file vừa sửa trong 2 phút gần nhất, vì Gemini có thể đang ghi. File này được xử lý ở lượt sau.
 4. Tải tối đa 1 file thay đổi, ưu tiên `course_plan`, rồi kế hoạch tuần, bài học, bài tập, nhật ký. Nếu còn, đặt lịch quét lại sau 1 phút.
-5. Kiểm tra từng file rồi lưu. File lỗi không chặn file khác.
+5. Kiểm tra từng file rồi lưu. File lỗi không chặn file khác. `course_plan.json` đang bị từ chối được đọc lại ở lượt không có file nào khác thay đổi, vì bản app mới có thể chấp nhận nó.
 6. Cập nhật `00_Write_Map.json`, manifest, `learner_progress.json` và `feedback_inbox.json` nếu cần.
 
 Thay đổi do chính Worker ghi không được tính là thay đổi của Gemini.

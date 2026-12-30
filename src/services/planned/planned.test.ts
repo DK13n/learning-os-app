@@ -348,6 +348,21 @@ it('adds files when the course plan grows and keeps notification settings', asyn
   expect((await get(id)).title).toBe('Tên mới')
 })
 
+it('takes over a course plan that only an older version of the app refused', async () => {
+  const planId = addPlan()
+  const id = await newClass(planId)
+  const refused = sample('course_plan.json', (plan) => plan.lesson_blueprint.enabled_block_types.push('new_block'))
+  google.write(planId, refused)
+  await syncClassroom(id)
+  expect((await get(id)).problems[0]).toMatchObject({ filename: 'course_plan.json' })
+  // The file keeps its time, as if this version of the app were the first to know the block.
+  google.state.files.get(planId)!.text = refused.replace('new_block', 'visual_lab')
+  await syncClassroom(id)
+  expect((await get(id)).problems).toEqual([])
+  const manifest = await doc<ProjectManifest>(id, 'manifest')
+  expect(manifest.lesson_blueprint.enabled_block_types).toContain('visual_lab')
+})
+
 it('keeps a published lesson the plan dropped, on other devices too', async () => {
   const planId = addPlan()
   const id = await newClass(planId)

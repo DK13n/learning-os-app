@@ -79,6 +79,11 @@ async function scanOnce(env: Env, drive: Drive, row: ClassRow, slots: SlotRow[])
     }
   }
 
+  // An update of the app may accept what it refused before. Everything else goes first.
+  if (planFile && !planFile.trashed && row.plan_issues !== '[]' && !ready.length && !waiting) {
+    queue(planFile)
+  }
+
   // Files that Drive keeps refusing must not hold up those after them.
   if (row.last_error && ready.length) {
     const turn = Math.floor(Date.now() / 60_000) % ready.length

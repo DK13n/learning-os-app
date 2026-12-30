@@ -148,7 +148,9 @@ export class PlannedSync {
       state.planModified = ''
       return refuse('', 'Không tìm thấy file trên Drive. Lớp vẫn dùng kế hoạch cũ')
     }
-    if (!force && file.modifiedTime === state.planModified) return
+    // A refused plan is read again, because an update of the app may accept it.
+    const isRead = file.modifiedTime === state.planModified && !state.planIssues.length
+    if (!force && isRead) return
     const result = await readPlan(this.drive, file)
     state.planModified = file.modifiedTime
     if ('issues' in result) state.planIssues = result.issues
