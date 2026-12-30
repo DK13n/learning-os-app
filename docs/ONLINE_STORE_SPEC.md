@@ -398,9 +398,9 @@ Muốn thêm buổi ngoài kế hoạch, Gemini sửa `course_plan.json` trướ
 | `learning-weekly-planner` | `plan:{n}`, `log:guidelines` | Xử lý feedback trước. Đọc `learner_progress.json` để điều chỉnh. Bỏ trường `lesson_file_id`; mọi buổi ghi `status: "planned"` |
 | `learning-lesson-author` | `lesson:{id}`, `log:guidelines` | Xử lý feedback trước. `status: "draft"` cho đến khi qua kiểm định |
 | `learning-exercise-builder` | `bank:{slug}` | Đọc bản hiện có, nối bài mới vào cuối `items`, giữ mọi bài cũ |
-| `learning-qa-publisher` | `lesson:{id}`, `bank:{slug}`, `log:qa`, `log:ledger` | Trong bộ bài tập, chỉ sửa và chấm điểm bài chưa có điểm. Mỗi lượt chạy chỉ làm một việc: kiểm định bài học, đăng bài học, hoặc kiểm định bài tập. Chuyển bài sang `published` là bước **cuối cùng** của lượt đăng |
+| `learning-qa-publisher` | `lesson:{id}`, `bank:{slug}`, `log:qa`, `log:ledger` | Trong bộ bài tập, chỉ sửa và chấm điểm bài chưa có điểm. Lịch tự động dùng `CHẠY TIẾP CHUỖI BÀI HỌC`: làm nốt các bước còn thiếu của một bài học, từ tạo bài tập đến gửi email. Vẫn gọi riêng được từng việc. Chuyển bài sang `published` là bước **cuối cùng** của lượt đăng |
 
-Email nhắc học: gửi bằng tác vụ riêng, ít nhất 1 giờ sau lượt đăng bài, sau khi slot có trạng thái `published`, không phải ngay sau khi ghi. Gửi xong thì ghi `notified_at` vào mục của bài trong `content_ledger.lessons_index` để không gửi lại. Cách tính người nhận không đổi (`SPEC.md` 3.4).
+Email nhắc học: là bước cuối của chuỗi, gửi khi file bài học đã `published`. Kho online có thể trễ khoảng 15 phút, nên email nhắc học viên mở lại sau nếu chưa thấy bài. Gửi xong thì ghi `notified_at` vào mục của bài trong `content_ledger.lessons_index` để không gửi lại. Mọi người nhận nằm ở BCC. Cách tính người nhận không đổi (`SPEC.md` 3.4).
 
 ### 4.4 Mẫu lệnh cho tác vụ theo lịch
 

@@ -146,25 +146,21 @@ Mở 00_Write_Map.json có ID: <ID>. Với từng slot trong next.fix:
 Báo cáo: slot_key | lỗi | đã sửa thế nào | JSON đọc lại hợp lệ hay không.
 ```
 
-## Prompt 10: Tách lượt trong skill kiểm định
+## Prompt 10: Chạy tiếp chuỗi bài học
 
-Chỉ cần khi đã viết skill `-v2` trước ngày 2026-12-30. Đính kèm bản mới của `01_YEU_CAU_CHINH_SKILL.md` và `02_CHUAN_JSON.md`.
+Dùng đúng nội dung này cho cả lần chạy tay lẫn lịch C1 và C2. Gửi trong cuộc trò chuyện mới. Bước cuối gửi email thật nếu thông báo của lớp đang bật.
 
 ```text
-Tôi đính kèm bản mới của 01_YEU_CAU_CHINH_SKILL.md và 02_CHUAN_JSON.md.
-Sửa đúng hai skill:
-- learning-qa-publisher-v2: theo mục 4.6. Mỗi lần chạy chỉ làm MỘT trong ba việc:
-  KIỂM ĐỊNH BÀI HỌC, ĐĂNG BÀI HỌC, KIỂM ĐỊNH BÀI TẬP.
-- learning-pipeline-orchestrator-v2: theo mục 4.2, tác vụ B chia thành B1 đến B5.
-
-Giữ nguyên mọi phần khác, nhất là khối QUY TẮC GHI FILE LEARNING OS và cách kiểm
-định 4 lớp. Không đụng skill cũ. Không tạo, bật hay sửa tác vụ theo lịch.
-
-Trả về toàn bộ nội dung hai skill sau khi sửa, và nói rõ bạn đã tự lưu được hay tôi
-phải tự dán vào.
+Dùng skill learning-qa-publisher-v2, và skill learning-exercise-builder-v2 khi cần tạo bài tập.
+Mở file 00_Write_Map.json trên Google Drive có ID: <ID FILE 00_Write_Map.json>
+Việc cần làm: CHẠY TIẾP CHUỖI BÀI HỌC
+Bỏ qua bước đã xong, làm lần lượt các bước còn lại của một bài học rồi dừng.
+Ghi đè đúng file có sẵn, không tạo file mới. Nếu bị chặn hoặc cần duyệt, dừng và báo.
 ```
 
-## Prompt 11: Kiểm định và đăng
+Chạy lại đến khi báo cáo ghi `HOÀN TẤT`. Số lần chạy cho biết cần bao nhiêu lịch C.
+
+## Prompt 11: Chạy riêng từng việc kiểm định và đăng
 
 Gửi từng lệnh trong một cuộc trò chuyện mới, lệnh trước xong mới gửi lệnh sau. Thay `<VIỆC>` bằng một trong ba dòng:
 

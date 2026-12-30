@@ -1,10 +1,10 @@
 ---
 name: learning-pipeline-orchestrator-v2
-description: Read a Learning OS classroom via 00_Write_Map.json on Google Drive after the web app creates the class, verify the 4 core v2 sub-skills, overwrite 04_Logs/pipeline_config.json (slot log:pipeline) strictly compliant with schema_version 1.0.0, and output ready-to-use scheduled task prompts for any agent or scheduler (Group A weekly, Group B split into sequential tasks B1 to B5, and Group C email alert) plus a Dry Run sequence. Use when setting up or updating automated lesson, exercise, QA, and email notification schedules for a Learning OS classroom.
+description: Set up the automatic schedule of a Learning OS classroom. Reads 00_Write_Map.json on Google Drive after the web app creates the class, checks the 4 core v2 sub-skills, overwrites 04_Logs/pipeline_config.json (slot log:pipeline) under schema_version 1.0.0, and outputs 4 ready-to-paste schedule cards for any agent or scheduler (A weekly plan, B new lesson, C1 and C2 the same resumable command that adds exercises, checks, publishes, scores and sends the study email) plus a Dry Run sequence. Use when setting up or updating the lesson, exercise, QA and email schedule of a classroom.
 ---
 # learning-pipeline-orchestrator-v2
 
-Đọc ngữ cảnh lớp học **Learning OS** qua `00_Write_Map.json` trên Google Drive (sau khi web app đã tạo lớp), kiểm tra bộ 4 sub-skill lõi bản v2 (`learning-weekly-planner-v2`, `learning-lesson-author-v2`, `learning-exercise-builder-v2`, `learning-qa-publisher-v2`), ghi đè file `04_Logs/pipeline_config.json` (slot `log:pipeline`), và xuất sẵn bộ 3 nhóm thẻ đặt lịch tự động, dùng được với mọi agent và công cụ đặt lịch (Nhóm A hằng tuần, Nhóm B mỗi ngày học chia thành các tác vụ riêng nối tiếp B1 đến B5, Nhóm C gửi email nhắc học) kèm chuỗi lệnh chạy thử (Dry Run).
+Đọc ngữ cảnh lớp học **Learning OS** qua `00_Write_Map.json` trên Google Drive (sau khi web app đã tạo lớp), kiểm tra bộ 4 sub-skill lõi bản v2 (`learning-weekly-planner-v2`, `learning-lesson-author-v2`, `learning-exercise-builder-v2`, `learning-qa-publisher-v2`), ghi đè file `04_Logs/pipeline_config.json` (slot `log:pipeline`), và xuất sẵn **4 thẻ lịch** dùng được với mọi agent và công cụ đặt lịch: A soạn kế hoạch tuần, B soạn bài học, C1 và C2 cùng một lệnh chạy tiếp để hoàn thiện, đăng bài và gửi email. Kèm chuỗi lệnh chạy thử (Dry Run).
 
 **Công cụ cần có:** skill này không phụ thuộc agent hay MCP cụ thể. Agent phải đọc được toàn bộ Google Docs theo `file_id` và ghi đè toàn bộ nội dung file có sẵn bằng văn bản thuần, giữ nguyên `file_id`. Thiếu khả năng nào thì DỪNG và báo rõ. Không thay bằng cách tạo file mới trên Drive hay lưu file trên máy.
 
@@ -90,40 +90,69 @@ QUY TẮC GHI FILE LEARNING OS
    - `learning-qa-publisher-v2`
 2. Không tạo trùng lặp nếu 4 sub-skill đã có sẵn. Chỉ đề xuất thêm `custom_skills` (lưu mảng tên skill dạng chuỗi, không lưu object) nếu môn học có quy trình đặc thù mà 4 skill lõi không bao phủ.
 
-### Bước 3: Thiết kế 3 nhóm tác vụ theo lịch (A, B1–B5, C) và ghi đè `log:pipeline`
+### Bước 3: Thiết kế 4 lịch và ghi đè `log:pipeline`
 
-1. Thiết kế đủ **3 nhóm tác vụ theo lịch**, hai nhóm cách nhau **ít nhất 1 giờ** và **không tác vụ nào chạy song song** (đặc biệt `learning-weekly-planner-v2` và `learning-lesson-author-v2` không bao giờ chạy song song vì cùng ghi `teaching_guidelines.json`):
-   - **Nhóm A, hằng tuần (`task_weekly_plan`):** chạy 1 lần/tuần trước bài học đầu tiên của tuần đó (trước lượt B1 đầu tuần ít nhất 1 giờ), gọi `learning-weekly-planner-v2` để soạn kế hoạch tuần.
-   - **Nhóm B, mỗi ngày học (theo `preferred_days` trong manifest):** gồm các lượt nối tiếp, **mỗi lượt là một tác vụ riêng**, theo đúng thứ tự từ **B1 đến B5**. **Không gộp hai lượt vào một lần chạy**, vì agent có thể hết lượt gọi công cụ giữa chừng. **Giữa hai lượt B cách nhau ít nhất 30 phút:**
-     - **B1 (`task_b1_lesson_author` — Soạn bài học):** gọi `learning-lesson-author-v2`. **Giữ Cold-Start Guard trong lượt B1:** nếu kế hoạch tuần chưa soạn (chứa `slot_placeholder` hoặc trống), chạy trọn `learning-weekly-planner-v2`, đọc lại file kế hoạch tuần xác minh hợp lệ, rồi mới chạy `learning-lesson-author-v2`. (Chạy nối tiếp trong một lượt là được phép; chỉ cấm chạy song song.)
-     - **B2 (`task_b2_exercise_builder` — Soạn bài tập):** chạy sau B1 ít nhất 30 phút, gọi `learning-exercise-builder-v2` để nối bài tập mới (chưa ghi `qa_score`) vào các bộ bài tập liên quan.
-     - **B3 (`task_b3_qa_lesson` — Kiểm định bài học):** chạy sau B2 ít nhất 30 phút, gọi `learning-qa-publisher-v2` thực hiện đúng **Việc 1: `KIỂM ĐỊNH BÀI HỌC`** (kiểm định 4 lớp + định hướng, sửa tối đa 2 vòng, ghi `log:qa`, ghi bài học vẫn là `status: "draft"` với `qa_metadata` thật).
-     - **B4 (`task_b4_publish_lesson` — Đăng bài học):** chạy sau B3 ít nhất 30 phút, gọi `learning-qa-publisher-v2` thực hiện đúng **Việc 2: `ĐĂNG BÀI HỌC`** (kiểm tra `qa_score` đạt ngưỡng, cập nhật `log:ledger`, rồi ghi lại bài học chỉ đổi `status` thành `"published"` ở bước sau cùng).
-     - **B5 (`task_b5_qa_bank_{group_slug}` — Kiểm định bài tập, mỗi bộ một tác vụ riêng):** chạy sau B4 ít nhất 30 phút; với mỗi bộ bài tập trong `lesson_blueprint.exercise_groups`, tách thành **một tác vụ riêng** (cách nhau ít nhất 30 phút), gọi `learning-qa-publisher-v2` thực hiện đúng **Việc 3: `KIỂM ĐỊNH BÀI TẬP`** cho đúng bộ `bank:{group_slug}` đó.
-   - **Nhóm C (`task_email_alert` — Nhắc học qua email):** chạy **sau lượt B4 ít nhất 1 giờ** vào các ngày học (và không trùng giờ với bất kỳ tác vụ B5 nào), gọi `learning-qa-publisher-v2` chỉ gửi email nhắc học cho các bài đã có trạng thái `published` trong `00_Write_Map.json` và chưa có `notified_at` trong `content_ledger.json`.
-2. Soạn toàn bộ object `pipeline_config` hợp lệ theo Mục 5 (liệt kê đầy đủ từng tác vụ `A`, `B1`, `B2`, `B3`, `B4`, từng tác vụ `B5` theo `exercise_groups`, và `C` trong `scheduled_tasks[]`). Chạy hết danh sách kiểm tra ở Mục 6.
+1. Thiết kế đúng 4 lịch:
+
+| Lịch | `task_id` | Khi nào | Việc |
+|---|---|---|---|
+| A | `task_weekly_plan` | Mỗi tuần một lần, trước lịch B đầu tiên của tuần ít nhất 3 giờ | `learning-weekly-planner-v2` soạn kế hoạch tuần |
+| B | `task_lesson_author` | Mỗi ngày học theo `preferred_days` | `learning-lesson-author-v2` soạn đúng một bài học |
+| C1 | `task_lesson_chain_1` | Cùng ngày, sau B ít nhất 2 giờ | `learning-qa-publisher-v2` với `CHẠY TIẾP CHUỖI BÀI HỌC` |
+| C2 | `task_lesson_chain_2` | Cùng ngày, sau C1 ít nhất 2 giờ, trước giờ học | **Đúng lệnh của C1**, làm nốt phần C1 còn dở |
+
+   - **Cold-Start Guard trong lịch B:** nếu kế hoạch tuần chưa soạn (chứa `slot_placeholder` hoặc trống), chạy trọn `learning-weekly-planner-v2`, đọc lại file kế hoạch tuần xác minh hợp lệ, rồi mới chạy `learning-lesson-author-v2`.
+   - **Không hai lịch nào chạy song song.** Một số công cụ, như Gemini, có thể bắt đầu sớm tới một giờ trước giờ hẹn, nên giữ khoảng cách ít nhất 2 giờ. Lịch A và B tuyệt đối không chạy song song vì cùng ghi `teaching_guidelines.json`.
+   - Không tách riêng lịch tạo bài tập, kiểm định, đăng bài hay gửi email: chuỗi đã gồm các việc này và tự bỏ qua bước đã xong.
+   - **Thêm C3, C4... (`task_lesson_chain_3`...)** với cùng lệnh khi lần chạy thử cho thấy hai lượt chưa đủ, thường gặp khi lớp có nhiều bộ bài tập hoặc agent giới hạn ít lượt gọi công cụ. Bước còn dở luôn được làm tiếp ở lượt sau, kể cả sang ngày học kế tiếp.
+2. Soạn toàn bộ object `pipeline_config` hợp lệ theo Mục 5, mỗi lịch một mục trong `scheduled_tasks[]`. Đặt `name` dễ hiểu, ví dụ `[LearningOS] Kế hoạch tuần`, `[LearningOS] Soạn bài`, `[LearningOS] Hoàn thiện và đăng bài (lần 1)`. Chạy hết danh sách kiểm tra ở Mục 6.
 3. **Ghi đè toàn bộ** nội dung vào file `file_id` của slot `log:pipeline` dưới dạng **văn bản thuần JSON**.
 4. Đọc lại file `log:pipeline` từ Drive và kiểm tra lại `JSON.parse` cùng `project_id`.
 
-### Bước 4: Xuất bộ Thẻ Lịch (A, B1–B5, C) & chuỗi lệnh chạy thử (Dry Run)
+### Bước 4: Xuất 4 thẻ lịch và chuỗi lệnh chạy thử (Dry Run)
 
-Trả về cho chủ lớp mẫu báo cáo ở Mục 7 kèm bộ prompt copy-paste sẵn sàng (**lệnh của mỗi tác vụ theo lịch bắt buộc phải chứa `file_id` của `00_Write_Map.json`**):
+Trả về mẫu báo cáo ở Mục 7 kèm các thẻ lịch. Quy tắc cho mọi thẻ:
 
-Quy tắc cho mọi thẻ lịch:
-   - Hỏi chủ lớp đặt lịch bằng công cụ nào nếu chưa rõ. Ghi ngày, giờ và múi giờ; nếu dùng cron thì ghi thêm biểu thức cron theo giờ của máy chạy lịch.
-   - Mỗi thẻ là một phiên mới, không nhớ các phiên trước. Prompt phải tự đủ: nêu tên skill, tên việc, `project_id`, `file_id` của `00_Write_Map.json`, và yêu cầu dừng rồi báo cáo thay vì chờ hỏi lại.
-   - Mỗi lớp chỉ dùng một agent chạy lịch. Nhắc chủ lớp tắt lịch cũ trước khi chuyển sang agent khác.
-   - Nhắc chủ lớp cho phép trước công cụ đọc và ghi Google Docs (và gửi email với Thẻ Lịch C) để lịch không dừng lại chờ duyệt.
+- Hỏi chủ lớp đặt lịch bằng công cụ nào nếu chưa rõ. Ghi tên lịch, ngày, giờ và múi giờ; nếu dùng cron thì ghi thêm biểu thức cron theo giờ của máy chạy lịch.
+- Mỗi thẻ là một phiên mới, không nhớ các phiên trước. Chép đúng lệnh mẫu dưới đây, thay `<PROJECT_ID>` và `<WRITE_MAP_ID>` bằng giá trị thật.
+- Mỗi lớp chỉ dùng một agent chạy lịch. **Nhắc chủ lớp tắt các lịch cũ của lớp này (bộ A, B1 đến B5, C) trước khi bật bộ mới**, nếu không hai bộ lịch sẽ ghi đè lên nhau. Không tự tắt thay chủ lớp.
+- Nhắc chủ lớp cho phép trước công cụ đọc và ghi Google Docs, và công cụ gửi email cho C1, C2, để lịch không dừng lại chờ duyệt.
+- Với Gemini: thêm vào đầu lệnh câu "Đặt lịch chạy lúc <GIỜ>, <NGÀY> hằng tuần:", rồi kiểm tra ngày giờ trong bản tóm tắt Gemini trả về. Gemini cho tối đa 10 lịch đang bật trong một tài khoản.
 
-1. **Nhóm A — Thẻ Lịch A (Hằng tuần):** Tên lịch, tần suất, giờ gợi ý (trước lượt B1 đầu tuần ít nhất 1 giờ), và prompt gọi `learning-weekly-planner-v2` kèm `project_id` và `file_id` của `00_Write_Map.json`.
-2. **Nhóm B — Các Thẻ Lịch nối tiếp B1 đến B5 (Mỗi ngày học theo `preferred_days`, mỗi lượt cách nhau ít nhất 30 phút, tuyệt đối không gộp hai lượt vào một lần chạy):**
-   - **Thẻ Lịch B1 (Soạn bài học + Cold-Start Guard):** Tên lịch, ngày, giờ gợi ý, và prompt kiểm tra kế hoạch tuần (nếu chưa soạn — `slot_placeholder` hoặc trống — chạy trọn `learning-weekly-planner-v2`, đọc lại file) rồi chạy `learning-lesson-author-v2`, kèm `project_id` và `file_id` của `00_Write_Map.json`.
-   - **Thẻ Lịch B2 (Soạn bài tập):** Tên lịch, ngày, giờ gợi ý (sau B1 ít nhất 30 phút), và prompt gọi `learning-exercise-builder-v2`, kèm `project_id` và `file_id` của `00_Write_Map.json`.
-   - **Thẻ Lịch B3 (Kiểm định bài học):** Tên lịch, ngày, giờ gợi ý (sau B2 ít nhất 30 phút), và prompt gọi `learning-qa-publisher-v2` nêu rõ việc **`KIỂM ĐỊNH BÀI HỌC`**, kèm `project_id` và `file_id` của `00_Write_Map.json`.
-   - **Thẻ Lịch B4 (Đăng bài học):** Tên lịch, ngày, giờ gợi ý (sau B3 ít nhất 30 phút), và prompt gọi `learning-qa-publisher-v2` nêu rõ việc **`ĐĂNG BÀI HỌC`**, kèm `project_id` và `file_id` của `00_Write_Map.json`.
-   - **Thẻ Lịch B5 (Kiểm định bài tập — tách 1 thẻ riêng cho mỗi bộ `group_slug` trong `exercise_groups`):** Tên lịch, ngày, giờ gợi ý (sau B4 ít nhất 30 phút; các thẻ B5 cách nhau ít nhất 30 phút), mỗi prompt gọi `learning-qa-publisher-v2` nêu rõ việc **`KIỂM ĐỊNH BÀI TẬP`** và đúng tên bộ `bank:{group_slug}`, kèm `project_id` và `file_id` của `00_Write_Map.json`.
-3. **Nhóm C — Thẻ Lịch C (Gửi email nhắc học):** Tên lịch, các ngày theo `preferred_days`, giờ gợi ý (**sau lượt B4 ít nhất 1 giờ** và không trùng giờ với bất kỳ thẻ B5 nào), và prompt gọi `learning-qa-publisher-v2` chỉ thực hiện bước gửi email nhắc học cho bài đã `published` trong `00_Write_Map.json` và chưa có `notified_at`, kèm `project_id` và `file_id` của `00_Write_Map.json`.
-4. **Chuỗi lệnh chạy thử ngay (Dry Run):** Xuất các câu prompt copy-paste **tách riêng từng lượt B1 → B2 → B3 → B4 → B5 (mỗi bộ bài tập một lệnh)** để chủ lớp chạy thử nối tiếp Tuần 1 - Buổi 1 (mọi lệnh đều kèm `file_id` của `00_Write_Map.json`; không gộp nhiều lượt vào một lần chạy).
+**Lịch A:**
+
+```text
+Dùng skill learning-weekly-planner-v2.
+Lớp: <PROJECT_ID>. Mở file 00_Write_Map.json trên Google Drive có ID: <WRITE_MAP_ID>
+Soạn kế hoạch cho đúng MỘT tuần tiếp theo chưa có kế hoạch.
+Ghi đè đúng file có sẵn, không tạo file mới. Nếu bị chặn hoặc cần duyệt, dừng và báo, không chờ trả lời.
+```
+
+**Lịch B:**
+
+```text
+Dùng skill learning-lesson-author-v2.
+Lớp: <PROJECT_ID>. Mở file 00_Write_Map.json trên Google Drive có ID: <WRITE_MAP_ID>
+Nếu tuần của bài tiếp theo chưa có kế hoạch, chạy trọn skill learning-weekly-planner-v2 trước và đọc lại file kế hoạch.
+Sau đó soạn hoặc sửa đúng MỘT bài học.
+Ghi đè đúng file có sẵn, không tạo file mới. Nếu bị chặn hoặc cần duyệt, dừng và báo, không chờ trả lời.
+```
+
+**Lịch C1 và C2 (cùng một lệnh):**
+
+```text
+Dùng skill learning-qa-publisher-v2, và skill learning-exercise-builder-v2 khi cần tạo bài tập.
+Lớp: <PROJECT_ID>. Mở file 00_Write_Map.json trên Google Drive có ID: <WRITE_MAP_ID>
+Việc cần làm: CHẠY TIẾP CHUỖI BÀI HỌC
+Bỏ qua bước đã xong, làm lần lượt các bước còn lại của một bài học rồi dừng.
+Ghi đè đúng file có sẵn, không tạo file mới. Nếu bị chặn hoặc cần duyệt, dừng và báo, không chờ trả lời.
+```
+
+**Chuỗi lệnh chạy thử (Dry Run)**, mỗi lệnh trong một phiên mới, lệnh trước xong mới chạy lệnh sau:
+
+1. Chạy lệnh của lịch B.
+2. Chạy lệnh của lịch C1. Báo trước cho chủ lớp: nếu thông báo của lớp đang bật, bước cuối sẽ **gửi email thật** cho học viên. Muốn thử an toàn thì tạm tắt thông báo hoặc chỉ để lại email của chủ lớp trong web app.
+3. Chạy lại đúng lệnh C1 cho đến khi dòng `Chuỗi:` ghi `HOÀN TẤT`, và đếm số lần chạy. Cần hơn 2 lần thì thêm C3, C4... cho đủ số lần đó.
 
 ---
 
@@ -202,8 +231,8 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 5. Số không nằm trong ngoặc kép; Boolean (`enabled`) là `true`/`false`; mảng rỗng viết `[]`?
 6. Mọi giá trị enum (`status`, `days`) đúng từng chữ?
 7. Mọi dấu `\` của LaTeX (nếu có) đã nhân đôi, và **không** chỗ nào khác có `\\n` hay `\\"`? Đủ dấu phẩy giữa các trường?
-8. `task_id` không trùng; có đủ 3 nhóm tác vụ A, B (chia riêng thành B1, B2, B3, B4, và mỗi bộ bài tập một tác vụ B5, cách nhau ít nhất 30 phút, không gộp 2 lượt), và C (sau B4 ít nhất 1 giờ); hai nhóm cách nhau ít nhất 1 giờ và không tác vụ nào chạy song song?
-9. Mọi prompt trong các Thẻ Lịch (A, B1–B5, C) và chuỗi lệnh Dry Run đều chứa `file_id` của `00_Write_Map.json`, và các thẻ B3/B4/B5 nêu đúng tên việc của `learning-qa-publisher-v2`?
+8. `task_id` không trùng; có đủ 4 lịch A, B, C1, C2; các lịch cùng ngày cách nhau ít nhất 2 giờ, lịch A trước lịch B đầu tuần ít nhất 3 giờ, và không lịch nào chạy song song?
+9. Mọi thẻ lịch đều chứa `project_id` và `file_id` thật của `00_Write_Map.json`; C1 và C2 giống hệt nhau và có đúng tên `CHẠY TIẾP CHUỖI BÀI HỌC`?
 10. `file_id` của file ghi đè lấy từ slot `log:pipeline` trong `00_Write_Map.json`?
 11. File không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?
 12. Sau khi ghi đè, đã đọc lại file từ Drive và kiểm tra lại câu 1 cùng `project_id`?
@@ -229,5 +258,5 @@ Hành động: ghi mới | sửa lỗi | bỏ qua | dừng
 JSON đọc lại hợp lệ: có | không
 Có tạo file mới: có | không
 Có bị yêu cầu duyệt: có | không
-Ghi chú: <trạng thái pipeline_config, xác nhận 3 nhóm thẻ lịch A / B1–B5 / C kèm chuỗi Dry Run, hoặc lý do dừng>
+Ghi chú: <trạng thái pipeline_config, xác nhận 4 thẻ lịch A / B / C1 / C2 kèm chuỗi Dry Run, hoặc lý do dừng>
 ```

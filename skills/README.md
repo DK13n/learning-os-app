@@ -1,9 +1,10 @@
 # Skill soạn lớp cho Learning OS
 
-6 skill này dùng được với mọi agent đọc được `SKILL.md` và có kết nối Google Workspace: Gemini, Claude, hay agent chạy trên máy bạn qua MCP. Mỗi skill là một thư mục độc lập.
+7 skill này dùng được với mọi agent đọc được `SKILL.md` và có kết nối Google Workspace: Gemini, Claude, hay agent chạy trên máy bạn qua MCP. Mỗi skill là một thư mục độc lập.
 
 | Skill | Việc |
 |---|---|
+| [learning-guide-v2](learning-guide-v2/SKILL.md) | **Bắt đầu ở đây.** Xem lớp đang ở đâu, chỉ bước tiếp theo và đưa sẵn prompt |
 | [learning-project-architect-v2](learning-project-architect-v2/SKILL.md) | Lập kế hoạch khóa học và tạo `course_plan.json` |
 | [learning-weekly-planner-v2](learning-weekly-planner-v2/SKILL.md) | Soạn kế hoạch từng tuần theo tiến độ và góp ý |
 | [learning-lesson-author-v2](learning-lesson-author-v2/SKILL.md) | Soạn hoặc sửa một bài học |
@@ -39,7 +40,19 @@ Khi skill trong repo thay đổi, hãy cài lại bản mới ở **mọi** nơi
 
 | Ngày | Skill cần cài lại | Thay đổi |
 |---|---|---|
+| 2026-12-31 | `learning-guide-v2` | Skill mới: hướng dẫn từng bước |
+| 2026-12-31 | `learning-qa-publisher-v2`, `learning-exercise-builder-v2`, `learning-pipeline-orchestrator-v2` | Gộp các lịch B2 đến B5 và gửi email thành một lệnh chạy tiếp; mỗi lớp còn 4 lịch. Tắt bộ lịch cũ trước khi bật bộ mới |
 | 2026-12-30 | `learning-lesson-author-v2`, `learning-exercise-builder-v2`, `learning-qa-publisher-v2` | Bài nói trả lời tự do phải có câu mẫu `sample_answers` |
+
+## Không biết làm gì tiếp?
+
+Gửi cho agent:
+
+```text
+Dùng skill learning-guide-v2.
+Lớp: <tên lớp, hoặc "chưa có lớp">
+Cho tôi biết đang ở bước nào và prompt cần gửi tiếp theo.
+```
 
 ## Chạy theo lịch
 
@@ -51,12 +64,22 @@ Mở file 00_Write_Map.json trên Google Drive có ID: ...
 Tôi sẽ đặt lịch bằng: ... (Gemini, Task Scheduler, cron, công cụ khác)
 ```
 
-Skill trả về ngày, giờ và lệnh cho từng tác vụ. Bạn tự đặt chúng vào công cụ lịch của mình.
+Skill trả về ngày, giờ và lệnh cho 4 lịch. Bạn tự đặt chúng vào công cụ lịch của mình.
+
+| Lịch | Ví dụ | Việc |
+|---|---|---|
+| A | Chủ nhật 20:00 | Soạn kế hoạch tuần |
+| B | Ngày học 01:00 | Soạn một bài học |
+| C1 | Ngày học 03:00 | Tạo bài tập, kiểm định, đăng bài, chấm bài tập, gửi email |
+| C2 | Ngày học 05:00 | Cùng lệnh với C1, làm nốt phần còn dở |
+
+Chạy lại lệnh C không tạo trùng bài tập hay gửi lại email. Nếu hai lượt chưa đủ, thêm lịch C3 với cùng lệnh.
 
 - **Mỗi lớp chỉ một agent chạy lịch.** Hai agent chạy cùng lúc sẽ ghi đè bài của nhau.
-- **Mỗi tác vụ là một phiên mới**, chỉ làm một việc, và tác vụ sau chỉ chạy khi tác vụ trước đã xong.
+- **Mỗi lịch là một phiên mới**, và các lịch cách nhau ít nhất 2 giờ để không chạy chồng lên nhau.
+- **Gemini cho tối đa 10 lịch đang bật**, tức là 2 lớp nếu mỗi lớp dùng 4 lịch.
 - **Lịch trên máy chỉ chạy khi máy bật và có mạng.**
 - **Cho phép trước các công cụ cần dùng**, nếu không agent sẽ dừng lại chờ duyệt. Chỉ cho phép đọc và ghi Google Docs, thêm gửi email nếu cần. Không cho phép xóa hay chia sẻ file.
-- Với lớp riêng tư, app chỉ cập nhật `00_Write_Map.json` khi bạn mở lớp. Tác vụ dựa vào trạng thái mới có thể phải chờ đến lúc đó.
+- Với lớp riêng tư, app chỉ cập nhật `00_Write_Map.json` khi bạn mở lớp. Các lịch vẫn chạy được vì đọc trạng thái từ chính file bài học; chỉ góp ý mới của bạn phải chờ đến lúc đó.
 
-Chạy tay mỗi lệnh một lần và tự mở Drive kiểm tra trước khi bật lịch.
+Chạy tay mỗi lệnh một lần và tự mở Drive kiểm tra trước khi bật lịch. Lệnh C gửi email thật nếu thông báo của lớp đang bật.

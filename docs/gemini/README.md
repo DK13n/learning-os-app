@@ -2,7 +2,7 @@
 
 | File | Dùng để |
 |---|---|
-| [skills/](../../skills/README.md) | **6 skill `-v2` đã viết xong**, dùng được với Gemini và agent khác |
+| [skills/](../../skills/README.md) | **7 skill `-v2` đã viết xong**, dùng được với Gemini và agent khác |
 | [01_YEU_CAU_CHINH_SKILL.md](01_YEU_CAU_CHINH_SKILL.md) | **Đính kèm cho Gemini.** Quy trình mới và việc của từng skill |
 | [02_CHUAN_JSON.md](02_CHUAN_JSON.md) | **Đính kèm cho Gemini.** Chuẩn JSON khớp quy trình mới |
 | [03_PROMPT.md](03_PROMPT.md) | Các prompt để dán, theo thứ tự |

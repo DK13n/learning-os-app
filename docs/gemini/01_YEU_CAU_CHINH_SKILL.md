@@ -131,11 +131,11 @@ XỬ LÝ FEEDBACK LEARNING OS (làm trước khi chọn bài hoặc soạn kế 
 
 - Chạy sau khi web app đã tạo lớp, vì cần `file_id` của `00_Write_Map.json`.
 - Chỉ ghi `log:pipeline`. Lệnh của mỗi tác vụ theo lịch phải chứa `file_id` của `00_Write_Map.json`.
-- Ba nhóm tác vụ theo lịch, hai nhóm cách nhau ít nhất 1 giờ và không tác vụ nào chạy song song:
+- Bốn lịch, cách nhau ít nhất 2 giờ và không lịch nào chạy song song:
   - **A, hằng tuần:** soạn kế hoạch tuần, trước bài học đầu tiên của tuần đó.
-  - **B, mỗi ngày học:** các lượt nối tiếp, mỗi lượt là một tác vụ riêng, theo thứ tự: B1 soạn bài học, B2 soạn bài tập, B3 kiểm định bài học, B4 đăng bài học, B5 kiểm định bài tập (mỗi bộ một tác vụ). Không gộp hai lượt vào một lần chạy, vì Gemini sẽ hết lượt gọi công cụ. Giữa hai lượt B cách nhau ít nhất 30 phút.
-  - **C, sau lượt B4 ít nhất 1 giờ:** chỉ gửi email nhắc học (mục 4.6).
-- **Cold-Start Guard:** giữ trong lượt B1. Nếu kế hoạch tuần chưa soạn (đoạn giữ chỗ hoặc trống), chạy trọn `learning-weekly-planner`, đọc lại file, rồi mới chạy `learning-lesson-author`. Chạy nối tiếp trong một lượt là được phép; chỉ cấm chạy song song.
+  - **B, mỗi ngày học:** soạn một bài học.
+  - **C1 và C2, mỗi ngày học, sau B:** cùng một lệnh `CHẠY TIẾP CHUỖI BÀI HỌC` (mục 4.6). C2 làm nốt phần C1 còn dở. Chạy thử thấy hai lượt chưa đủ thì thêm C3, C4 với cùng lệnh.
+- **Cold-Start Guard:** giữ trong lịch B. Nếu kế hoạch tuần chưa soạn (đoạn giữ chỗ hoặc trống), chạy trọn `learning-weekly-planner`, đọc lại file, rồi mới chạy `learning-lesson-author`. Chạy nối tiếp trong một lượt là được phép; chỉ cấm chạy song song.
 
 ### 4.3 `learning-weekly-planner`
 
@@ -154,13 +154,15 @@ XỬ LÝ FEEDBACK LEARNING OS (làm trước khi chọn bài hoặc soạn kế 
 1. Có `lesson:` trong `next.fix`: đọc file hiện tại, sửa theo `errors`, giữ nguyên các ID.
 2. Có quyết định `fix_lesson` đang `pending`: sửa đúng chỗ sai của bài đó, giữ nguyên mọi ID, ghi thành `draft`, đọc lại, rồi mới đổi `fix_status` thành `done`.
 3. Không có: bắt đầu từ `next.lesson`. Đọc file đích. Đã có bài hợp lệ, kể cả bản nháp, thì chuyển sang slot `lesson:` kế tiếp.
-4. Nếu `next_lesson_brief` có `slot_key` đúng bài này và `weekly_plan_ready` là `true` thì dùng nó, **không mở** kế hoạch tuần, manifest hay file nào khác. Nếu không, đọc file kế hoạch tuần của bài đó. Nếu chưa soạn (đoạn giữ chỗ hoặc trống) thì dừng và báo cần chạy `learning-weekly-planner` (lượt B1 đã xử lý trường hợp này trước khi gọi skill).
+4. Nếu `next_lesson_brief` có `slot_key` đúng bài này và `weekly_plan_ready` là `true` thì dùng nó, **không mở** kế hoạch tuần, manifest hay file nào khác. Nếu không, đọc file kế hoạch tuần của bài đó. Nếu chưa soạn (đoạn giữ chỗ hoặc trống) thì dừng và báo cần chạy `learning-weekly-planner` (lịch B đã xử lý trường hợp này trước khi gọi skill).
 5. Mọi lần soạn hoặc sửa, kể cả ở bước 1 và 2, đều ghi với `status: "draft"`, `qa_score: 0`, `checks_passed: []`, để bài được kiểm định lại.
 6. Không còn slot nào chưa soạn: báo khóa học đã soạn xong. Không tự thêm buổi.
 
 ### 4.5 `learning-exercise-builder`
 
 - Đọc bộ bài tập hiện có. File là đoạn giữ chỗ hoặc trống thì thay bằng object `exercise_bank` đầy đủ.
+- **Chống tạo trùng:** bộ đã có bài với `source_lesson_id` là bài học đang xử lý thì bỏ qua, trừ khi chủ lớp yêu cầu bổ sung. Kiểm tra riêng từng bộ.
+- `exercise_targets` là chỉ tiêu cả tuần. Bài thứ `k` trong `S` buổi nhận `ceil(T × k / S) − ceil(T × (k − 1) / S)` bài, để mọi lượt chạy tính ra cùng một số.
 - **Nối** bài mới vào cuối `items`. Đếm số bài trước và sau: số sau phải bằng số trước cộng số bài mới.
 - Áp dụng định hướng đang bật có `applies_to` là `all` hoặc `exercise`. Chỉ đọc `teaching_guidelines.json`, không ghi.
 - Bài mới **không** ghi `qa_score`. App chỉ hiện bài tập có `qa_score` đạt ngưỡng, do `learning-qa-publisher` điền.
@@ -169,7 +171,19 @@ XỬ LÝ FEEDBACK LEARNING OS (làm trước khi chọn bài hoặc soạn kế 
 
 ### 4.6 `learning-qa-publisher`
 
-Kiểm định và đăng trong một lượt cần khoảng 12 lượt gọi công cụ, và Gemini đã hết lượt ngay trước bước đăng. Vì vậy mỗi lần chạy chỉ làm **đúng một** trong ba việc dưới đây, theo tên việc trong lệnh. Lệnh không nêu việc nào thì dừng và hỏi.
+Kiểm định và đăng trong một lượt cần khoảng 12 lượt gọi công cụ, và Gemini đã hết lượt ngay trước bước đăng. Vì vậy lịch tự động dùng một chuỗi **chạy tiếp được**, và mỗi bước đều ghi xong rồi đọc lại trước khi sang bước sau.
+
+**`CHẠY TIẾP CHUỖI BÀI HỌC`** xử lý một bài học, bỏ qua bước đã xong:
+
+1. Tạo bài tập còn thiếu bằng `learning-exercise-builder`.
+2. Kiểm định bài học (Việc 1).
+3. Đăng bài (Việc 2).
+4. Kiểm định bài tập từng bộ (Việc 3).
+5. Gửi email nhắc học.
+
+Trạng thái đọc từ chính các file, không chờ `00_Write_Map.json`. Bài bị từ chối ở bước 2 thì dừng và báo chủ lớp. Bộ bài tập bị lỗi hay email không gửi được thì báo và không chặn bài sau.
+
+Ngoài chuỗi, lệnh có thể gọi riêng **đúng một** việc dưới đây hoặc `GỬI EMAIL NHẮC HỌC`. Lệnh không nêu tên nào thì dừng và hỏi.
 
 **Việc 1: KIỂM ĐỊNH BÀI HỌC** (khoảng 7 lượt gọi)
 
@@ -194,7 +208,7 @@ Kiểm định và đăng trong một lượt cần khoảng 12 lượt gọi c�
 
 Việc 3 không phụ thuộc bài học đã đăng hay chưa, vì app ẩn mọi bài tập chưa có điểm.
 
-- **Email nhắc học:** là lượt chạy riêng (tác vụ C), không gửi trong lượt vừa đăng bài vì `00_Write_Map.json` trễ khoảng 15 phút. Chỉ gửi cho bài có trạng thái `published` trong `00_Write_Map.json` và chưa có `notified_at` trong `content_ledger`. Gửi xong thì ghi `notified_at`. Người nhận theo mục 2.9 của chuẩn.
+- **Email nhắc học:** trong chuỗi, gửi sau khi file bài học đã `published`, chỉ cho bài đó. Khi chạy riêng, chờ ít nhất 1 giờ sau khi đăng và chỉ gửi cho bài `published` trong `00_Write_Map.json`. Cả hai cách chỉ gửi khi bài chưa có `notified_at` trong `content_ledger`, gửi xong thì ghi `notified_at`, và đặt người nhận ở BCC. Người nhận theo mục 2.9 của chuẩn.
 
 ## 5. Ràng buộc JSON không được nới lỏng
 
@@ -251,7 +265,8 @@ Ghi chú:
 - [ ] Không skill nào làm theo feedback mà bỏ qua bước chọn lọc.
 - [ ] Mỗi loại file chỉ có một nhóm skill được ghi, đúng mục 4.5 của chuẩn.
 - [ ] Bài học chỉ thành `published` ở bước sau cùng của Việc 2 trong `learning-qa-publisher`.
-- [ ] `learning-qa-publisher` làm đúng một trong ba việc mỗi lần chạy, và chỉ đăng bài đã có điểm đạt ngưỡng.
+- [ ] `learning-qa-publisher` làm đúng một việc, hoặc chuỗi chạy tiếp cho đúng một bài học, và chỉ đăng bài đã có điểm đạt ngưỡng.
+- [ ] Chạy lại cùng lệnh không tạo trùng bài tập, không chấm lại bài đã đạt và không gửi lại email.
 - [ ] Bộ bài tập luôn nối thêm và có bước đếm.
 - [ ] Tên trường, kiểu và enum đúng nguyên văn chuẩn.
 - [ ] Các tùy chỉnh riêng của chủ lớp vẫn còn.

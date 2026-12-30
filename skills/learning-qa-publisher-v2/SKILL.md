@@ -1,22 +1,26 @@
 ---
 name: learning-qa-publisher-v2
-description: Run exactly one Learning OS QA or publishing job per invocation via 00_Write_Map.json—(1) KIỂM ĐỊNH BÀI HỌC (4-layer QA plus active guidelines, revise up to 2 rounds, log to log:qa, write lesson still as draft with real qa_metadata), (2) ĐĂNG BÀI HỌC (verify passing qa_score, update log:ledger, then publish lesson:{id} LAST), or (3) KIỂM ĐỊNH BÀI TẬP (audit and score unscored items in one specified bank:{slug} and log to log:qa)—plus separate Schedule C email study alerts. Use in Schedule B3, B4, B5, or Schedule C.
+description: Quality-check and publish Learning OS lessons via 00_Write_Map.json. Default for schedules is CHẠY TIẾP CHUỖI BÀI HỌC, a resumable chain for one lesson that skips finished steps and continues from the first unfinished one (add missing exercises with learning-exercise-builder-v2, 4-layer lesson QA, publish, score exercises, send the study email). Can also run exactly one job by name, KIỂM ĐỊNH BÀI HỌC, ĐĂNG BÀI HỌC, KIỂM ĐỊNH BÀI TẬP for one bank:{slug}, or the study email. Use when a schedule or the class owner asks to check, publish, score or announce a lesson.
 ---
 # learning-qa-publisher-v2
 
-Cổng kiểm định chất lượng 4 lớp (kèm đối chiếu định hướng giảng dạy đang bật), xuất bản đúng thứ tự lên Google Drive thông qua `00_Write_Map.json`, chấm điểm bài tập mới theo từng bộ, và gửi email nhắc học ở lượt chạy riêng (Tác vụ C) cho hệ thống **Learning OS** theo chuẩn `schema_version: "1.0.0"`.
+Cổng kiểm định chất lượng 4 lớp (kèm đối chiếu định hướng giảng dạy đang bật), xuất bản đúng thứ tự lên Google Drive thông qua `00_Write_Map.json`, chấm điểm bài tập mới theo từng bộ, và gửi email nhắc học cho hệ thống **Learning OS** theo chuẩn `schema_version: "1.0.0"`.
 
-Kiểm định và đăng trong một lượt cần khoảng 12 lượt gọi công cụ và dễ hết lượt ngay trước bước đăng. Vì vậy, **mỗi lần chạy skill này chỉ làm ĐÚNG MỘT việc** theo tên việc ghi trong lệnh (`KIỂM ĐỊNH BÀI HỌC`, `ĐĂNG BÀI HỌC`, `KIỂM ĐỊNH BÀI TẬP`, hoặc gửi email nhắc học ở Tác vụ C).
+Skill có hai cách chạy, chọn theo lệnh:
 
-**Công cụ cần có:** skill này không phụ thuộc agent hay MCP cụ thể. Agent phải đọc được toàn bộ Google Docs theo `file_id` và ghi đè toàn bộ nội dung file có sẵn bằng văn bản thuần, giữ nguyên `file_id`. Riêng Tác vụ C cần thêm công cụ gửi email. Thiếu khả năng nào thì DỪNG và báo rõ. Không thay bằng cách tạo file mới trên Drive hay lưu file trên máy.
+- **`CHẠY TIẾP CHUỖI BÀI HỌC`** (dùng cho lịch tự động): làm lần lượt các bước còn thiếu của **một** bài học. Agent có thể hết lượt gọi công cụ giữa chừng, nên mỗi bước đều ghi xong và đọc lại rồi mới sang bước sau; lần chạy kế tiếp dùng đúng lệnh cũ và làm tiếp từ bước còn dở.
+- **Một việc riêng** (`KIỂM ĐỊNH BÀI HỌC`, `ĐĂNG BÀI HỌC`, `KIỂM ĐỊNH BÀI TẬP`, hoặc gửi email nhắc học ở Việc 4): chỉ làm ĐÚNG MỘT việc đó rồi dừng.
+
+**Công cụ cần có:** skill này không phụ thuộc agent hay MCP cụ thể. Agent phải đọc được toàn bộ Google Docs theo `file_id` và ghi đè toàn bộ nội dung file có sẵn bằng văn bản thuần, giữ nguyên `file_id`. Gửi email nhắc học cần thêm công cụ gửi email; trong chuỗi, thiếu công cụ này thì chỉ bỏ bước gửi email và báo rõ. Thiếu khả năng khác thì DỪNG và báo rõ. Không thay bằng cách tạo file mới trên Drive hay lưu file trên máy.
 
 ## 1. Khi nào sử dụng
 
-- **Lượt B3 — `KIỂM ĐỊNH BÀI HỌC`:** kiểm định 4 lớp (kèm đối chiếu định hướng đang bật) cho bài học `draft`, sửa lỗi trực tiếp tối đa 2 vòng, ghi `log:qa`, rồi ghi lại bài học vẫn ở trạng thái `status: "draft"` với `qa_metadata` thật.
-- **Lượt B4 — `ĐĂNG BÀI HỌC`:** xác nhận bài học `draft` đã có `qa_metadata.qa_score` đạt ngưỡng, cập nhật `log:ledger`, rồi ghi lại bài học chỉ đổi `status` thành `"published"` ở bước sau cùng.
-- **Lượt B5 — `KIỂM ĐỊNH BÀI TẬP`** (mỗi lần chạy đúng một bộ `bank:{slug}`): kiểm định, sửa lỗi và điền `qa_score` cho các bài tập chưa có `qa_score` trong bộ bài tập nêu trong lệnh, rồi ghi `log:qa`.
-- **Tác vụ C — Gửi email nhắc học** (chạy sau lượt B4 ít nhất 1 giờ): chỉ gửi email cho các bài đã có trạng thái `published` trong `00_Write_Map.json` và chưa có `notified_at` trong `content_ledger.json`.
-- **Quy tắc bắt buộc:** Lệnh không nêu rõ làm việc nào (hoặc yêu cầu gộp nhiều việc trong cùng một lượt) thì **DỪNG và hỏi**.
+- **`CHẠY TIẾP CHUỖI BÀI HỌC`** (lịch tự động): tạo bài tập còn thiếu, kiểm định bài học, đăng bài, kiểm định bài tập, gửi email, theo đúng thứ tự và bỏ qua bước đã xong.
+- **`KIỂM ĐỊNH BÀI HỌC`:** kiểm định 4 lớp (kèm đối chiếu định hướng đang bật) cho bài học `draft`, sửa lỗi trực tiếp tối đa 2 vòng, ghi `log:qa`, rồi ghi lại bài học vẫn ở trạng thái `status: "draft"` với `qa_metadata` thật.
+- **`ĐĂNG BÀI HỌC`:** xác nhận bài học `draft` đã có `qa_metadata.qa_score` đạt ngưỡng, cập nhật `log:ledger`, rồi ghi lại bài học chỉ đổi `status` thành `"published"` ở bước sau cùng.
+- **`KIỂM ĐỊNH BÀI TẬP`** (mỗi lần chạy đúng một bộ `bank:{slug}`): kiểm định, sửa lỗi và điền `qa_score` cho các bài tập chưa có `qa_score` trong bộ bài tập nêu trong lệnh, rồi ghi `log:qa`.
+- **Việc 4 — Gửi email nhắc học** (khi chạy riêng, sau khi đăng bài ít nhất 1 giờ): chỉ gửi email cho các bài đã có trạng thái `published` trong `00_Write_Map.json` và chưa có `notified_at` trong `content_ledger.json`.
+- **Quy tắc bắt buộc:** Lệnh không nêu rõ việc nào, hoặc tự liệt kê nhiều việc mà không dùng tên `CHẠY TIẾP CHUỖI BÀI HỌC`, thì **DỪNG và hỏi**.
 
 ## 2. Quy tắc bắt buộc
 
@@ -66,23 +70,25 @@ QUY TẮC GHI FILE LEARNING OS
 
 - **File được đọc (tìm theo `file_id` trong `00_Write_Map.json`; chỉ mở file thật sự cần cho đúng việc đang chạy để tiết kiệm lượt gọi công cụ):**
   1. `00_Write_Map.json` (bắt buộc đọc đầu tiên). Ưu tiên dùng `next_lesson_brief` (khi `slot_key` khớp bài đang xử lý) để lấy `minimum_qa_score`, `difficulty_level`, `session`, và `guidelines` mà không phải mở thêm file khác.
-  2. `00_Project_Manifest.json` (`manifest_file_id`, CHỈ ĐỌC): chỉ đọc khi `next_lesson_brief` không khớp bài đang xử lý (để lấy `knowledge_verification_policy`, gồm `minimum_qa_score`, `lesson_blueprint`, `language`) hoặc khi chạy Tác vụ C (để lấy `notification_config` mới nhất).
+  2. `00_Project_Manifest.json` (`manifest_file_id`, CHỈ ĐỌC): chỉ đọc khi `next_lesson_brief` không khớp bài đang xử lý (để lấy `knowledge_verification_policy`, gồm `minimum_qa_score`, `lesson_blueprint`, `language`) hoặc khi chạy Việc 4 (để lấy `notification_config` mới nhất).
   3. `04_Logs/teaching_guidelines.json` (slot `log:guidelines`, CHỈ ĐỌC) và `feedback_inbox.json` (`feedback_file_id`, CHỈ ĐỌC): chỉ đọc khi cần danh sách định hướng `active` không nằm trong `disabled_guideline_ids` mà `next_lesson_brief` chưa cung cấp.
   4. `01_Weekly_Plans/W{XX}_plan.json` (slot `plan:{n}`, CHỈ ĐỌC): chỉ đọc khi cần đối chiếu `difficulty_level`, `estimated_minutes`, `topic_tags` mà `next_lesson_brief` không khớp.
   5. File bài học đích `02_Lessons/W{XX}/W{XX}_S{YY}_lesson.json` (slot `lesson:{id}`): đọc trong Việc 1 và Việc 2.
-  6. Đúng một file bộ bài tập `03_Visual_Exercises/{group_slug}_bank.json` (slot `bank:{slug}`): đọc trong Việc 3 theo tên bộ nêu trong lệnh.
+  6. Đúng một file bộ bài tập `03_Visual_Exercises/{group_slug}_bank.json` (slot `bank:{slug}`): đọc trong Việc 3 theo tên bộ nêu trong lệnh. Trong chuỗi, đọc các bộ mà bài học cần (Mục 4).
   7. `04_Logs/qa_audit_log.json` (slot `log:qa`): đọc trong Việc 1 và Việc 3.
-  8. `04_Logs/content_ledger.json` (slot `log:ledger`): đọc trong Việc 2 và Tác vụ C (và chỉ đọc thêm trong Việc 1/Việc 3 khi cần đối chiếu chống trùng lặp).
-  9. `04_Logs/learner_progress.json` (`progress_file_id`, CHỈ ĐỌC): chỉ đọc trong Tác vụ C để lấy `registered_learners`.
+  8. `04_Logs/content_ledger.json` (slot `log:ledger`): đọc trong Việc 2 và Việc 4 (và chỉ đọc thêm trong Việc 1/Việc 3 khi cần đối chiếu chống trùng lặp).
+  9. `04_Logs/learner_progress.json` (`progress_file_id`, CHỈ ĐỌC): chỉ đọc trong Việc 4 để lấy `registered_learners`.
 
-- **Slot được ghi (chỉ 4 loại slot này, và mỗi lần chạy chỉ ghi đúng các slot thuộc việc được giao):**
+- Trong chuỗi, được đọc mọi file mà các bước cần, mỗi file một lần rồi dùng lại; chỉ đọc lại sau khi ghi.
+
+- **Slot được ghi (chỉ 4 loại slot này, và mỗi việc hoặc mỗi bước của chuỗi chỉ ghi đúng các slot của nó):**
   1. **Việc 1 (`KIỂM ĐỊNH BÀI HỌC`):** ghi `log:qa`, sau cùng ghi `lesson:{id}` (vẫn giữ `status: "draft"` với `qa_metadata` thật).
   2. **Việc 2 (`ĐĂNG BÀI HỌC`):** ghi `log:ledger`, sau cùng ghi `lesson:{id}` (chỉ đổi `status` thành `"published"`).
   3. **Việc 3 (`KIỂM ĐỊNH BÀI TẬP`):** ghi đúng một `bank:{slug}` nêu trong lệnh (chỉ sửa lỗi và điền `qa_score` cho các bài tập chưa có `qa_score`; không thêm, không xóa, không đổi ID, không đụng bài khác), sau đó ghi `log:qa`.
-  4. **Tác vụ C (Gửi email nhắc học):** ghi `log:ledger` (chỉ cập nhật `notified_at` sau khi gửi email thành công).
+  4. **Việc 4 (Gửi email nhắc học):** ghi `log:ledger` (chỉ cập nhật `notified_at` sau khi gửi email thành công).
 
 - **Tuyệt đối không làm:**
-  - Không gộp hai việc (ví dụ: không vừa kiểm định vừa đăng bài, không vừa đăng bài vừa kiểm định bài tập, không vừa đăng bài vừa gửi email) trong cùng một lần chạy.
+  - Ngoài `CHẠY TIẾP CHUỖI BÀI HỌC`, không gộp hai việc trong cùng một lần chạy. Trong chuỗi, không đổi thứ tự bước, không chạy hai bước song song và không xử lý quá một bài học.
   - Không đọc, không ghi, không nhắc đến `00_Registry_Index.json`.
   - Không tự ghi `slot_placeholder`.
   - Không ghi `weekly_plan` (`plan:{n}`), `teaching_guidelines.json`, `learner_progress.json`, `feedback_inbox.json`, `00_Project_Manifest.json`, `00_Write_Map.json`.
@@ -94,17 +100,51 @@ QUY TẮC GHI FILE LEARNING OS
 
 ### Bước 0 (Bắt buộc): Kiểm tra tên việc trong lệnh
 
-Trước khi làm bất kỳ việc gì, xác định lệnh yêu cầu **đúng một** việc trong các việc sau:
+Trước khi làm bất kỳ việc gì, xác định lệnh yêu cầu **đúng một** tên trong các tên sau:
+- **Chuỗi:** `CHẠY TIẾP CHUỖI BÀI HỌC`
 - **Việc 1:** `KIỂM ĐỊNH BÀI HỌC`
 - **Việc 2:** `ĐĂNG BÀI HỌC`
 - **Việc 3:** `KIỂM ĐỊNH BÀI TẬP` (phải kèm bộ bài tập `bank:{slug}` hoặc `group_slug` cụ thể)
-- **Tác vụ C:** Gửi email nhắc học
+- **Việc 4:** `GỬI EMAIL NHẮC HỌC`
 
-Nếu lệnh không nêu việc nào hoặc yêu cầu làm từ 2 việc trở lên cùng lúc: **DỪNG và hỏi lại chủ lớp**.
+Nếu lệnh không nêu tên nào hoặc nêu từ 2 tên trở lên: **DỪNG và hỏi lại chủ lớp**.
 
 ---
 
-### Việc 1: KIỂM ĐỊNH BÀI HỌC (khoảng 7 lượt gọi — Lượt B3)
+### Chuỗi: CHẠY TIẾP CHUỖI BÀI HỌC
+
+Trạng thái của chuỗi nằm trong chính các file, không nằm trong trí nhớ hay trong báo cáo của lần trước. `00_Write_Map.json` có thể trễ, nên **trạng thái đọc từ file đích luôn thắng** trạng thái trong danh sách.
+
+**A. Chọn đúng một bài học.** Đọc `00_Write_Map.json`, `log:ledger` và `00_Project_Manifest.json`. Gọi P là bài đứng sau cùng theo thứ tự `slots[]` trong số các bài đã có trong `lessons_index`. Xét lần lượt và lấy bài đầu tiên còn việc:
+
+1. **Bài cũ vừa được sửa:** slot `lesson:` đứng trước P, có trạng thái `draft` và `has_published_version` là `true`. Đọc file; chỉ chọn khi file thật sự còn `status: "draft"`.
+2. **Bài P:** nếu P đã có `notified_at` thì chỉ đọc file bài học và chọn P khi file còn `draft`. Nếu chưa có `notified_at` thì xét đủ 5 bước ở phần B và chọn P khi còn bước chưa xong.
+3. **Bài kế tiếp:** slot `lesson:` ngay sau P (hoặc slot `lesson:` đầu tiên khi `lessons_index` còn trống), bỏ qua slot `retired`. File là `slot_placeholder` hoặc trống nghĩa là chưa có bài mới: báo `KHÔNG CÓ VIỆC` và dừng. Không tự soạn bài học.
+
+Bài học có JSON hỏng: sửa chính file đó theo quy tắc 6, giữ nguyên mọi ID, ghi với `status: "draft"` và `qa_score: 0`, rồi mới xét các bước.
+
+**B. Làm lần lượt 5 bước cho bài đã chọn.** Bước đã xong thì bỏ qua, không làm lại.
+
+| Bước | Đã xong khi | Cách làm khi chưa xong |
+|---|---|---|
+| 1. Tạo bài tập | Mọi bộ bài tập mà bài học cần đều có ít nhất một bài với `source_lesson_id` là bài học này | Dùng `learning-exercise-builder-v2` cho đúng `lesson_id` này, từng bộ một, chỉ các bộ còn thiếu |
+| 2. Kiểm định bài học | File đã `published`, hoặc `qa_metadata.qa_score` đạt ngưỡng | Việc 1, từ bước 2 đến bước 5 |
+| 3. Đăng bài | File bài học có `status: "published"` | Việc 2, từ bước 2 đến bước 4 |
+| 4. Kiểm định bài tập | Không còn bài nào của bài học này chưa có `qa_score` trong các bộ nó cần | Việc 3 cho từng bộ còn bài chưa có điểm, xong bộ này mới sang bộ sau |
+| 5. Gửi email | `lessons_index` có `notified_at` cho bài này, hoặc `notification_config.enabled` là `false` | Việc 4, từ bước 4 đến bước 6, chỉ cho bài này |
+
+- **Bộ bài tập mà bài học cần:** tính theo công thức chia chỉ tiêu ở Bước 2 của `learning-exercise-builder-v2`: với bài thứ `k` trong `S` buổi của kế hoạch tuần, số bài mới của mỗi bộ là `ceil(T × k / S) − ceil(T × (k − 1) / S)`, trong đó `T` là `target_new_items`. Kết quả `0` nghĩa là bài học không cần bộ đó.
+- Không đọc được skill `learning-exercise-builder-v2` thì dừng ở bước 1 và báo chủ lớp cài skill. Không tự soạn bài tập theo trí nhớ.
+- **Bài không đạt:** file còn `draft` với `qa_score` lớn hơn `0` nhưng dưới ngưỡng nghĩa là đã kiểm định và bị từ chối. Không chấm lại, không đăng, không gửi email và không chuyển sang bài sau. Báo `BỊ CHẶN` kèm lý do để chủ lớp sửa bài rồi chạy riêng `KIỂM ĐỊNH BÀI HỌC`.
+- **Lỗi không chặn bài học:** một bộ bài tập đầy hoặc không ghi được, hoặc không gửi được email, thì báo rõ và làm tiếp bước sau. Nếu P chỉ còn những lỗi như vậy thì chuyển sang bài kế tiếp ở mục A.3 trong cùng lần chạy.
+- Trong chuỗi, bước đăng bài dùng điểm do bước 2 vừa ghi và đã đọc lại. Bước 5 dựa vào `status: "published"` trong file bài học, không chờ `00_Write_Map.json`.
+- Chỉ sang bước sau khi mọi file của bước trước đã ghi và đọc lại hợp lệ. Sắp hết lượt gọi công cụ thì không bắt đầu bước mới: báo cáo và dừng.
+
+**C. Kết thúc.** Xong cả 5 bước thì dừng, không làm sang bài khác. Trả về mẫu báo cáo ở Mục 7 kèm dòng `Chuỗi:`.
+
+---
+
+### Việc 1: KIỂM ĐỊNH BÀI HỌC (khoảng 7 lượt gọi)
 
 1. **Đọc `00_Write_Map.json` và file bài học bản nháp:**
    - Đọc `00_Write_Map.json` mới nhất từ Drive theo `file_id`.
@@ -146,7 +186,7 @@ Nếu lệnh không nêu việc nào hoặc yêu cầu làm từ 2 việc trở 
 
 ---
 
-### Việc 2: ĐĂNG BÀI HỌC (khoảng 7 lượt gọi — Lượt B4)
+### Việc 2: ĐĂNG BÀI HỌC (khoảng 7 lượt gọi)
 
 1. **Đọc `00_Write_Map.json` và file bài học bản nháp:**
    - Đọc `00_Write_Map.json` mới nhất từ Drive theo `file_id`.
@@ -167,11 +207,11 @@ Nếu lệnh không nêu việc nào hoặc yêu cầu làm từ 2 việc trở 
 4. **Sau cùng, ghi lại bài học (`lesson:{id}`) với `status: "published"` và đọc lại:**
    - Giữ nguyên toàn bộ nội dung, các ID và `qa_metadata`, **chỉ đổi đúng trường `status` thành `"published"`**.
    - Kiểm tra Mục 6 và ngưỡng kích thước **900.000 ký tự HOẶC 1,5 MB**, ghi đè bằng JSON thuần, rồi **đọc lại từ Drive và kiểm tra `JSON.parse`**.
-   - **Không gửi email trong lượt này.** Trả về mẫu báo cáo ở Mục 7.
+   - **Không gửi email trong việc này.** Trả về mẫu báo cáo ở Mục 7.
 
 ---
 
-### Việc 3: KIỂM ĐỊNH BÀI TẬP (khoảng 8 lượt gọi, mỗi lần một bộ — Lượt B5)
+### Việc 3: KIỂM ĐỊNH BÀI TẬP (khoảng 8 lượt gọi, mỗi lần một bộ)
 
 *Lưu ý: Việc 3 không phụ thuộc bài học đã đăng hay chưa, vì web app tự ẩn mọi bài tập chưa có điểm hoặc có điểm dưới ngưỡng.*
 
@@ -200,9 +240,9 @@ Nếu lệnh không nêu việc nào hoặc yêu cầu làm từ 2 việc trở 
 
 ---
 
-### Tác vụ C: Gửi email nhắc học (lượt chạy riêng — sau lượt B4 ít nhất 1 giờ)
+### Việc 4: Gửi email nhắc học (khi chạy riêng: sau khi đăng bài ít nhất 1 giờ)
 
-*Không gửi trong lượt vừa đăng bài vì `00_Write_Map.json` trễ khoảng 15 phút.*
+*Khi chạy riêng, chờ ít nhất 1 giờ vì `00_Write_Map.json` trễ khoảng 15 phút. Trong chuỗi, bỏ bước 1 đến bước 3 vì đã biết bài cần gửi; đọc thêm `learner_progress.json` để lấy người nhận.*
 
 1. Đọc `00_Write_Map.json`, `00_Project_Manifest.json` (`notification_config`), `content_ledger.json` (`log:ledger`), và `learner_progress.json` (CHỈ ĐỌC, lấy `registered_learners`).
 2. Nếu `manifest.notification_config.enabled === false`: dừng và báo bỏ qua.
@@ -215,10 +255,12 @@ Nếu lệnh không nêu việc nào hoặc yêu cầu làm từ 2 việc trở 
    - Cộng mọi `registered_learners` trừ khi `auto_collect_learner_emails === false`.
    - Bỏ người có `notify === false` và mọi địa chỉ trong `excluded_emails` (so sánh chữ thường, bỏ khoảng trắng hai đầu), khử trùng lặp.
    - `"self"` là địa chỉ email của tài khoản Google mà agent đang kết nối.
+   - Gửi đúng một email, đặt mọi người nhận ở BCC để học viên không thấy địa chỉ của nhau. Không có người nhận nào thì báo rõ và không gửi.
 5. **Gửi email ngắn gọn như thông báo vào học (5-7 dòng):**
    - Tiêu đề: `[Learning OS] {Tên lớp} - Đã có bài mới {lesson_id}: {Tiêu đề bài}`
    - Nội dung gồm: tên lớp & buổi học mới, số lượng bài tập trực quan vừa thêm (nếu có), điểm kiểm định QA (`{qa_score}/100`), thời lượng ước tính, và link mở nhanh **App (`notification_config.app_url` nếu có)**.
-6. Sau khi gửi thành công: cập nhật `notified_at` (ISO 8601 UTC) cho bài học tương ứng trong `content_ledger.json`, kiểm tra Mục 6, **ghi đè `log:ledger`**, đọc lại xác minh `JSON.parse`, rồi trả về mẫu báo cáo ở Mục 7.
+   - Nếu slot của bài trong `00_Write_Map.json` chưa là `published`, thêm câu: "Nếu chưa thấy bài, hãy mở lại sau khoảng 15 phút."
+6. Sau khi gửi thành công: cập nhật `notified_at` (ISO 8601 UTC) cho bài học tương ứng trong `content_ledger.json`, kiểm tra Mục 6, **ghi đè `log:ledger`**, đọc lại xác minh `JSON.parse`, rồi trả về mẫu báo cáo ở Mục 7. Gửi được nhưng không ghi được `notified_at` thì báo rõ, vì lần chạy sau có thể gửi trùng.
 
 ---
 
@@ -502,7 +544,7 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 9. `expr` của đồ thị có dấu nhân rõ ràng và đủ slider? `solution_code` đã qua mọi test?
    Mỗi `speaking_practice` kiểu `prompt_response` hoặc `roleplay` có `sample_answers`, và mỗi câu mẫu chứa nguyên văn mọi `key_phrases`?
 10. `file_id` lấy từ `00_Write_Map.json`, đúng slot, đúng loại file; `lesson_id`, `week_number`, `session_number`, `group_slug` khớp nhau?
-11. Trong Việc 3: bộ bài tập còn đủ mọi `exercise_id` cũ (chỉ sửa và điền `qa_score` cho bài chưa có `qa_score`)? Trong Việc 1: bài học vẫn giữ `status: "draft"`? Trong Việc 2: bài học chỉ chuyển sang `published` ở bước **sau cùng** (sau khi xác nhận `qa_score` đạt ngưỡng và cập nhật `log:ledger`, không tạo mục trùng và giữ `notified_at` nếu có)? File không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?
+11. (Trong chuỗi, áp dụng câu của việc tương ứng với từng bước.) Trong Việc 3: bộ bài tập còn đủ mọi `exercise_id` cũ (chỉ sửa và điền `qa_score` cho bài chưa có `qa_score`)? Trong Việc 1: bài học vẫn giữ `status: "draft"`? Trong Việc 2: bài học chỉ chuyển sang `published` ở bước **sau cùng** (sau khi xác nhận `qa_score` đạt ngưỡng và cập nhật `log:ledger`, không tạo mục trùng và giữ `notified_at` nếu có)? File không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?
 12. Sau khi ghi từng file, đã đọc lại từ Drive và kiểm tra lại câu 1 cùng `project_id`?
 
 ---
@@ -511,7 +553,8 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 
 **Dừng ngay và báo rõ cho chủ lớp khi:**
 
-- Lệnh không nêu rõ làm việc nào (`KIỂM ĐỊNH BÀI HỌC`, `ĐĂNG BÀI HỌC`, `KIỂM ĐỊNH BÀI TẬP`, hoặc gửi email Tác vụ C) hoặc yêu cầu gộp nhiều việc trong cùng một lượt.
+- Lệnh không nêu đúng một tên ở Bước 0.
+- Trong chuỗi: không có bài nào còn việc, bài bị từ chối ở bước kiểm định, hoặc đã xong cả 5 bước. Các điều kiện dừng dưới đây của Việc 1, 2, 3 chỉ áp dụng khi chạy riêng; trong chuỗi, "đã xong" nghĩa là bỏ qua bước đó, và lỗi của bước 1, 4, 5 xử lý theo phần B của chuỗi.
 - Không đọc được `00_Write_Map.json`, file đích, hoặc các file phụ trợ cần thiết cho việc đang làm.
 - Bất kỳ slot cần ghi nào có trạng thái `missing` hoặc không ghi đè được (tuyệt đối không tạo file thay thế).
 - Việc 1 (`KIỂM ĐỊNH BÀI HỌC`): bài `draft` đã có `qa_score` đạt ngưỡng (báo bài đang chờ đăng và dừng), hoặc bài vẫn không đạt `minimum_qa_score` sau 2 vòng sửa (ghi `REJECTED` vào `log:qa`, ghi bài học vẫn `status: "draft"` với điểm thật dưới ngưỡng, báo chủ lớp và dừng).
@@ -530,5 +573,6 @@ Hành động: ghi mới | sửa lỗi | bỏ qua | dừng
 JSON đọc lại hợp lệ: có | không
 Có tạo file mới: có | không
 Có bị yêu cầu duyệt: có | không
-Ghi chú: <tên việc đã chạy (Việc 1/2/3 hoặc Tác vụ C), điểm QA (xx/100), quyết định PASS/REVISED_PASS/REJECTED, số bài tập đã chấm, trạng thái gửi email ở Tác vụ C, hoặc lý do dừng>
+Chuỗi: <chỉ khi chạy chuỗi: lesson_id, các bước vừa làm, rồi HOÀN TẤT | CÒN BƯỚC {n} | KHÔNG CÓ VIỆC | BỊ CHẶN>
+Ghi chú: <tên việc đã chạy (Chuỗi, Việc 1/2/3/4), điểm QA (xx/100), quyết định PASS/REVISED_PASS/REJECTED, số bài tập đã chấm, trạng thái gửi email ở Việc 4, hoặc lý do dừng>
 ```

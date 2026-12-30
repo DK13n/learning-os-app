@@ -10,7 +10,7 @@ Sinh và nối thêm các bài tập trực quan tương tác vào các kho bài
 
 ## 1. Khi nào sử dụng
 
-- Ngay sau khi `learning-lesson-author-v2` soạn xong bài giảng `W{XX}_S{YY}` trong luồng tự động (Thẻ Lịch B hoặc lệnh Dry Run).
+- Ở bước 1 của `CHẠY TIẾP CHUỖI BÀI HỌC` trong `learning-qa-publisher-v2`, cho đúng một bài giảng `W{XX}_S{YY}` vừa soạn.
 - Khi slot `bank:{slug}` nằm trong `next.fix` của `00_Write_Map.json` cần sửa lỗi chuẩn JSON (giữ nguyên mọi bài cũ và ID cũ).
 - Khi chủ lớp yêu cầu bổ sung bài tập luyện tập trực quan theo nhóm hoặc nhắm vào các khái niệm yếu (`weak_concepts`).
 
@@ -92,8 +92,10 @@ QUY TẮC GHI FILE LEARNING OS
 ### Bước 2: Chọn slot `bank:{slug}` và đọc bản hiện có
 
 1. Xác định các `group_slug` cần cập nhật dựa trên `exercise_targets[]` của kế hoạch tuần hoặc yêu cầu của chủ lớp (hoặc slot `bank:` trong `next.fix`).
-2. Tra cứu từng `bank:{slug}` trong `slots[]` của `00_Write_Map.json` để lấy `file_id`. Nếu slot không tồn tại hoặc có trạng thái `missing` / `retired`, **dừng và báo chủ lớp** (tuyệt đối không tự tạo file mới).
-3. Đọc nội dung hiện tại của file đích theo `file_id`:
+2. **Chia chỉ tiêu tuần cho từng bài học:** `exercise_targets[]` là chỉ tiêu của cả tuần. Với bài thứ `k` trong `S` buổi của `sessions[]`, số bài mới của mỗi bộ là `ceil(T × k / S) − ceil(T × (k − 1) / S)`, trong đó `T` là `target_new_items`. Ví dụ `T = 4`, `S = 3`: ba buổi lần lượt có 2, 1, 1 bài. Kết quả `0` thì bỏ qua bộ đó. Chủ lớp nêu rõ bộ hoặc số lượng thì làm theo chủ lớp.
+3. Tra cứu từng `bank:{slug}` trong `slots[]` của `00_Write_Map.json` để lấy `file_id`. Nếu slot không tồn tại hoặc có trạng thái `missing` / `retired`, **dừng và báo chủ lớp** (tuyệt đối không tự tạo file mới).
+4. **Chống tạo trùng khi chạy lại:** đọc bộ bài tập rồi đếm các bài có `source_lesson_id` là bài học đang xử lý. Đã có từ một bài trở lên thì **bỏ qua bộ đó, không ghi file**, kể cả khi bài chưa có `qa_score` hoặc số bài khác chỉ tiêu. Kiểm tra riêng từng bộ, vì lần chạy trước có thể dừng sau khi mới ghi xong một vài bộ. Chỉ thêm tiếp khi chủ lớp yêu cầu rõ trong lệnh là bổ sung bài tập cho bài học đó; lịch tự động không được coi là yêu cầu này.
+5. Đọc nội dung hiện tại của file đích theo `file_id` (dùng lại bản vừa đọc ở bước chống tạo trùng):
    - **Nếu file trống hoàn toàn hoặc là `slot_placeholder`:** kiểm tra `slot_key` trong `slot_placeholder` khớp `bank:{slug}`, rồi khởi tạo object `exercise_bank` đầy đủ theo Mục 5.2 với `items: []` để thay toàn bộ nội dung, không giữ lại phần nào của đoạn giữ chỗ (đếm số bài trước = `0`).
    - **Nếu file đã có nội dung `exercise_bank`:** giữ nguyên toàn bộ `items[]` hiện có và **đếm chính xác số bài trước khi nối (`count_before`)**.
    - **Kiểm tra ngưỡng kích thước:** nếu file hiện tại (hoặc sau khi dự kiến nối thêm) gần **900.000 ký tự HOẶC 1,5 MB** (tùy mức nào đến trước), **dừng ngay và báo chủ lớp** để thêm nhóm bài tập mới vào `course_plan.json` bằng `learning-project-architect-v2`. Tuyệt đối không tự tạo nhóm hay file mới.
@@ -103,7 +105,7 @@ QUY TẮC GHI FILE LEARNING OS
 1. `group_slug` phải trùng khớp hoàn toàn với `manifest.lesson_blueprint.exercise_groups[].slug` và slot `bank:{slug}`.
 2. **Chỉ sử dụng 7 loại block tương tác** cho `items[].block.block_type`: `mcq`, `fill_blank`, `matching`, `ordering`, `flashcard_deck`, `speaking_practice`, `code_exercise`. (Nếu cần hình ảnh/đồ thị/audio/code đi kèm câu hỏi trắc nghiệm, nhúng trong `mcq.media_block` bằng 1 trong 4 loại hiển thị: `visual_diagram`, `math_graph`, `audio_speech`, `code_showcase`.)
 3. Áp dụng các định hướng đang bật (`applies_to` là `"all"` hoặc `"exercise"`) đã lọc ở Bước 1.
-4. Đặt `exercise_id` duy nhất toàn lớp trên mọi bộ bài tập theo mẫu `EX_{group_slug}_{lesson_id}_{số thứ tự 2 số}`, đặt `source_lesson_id` là `lesson_id` có thật, và giữ `block.block_id` duy nhất.
+4. Đặt `exercise_id` duy nhất toàn lớp trên mọi bộ bài tập theo mẫu `EX_{group_slug}_{lesson_id}_{số thứ tự 2 số}` (nếu bài học đã có bài trong bộ thì đánh số tiếp sau số lớn nhất), đặt `source_lesson_id` là `lesson_id` có thật, và giữ `block.block_id` duy nhất.
 5. **Bỏ hẳn trường `qa_score`** đối với mọi bài tập mới (không ghi `qa_score: 0` hay `null`; `learning-qa-publisher-v2` sẽ kiểm định và điền `qa_score`).
 6. Dùng `concept_tags` thống nhất `snake_case` với bài giảng và `learner_progress.json`.
 7. Nếu bài tập là `code_exercise`: kiểm chứng `solution_code` chạy qua toàn bộ `test_cases` (dùng Python sandbox khi khả dụng hoặc kiểm tra tay từng dòng) theo đúng quy ước Mục 5.3.12 trước khi ghi. Nếu là `speaking_practice` kiểu `prompt_response` hoặc `roleplay`: bắt buộc có 1-2 `sample_answers` tự nhiên, trả lời đúng `prompt` và chứa nguyên văn mọi `key_phrases` (Mục 5.3.11).
@@ -116,7 +118,7 @@ QUY TẮC GHI FILE LEARNING OS
 2. Đi hết danh sách kiểm tra ở Mục 6. Nếu câu nào sai thì sửa rồi kiểm tra lại từ đầu.
 3. **Ghi đè toàn bộ** nội dung vào file `file_id` của slot `bank:{slug}` dưới dạng **văn bản thuần JSON**.
 4. Đọc lại file vừa ghi từ Drive, kiểm tra phân tích được bằng `JSON.parse`, đúng `project_id`, và đúng `count_after`.
-5. Trả về mẫu báo cáo ở Mục 7 và chuyển thông tin các bài mới sang `learning-qa-publisher-v2` nếu đang chạy trong luồng tự động.
+5. Trả về mẫu báo cáo ở Mục 7. Nếu đang chạy trong chuỗi, làm tiếp bộ còn thiếu, rồi quay lại bước 2 của chuỗi trong `learning-qa-publisher-v2`.
 
 ---
 
@@ -506,7 +508,7 @@ Tự kiểm tra và sửa cho đến khi mọi câu đều đúng. Chưa đúng 
 9. `expr` của `math_graph` (trong `mcq.media_block`) có dấu nhân rõ ràng và đủ slider? `solution_code` của `code_exercise` đã qua mọi test?
    Mỗi `speaking_practice` kiểu `prompt_response` hoặc `roleplay` có `sample_answers`, và mỗi câu mẫu chứa nguyên văn mọi `key_phrases`?
 10. `file_id` lấy từ `00_Write_Map.json`, đúng slot `bank:{slug}`, `group_slug` và `source_lesson_id` khớp nhau?
-11. Đã đếm số bài trước và sau (`count_after === count_before + số_bài_mới`), giữ nguyên toàn bộ `exercise_id` cũ, và file không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?
+11. Đã đếm số bài trước và sau (`count_after === count_before + số_bài_mới`), giữ nguyên toàn bộ `exercise_id` cũ, bộ này chưa có bài nào của bài học đang xử lý trước khi nối (trừ khi chủ lớp yêu cầu bổ sung), và file không vượt ngưỡng 900.000 ký tự hoặc 1,5 MB?
 12. Sau khi ghi đè, đã đọc lại file từ Drive và kiểm tra lại câu 1 cùng `project_id`?
 
 ---
@@ -531,5 +533,5 @@ Hành động: ghi mới | sửa lỗi | bỏ qua | dừng
 JSON đọc lại hợp lệ: có | không
 Có tạo file mới: có | không
 Có bị yêu cầu duyệt: có | không
-Ghi chú: <số bài trước -> số bài sau (+số bài mới), source_lesson_id, hoặc lý do dừng>
+Ghi chú: <số bài trước -> số bài sau (+số bài mới), source_lesson_id, "đã có bài tập" nếu bỏ qua, hoặc lý do dừng>
 ```
