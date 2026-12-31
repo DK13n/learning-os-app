@@ -56,6 +56,8 @@ it('steps aside for Google’s window, comes back and then opens the class', asy
 })
 
 it('takes invite links only', async () => {
+  // As on iOS before 17.
+  Reflect.deleteProperty(URL, 'canParse')
   show()
   const input = screen.getByLabelText('Link mời')
   await userEvent.type(input, 'https://drive.google.com/drive/folders/abc')

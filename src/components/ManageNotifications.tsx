@@ -2,6 +2,7 @@ import { Plus, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { errorMessage } from '../lib/messages'
 import { addRecipient, normalizeConfig, recipients, removeRecipient } from '../lib/notifications'
+import { parseUrl } from '../lib/parseUrl'
 import { normalizeEmail, type NotificationConfig, type RegisteredLearner } from '../schemas'
 import { fieldClass } from './settings/field'
 import { Badge, Button, ErrorNote, iconButtonClass, Section } from './ui'
@@ -53,7 +54,7 @@ export function ManageNotifications({
   const saveUrl = async (event: FormEvent) => {
     event.preventDefault()
     const text = url.trim().replace(/\/+$/, '')
-    const isValid = !text || (URL.canParse(text) && /^https?:\/\//i.test(text))
+    const isValid = !text || (parseUrl(text) !== undefined && /^https?:\/\//i.test(text))
     setInvalid(isValid ? undefined : 'url')
     if (isValid) await save((c) => ({ ...c, app_url: text }))
   }

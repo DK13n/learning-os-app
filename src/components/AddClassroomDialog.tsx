@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { parseUrl } from '../lib/parseUrl'
 import { hasCloud } from '../services/cloud/api'
 import { Button, ErrorNote } from './ui'
 
@@ -74,8 +75,7 @@ function InviteForm() {
       className="mt-6 space-y-3 border-t border-line pt-5"
       onSubmit={(e) => {
         e.preventDefault()
-        const url = link.trim()
-        const code = URL.canParse(url) && new URL(url).searchParams.get('join')
+        const code = parseUrl(link.trim())?.searchParams.get('join')
         if (code) void navigate(`/?join=${encodeURIComponent(code)}`, { replace: true })
         else setIsWrong(true)
       }}

@@ -7,7 +7,7 @@ import {
   Settings,
   SlidersHorizontal,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useMatch } from 'react-router'
 import { withParam } from '../lib/panels'
 import {
@@ -59,6 +59,11 @@ export function Shell() {
   const workspace = useWorkspace()
   const { classrooms = [], current, section = 'roadmap' } = workspace
   const { pathname } = useLocation()
+  const main = useRef<HTMLElement>(null)
+  // It stays mounted between pages, so each one would open where the last was scrolled to.
+  useLayoutEffect(() => {
+    if (main.current) main.current.scrollTop = 0
+  }, [pathname])
   const isReading = /\/(lessons\/|practice\/session)|^\/privacy/.test(pathname)
   return (
     <div className="flex h-dvh flex-col md:flex-row">
@@ -79,7 +84,7 @@ export function Shell() {
         <ReconnectBanner />
         <CloudBanner />
         {/* Positioned, or the screen-reader text inside would stretch the document. */}
-        <main className="relative min-h-0 flex-1 overflow-y-auto">
+        <main ref={main} className="relative min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-4xl px-4 pt-6 pb-24 md:px-8 md:pt-10">
             <Outlet />
           </div>

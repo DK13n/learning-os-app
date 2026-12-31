@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { db, type Classroom } from '../services/cache/db'
@@ -55,9 +56,51 @@ it('points every tab at the open class, and switches class on the same kind of p
   expect(hrefOf('Tiến độ')).toBe('/classrooms/b/progress')
   expect(hrefOf('Quản lý lớp')).toBe('/classrooms/b/practice?details=b')
   expect(sidebar().getByRole('link', { name: 'Luyện tập' }).getAttribute('aria-current')).toBe('page')
-  expect(sidebar().getByRole('link', { name: /^Tiếng Anh/, hidden: true }).getAttribute('href')).toBe(
+  await userEvent.click(sidebar().getByRole('button', { name: /Đổi lớp$/ }))
+  expect(screen.getByRole('link', { name: /^Tiếng Anh/ }).getAttribute('href')).toBe(
     '/classrooms/a/practice',
   )
+})
+
+it('opens another page at its top, and stays put when only a pane opens', async () => {
+  open('/classrooms/b/practice')
+  await waitFor(() => expect(hrefOf('Tiến độ')).toBe('/classrooms/b/progress'))
+  const main = screen.getByRole('main')
+  main.scrollTop = 300
+  await userEvent.click(sidebar().getByRole('link', { name: 'Quản lý lớp' }))
+  expect(main.scrollTop).toBe(300)
+  await userEvent.click(sidebar().getByRole('link', { name: 'Tiến độ' }))
+  expect(where()).toMatch('/classrooms/b/progress')
+  expect(main.scrollTop).toBe(0)
+})
+
+it('keeps the class menu closed until it is pressed, and closes it again', async () => {
+  open('/classrooms/b/practice')
+  const button = await waitFor(() => sidebar().getByRole('button', { name: /Đổi lớp$/ }))
+  const menu = () => screen.queryByRole('navigation', { name: 'Đổi lớp học', hidden: true })
+  expect(menu()).toBeNull()
+  await userEvent.click(button)
+  expect(menu()).toBeTruthy()
+  await userEvent.click(button)
+  expect(menu()).toBeNull()
+
+  await userEvent.click(button)
+  await userEvent.keyboard('{Escape}')
+  expect(menu()).toBeNull()
+  expect(document.activeElement).toBe(button)
+
+  await userEvent.click(button)
+  fireEvent.scroll(screen.getByRole('main'))
+  expect(menu()).toBeNull()
+
+  await userEvent.click(button)
+  await userEvent.click(screen.getByText('Trang'))
+  expect(menu()).toBeNull()
+
+  await userEvent.click(button)
+  await userEvent.click(screen.getByRole('link', { name: /^Tiếng Anh/ }))
+  expect(menu()).toBeNull()
+  expect(where()).toBe('/classrooms/a/practice')
 })
 
 it('keeps the class that was open while in the settings, and reopens it from the first page', async () => {
