@@ -67,7 +67,7 @@ export const progressChanged = (env: Env, classId = '?') =>
 
 export async function listMembers(env: Env, classId: string) {
   const { results } = await env.DB.prepare(
-    `SELECT m.user_id, u.email, u.name, m.role, m.notify, m.joined_at, m.last_active_at,
+    `SELECT m.user_id, u.email, u.name, m.role, m.notify, m.bell, m.joined_at, m.last_active_at,
        (SELECT count(DISTINCT lesson_id) FROM lesson_logs l WHERE l.class_id = m.class_id
           AND l.user_id = m.user_id AND l.json ->> 'status' = 'completed') AS lessons_completed,
        (SELECT count(*) FROM exercise_attempts a WHERE a.class_id = m.class_id
@@ -76,12 +76,28 @@ export async function listMembers(env: Env, classId: string) {
   )
     .bind(classId)
     .all()
-  return results.map((row) => ({ ...row, notify: row.notify === 1 }))
+  return results.map((row) => ({ ...row, notify: row.notify === 1, bell: row.bell === 1 }))
 }
 
-/** Whether Gemini may send this member study reminders. Only they can change it. */
-export async function setNotify(env: Env, classId: string, userId: string, notify: unknown) {
-  if (typeof notify !== 'boolean') throw new ApiError(400, 'invalid', 'Thiếu lựa chọn nhận email.')
+/**
+ * Whether Gemini may send this member study reminders (`notify`), and whether the app's bell shows
+ * this class (`bell`). Only they can change it.
+ */
+export async function setAlerts(
+  env: Env,
+  classId: string,
+  userId: string,
+  { notify, bell }: Record<string, unknown>,
+) {
+  if (typeof bell === 'boolean') {
+    await env.DB.prepare('UPDATE members SET bell = ? WHERE class_id = ? AND user_id = ?')
+      .bind(bell ? 1 : 0, classId, userId)
+      .run()
+    if (notify === undefined) return
+  }
+  if (typeof notify !== 'boolean') {
+    throw new ApiError(400, 'invalid', 'Thiếu lựa chọn nhận thông báo.')
+  }
   await env.DB.batch([
     env.DB.prepare('UPDATE members SET notify = ? WHERE class_id = ? AND user_id = ?').bind(
       notify ? 1 : 0,

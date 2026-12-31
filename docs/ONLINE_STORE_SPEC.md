@@ -506,14 +506,15 @@ Khóa chính in đậm. Thời gian lưu ISO 8601 UTC.
 
 | Bảng | Cột chính | Ghi chú |
 |---|---|---|
-| `users` | **`user_id`**, `google_sub` (duy nhất), `email`, `name`, `created_at` | Nhận diện bằng `google_sub`, vì email có thể đổi |
+| `users` | **`user_id`**, `google_sub` (duy nhất), `email`, `name`, `created_at`, `bell_read_at` | Nhận diện bằng `google_sub`, vì email có thể đổi |
 | `sessions` | **`token_hash`**, `user_id`, `expires_at` | Chỉ lưu mã băm |
 | `drive_connections` | **`user_id`**, `refresh_token_enc`, `iv`, `key_version`, `status` | AES-256-GCM |
 | `classes` | **`class_id`**, `owner_id`, `project_id`, `title`, `course_plan_file_id`, `plan_revision`, `root_folder_id`, `course_plan`, `notification_config`, `content_revision`, `status`, `next_scan_at`, `lock_until` | Duy nhất theo (`owner_id`, `project_id`) |
 | `slots` | **`class_id`, `slot_key`**, `file_id`, `path`, `status`, `drive_modified_time`, `errors` | Một dòng cho mỗi file |
 | `contents` | **`class_id`, `slot_key`**, `json`, `content_hash`, `published_at` | Chỉ giữ bản đang đăng; bản cũ có trong lịch sử phiên bản Google Docs |
 | `invites` | **`class_id`**, `code_hash` (duy nhất), `created_at` | Mã ngẫu nhiên từ 128 bit. Mỗi lớp một link; link mới thay link cũ |
-| `members` | **`class_id`, `user_id`**, `role`, `notify`, `joined_at`, `last_active_at` | `role`: `owner` hoặc `learner` |
+| `members` | **`class_id`, `user_id`**, `role`, `notify`, `bell`, `joined_at`, `last_active_at` | `role`: `owner` hoặc `learner`. `notify` cho Gmail, `bell` cho chuông; chỉ chính người đó đổi được |
+| `notices` | **`class_id`, `notice_id`**, `kind`, `body`, `lesson_id`, `recipients`, `created_at` | `kind`: `message` hoặc `lesson`. Xem mục 6.7 |
 | `lesson_logs` | **`class_id`, `user_id`, `log_key`**, `lesson_id`, `completed_at`, `json` | `log_key` là `session_id`, nếu không có thì `lesson_id` |
 | `feedback` | **`class_id`, `feedback_id`**, `user_id`, `scope`, `lesson_id`, `categories`, `comment`, `review_status`, `submitted_at`, `reviewed_at` | Xem mục 6.6 |
 | `feedback_decisions` | **`class_id`, `feedback_id`**, `decision`, `reason`, `fix_status` | Không có người gửi; còn lại khi học viên rời lớp, vì định hướng vẫn nhắc tới mã feedback |
@@ -555,7 +556,11 @@ Mọi API dùng cookie phiên, trừ đăng nhập và xem trước lời mời.
 | `GET /api/classes/:id/guidelines` | Chủ lớp | Các định hướng và nguồn gốc |
 | `PUT /api/classes/:id/guidelines/:gid` | Chủ lớp | Bật hoặc tắt một định hướng |
 | `GET /api/classes/:id/members` | Chủ lớp | Danh sách học viên |
-| `PATCH /api/classes/:id/members/me` | Thành viên | Bật hoặc tắt nhận nhắc học |
+| `PATCH /api/classes/:id/members/me` | Thành viên | `notify` hoặc `bell`: bật hoặc tắt Gmail nhắc bài, chuông của lớp |
+| `GET /api/notices` | Đã đăng nhập | Chuông: tin của mọi lớp, `read_at`, các lớp đã tắt chuông |
+| `POST /api/notices/read` | Đã đăng nhập | `until`: đã xem đến lúc nào |
+| `GET`, `POST /api/classes/:id/notices` | Chủ lớp | Xem tin đã gửi; gửi cho tất cả hoặc cho `user_ids` |
+| `DELETE /api/classes/:id/notices/:nid` | Chủ lớp | Thu hồi một tin |
 | `DELETE /api/classes/:id/members/:user` hoặc `/me` | Chủ lớp hoặc chính người đó | Rời lớp, xóa tiến độ và feedback online |
 
 Registry từ API đúng `registry_index` schema hiện có, với `slot_key` ở vị trí của file ID. Chỉ tuần có kế hoạch đã đăng và nhóm có bộ bài tập đã đăng mới xuất hiện. Buổi chưa đăng có `file_id: null` và `status: "planned"`. Worker điền trạng thái buổi khi trả kế hoạch tuần.
@@ -802,6 +807,22 @@ Chủ lớp gửi ──────────── không cần duyệt ─�
 **Người gửi thấy:** chờ duyệt, đã duyệt, không được chọn, đã áp dụng, hoặc đang sửa bài. Chủ lớp thấy thêm lý do của Gemini.
 
 **Riêng tư:** trước khi gửi, app nói rõ chủ lớp thấy tên người gửi, còn Gemini chỉ thấy nội dung. Khi học viên rời lớp, feedback của họ bị xóa khỏi D1; định hướng đã viết lại vẫn giữ vì không chứa thông tin cá nhân.
+
+### 6.7 Chuông thông báo
+
+Tin nằm trong app, tách khỏi Gmail nhắc bài do Gemini gửi. Không có thông báo đẩy khi app đóng.
+
+| Loại | Ai thấy | Nguồn |
+|---|---|---|
+| `message` | Người học được chọn | Chủ lớp viết, tối đa 500 ký tự, 20 tin mỗi ngày mỗi lớp |
+| `lesson` | Mọi thành viên | Ghi khi một bài được đăng lần đầu. Bản sửa không báo lại |
+| `join` | Chủ lớp | Đọc từ `members`, nên mất khi người đó rời lớp |
+| `feedback` | Chủ lớp | Đếm góp ý đang chờ duyệt |
+
+- **Người nhận quyết định:** ai tắt `bell` thì máy chủ không đưa vào `recipients` và không trả tin nào của lớp đó. Chủ lớp thấy họ đã tắt nhưng không đổi được. Với Gmail, chủ lớp loại một người bằng `excluded_emails`; người đó tự tắt bằng `notify`. Thiếu một trong hai thì không gửi.
+- Người vào lớp sau không thấy tin cũ. Tin hiện trong 60 ngày.
+- Học viên không thấy email hay tên của nhau. Tin nhắn không được ghi vào Drive.
+- App hỏi lại khi mở, khi có mạng, và 10 phút một lần khi đang hiện trên màn hình.
 
 ## 7. Thay đổi trong web app
 

@@ -1,12 +1,15 @@
 import { Check, Copy, Pause, Play } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Navigate, useParams } from 'react-router'
+import { SendNotice } from '../components/cloud/SendNotice'
 import { ClassroomHeader, useOpenClassroom } from '../components/ClassroomHeader'
 import { ManageNotifications } from '../components/ManageNotifications'
-import { Badge, Button, buttonClass, ErrorNote } from '../components/ui'
-import { errorMessage, timeAgo } from '../lib/messages'
+import { Badge, Button, buttonClass, ErrorNote, Switch } from '../components/ui'
+import { errorMessage, isRecent, timeAgo } from '../lib/messages'
+import { addRecipient, normalizeConfig, removeRecipient } from '../lib/notifications'
 import { useAction, useRemote } from '../lib/useRemote'
 import type { ClassroomView } from '../lib/useClassroom'
+import { normalizeEmail, type NotificationConfig } from '../schemas'
 import type { Classroom } from '../services/cache/db'
 import {
   createInvite,
@@ -32,6 +35,12 @@ function ManageView({ view }: { view: ClassroomView }) {
   const members = useRemote(() => listMembers(classroom), classroom.id)
   const settings = useRemote(() => getSettings(classroom), classroom.id)
   const error = members.error ?? settings.error
+  const saveConfig = async (change: (config: NotificationConfig) => NotificationConfig) => {
+    // Another device may have changed them since this page opened.
+    const { notification_config } = await getSettings(classroom)
+    await saveSettings(classroom, { notification_config: change(notification_config) })
+    await settings.reload()
+  }
   return (
     <>
       <ClassroomHeader view={view} title="Quản lý lớp" />
@@ -39,7 +48,16 @@ function ManageView({ view }: { view: ClassroomView }) {
         {error !== undefined && <ErrorNote>{errorMessage(error)}</ErrorNote>}
         <Invite classroom={classroom} />
         {members.data && (
-          <Members classroom={classroom} members={members.data} onChange={members.reload} />
+          <>
+            <Members
+              classroom={classroom}
+              members={members.data}
+              config={settings.data?.notification_config}
+              onChange={members.reload}
+              onSaveConfig={saveConfig}
+            />
+            <SendNotice classroom={classroom} members={members.data} />
+          </>
         )}
         {settings.data && (
           <>
@@ -49,12 +67,8 @@ function ManageView({ view }: { view: ClassroomView }) {
                 config={settings.data.notification_config}
                 learners={members.data}
                 canSwitchOff
-                onSave={async (change) => {
-                  // Another device may have changed them since this page opened.
-                  const { notification_config } = await getSettings(classroom)
-                  await saveSettings(classroom, { notification_config: change(notification_config) })
-                  await settings.reload()
-                }}
+                hidesLearners
+                onSave={saveConfig}
               />
             )}
           </>
@@ -123,11 +137,16 @@ function Invite({ classroom }: { classroom: Classroom }) {
 function Members({
   classroom,
   members,
+  config,
   onChange,
+  onSaveConfig,
 }: {
   classroom: Classroom
   members: Member[]
+  /** Missing until the settings are there. */
+  config?: NotificationConfig
   onChange: () => Promise<void>
+  onSaveConfig: (change: (config: NotificationConfig) => NotificationConfig) => Promise<void>
 }) {
   const { busy, error, run } = useAction()
   const [leaving, setLeaving] = useState('')
@@ -137,8 +156,31 @@ function Members({
       setLeaving('')
       await onChange()
     })
+  const excluded = config && normalizeConfig(config).excluded_emails
+  const isIncluded = ({ email }: Member) => !excluded?.includes(normalizeEmail(email) ?? '')
+  const include = (list: Member[], isWanted: boolean) =>
+    run(() =>
+      onSaveConfig((latest) =>
+        list.reduce(
+          (c, { email }) => (isWanted ? addRecipient(c, email) : removeRecipient(c, email, members)),
+          latest,
+        ),
+      ),
+    )
+  const left = members.filter((member) => !isIncluded(member))
   return (
     <Part title={`Thành viên (${members.length})`}>
+      <p className="text-sm text-muted">
+        Công tắc ở mỗi người là lựa chọn của bạn. Ai tự tắt thông báo thì vẫn không nhận, dù bạn bật.
+      </p>
+      {config && !config.enabled && (
+        <p className="text-sm">Gmail nhắc bài của cả lớp đang tắt, bật lại ở phần bên dưới.</p>
+      )}
+      {left.length > 0 && (
+        <Button variant="secondary" disabled={busy} onClick={() => void include(left, true)}>
+          Bật Gmail nhắc bài cho tất cả
+        </Button>
+      )}
       <ul className="divide-y divide-line panel px-4 text-sm">
         {members.map((member) => (
           <li key={member.user_id} className="space-y-2 py-3">
@@ -146,6 +188,9 @@ function Members({
               <div className="min-w-0 break-words">
                 <p className="font-medium">
                   {member.name ?? member.email} {member.role === 'owner' && <Badge>Chủ lớp</Badge>}
+                  {member.role === 'learner' && isRecent(member.joined_at) && (
+                    <Badge tone="accent">Mới vào</Badge>
+                  )}
                 </p>
                 {member.name && <p className="break-all text-muted">{member.email}</p>}
                 <p className="text-muted">
@@ -159,6 +204,19 @@ function Members({
                 </Button>
               )}
             </div>
+            {config && (
+              <Switch
+                isOn={isIncluded(member)}
+                disabled={busy}
+                aria-label={`Gửi Gmail nhắc bài cho ${member.email}`}
+                onClick={() => void include([member], !isIncluded(member))}
+              >
+                <span>
+                  Gửi Gmail nhắc bài
+                  {!member.notify && <span className="text-muted"> (người này đã tự tắt)</span>}
+                </span>
+              </Switch>
+            )}
             {leaving === member.user_id && (
               <div className="space-y-3 rounded-lg bg-soft p-3">
                 <p>Kết quả học và góp ý của người này sẽ bị xóa vĩnh viễn khỏi kho online.</p>

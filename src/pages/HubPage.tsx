@@ -1,4 +1,4 @@
-import { BookOpenCheck, Plus, SlidersHorizontal } from 'lucide-react'
+import { BookOpenCheck, CircleQuestionMark, Plus, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Hero } from '../components/Art'
@@ -55,6 +55,16 @@ export function HubPage() {
         <Link to="/guide" className={buttonClass('secondary')}>
           <BookOpenCheck size={18} aria-hidden />
           Xem hướng dẫn
+        </Link>
+      </section>
+      <section className="panel mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
+        <div className="min-w-0 flex-1 basis-56">
+          <h2 className="title text-lg font-semibold">Mới dùng Learning OS?</h2>
+          <p className="mt-1 text-sm">Xem app có những chức năng gì và dùng thế nào.</p>
+        </div>
+        <Link to="/guide/features" className={buttonClass('secondary')}>
+          <CircleQuestionMark size={18} aria-hidden />
+          Hướng dẫn dùng app
         </Link>
       </section>
       <CloudSignIn />

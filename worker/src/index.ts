@@ -34,9 +34,10 @@ import {
   listLearning,
   listMembers,
   removeMember,
-  setNotify,
+  setAlerts,
   showInvite,
 } from './members'
+import { deleteMessage, listMessages, listNotices, markRead, sendMessage } from './notices'
 import { progressText, saveProgress } from './progress'
 import { createNow, queueScan, runNextDue } from './run'
 import { getSettings, saveSettings } from './settings'
@@ -96,6 +97,11 @@ async function route(request: Request, env: Env): Promise<Response> {
         learning,
       })
     }
+    case 'GET /api/notices':
+      return json(await listNotices(env, id))
+    case 'POST /api/notices/read':
+      await markRead(env, id, (await readBody(request)).until)
+      return done()
     case 'POST /api/classes/preview':
       return json(await previewClass(env, user, await readBody(request)))
     case 'POST /api/classes/folder':
@@ -145,7 +151,7 @@ async function classRoute(
       await sendFeedback(env, classId, user, await readBody(request))
       return done()
     case 'PATCH members/me':
-      await setNotify(env, classId, user.user_id, (await readBody(request)).notify)
+      await setAlerts(env, classId, user.user_id, await readBody(request))
       return done()
     case 'DELETE members/me':
       await removeMember(env, classId, user.user_id)
@@ -167,6 +173,10 @@ async function classRoute(
       return json(await createInvite(env, classId), 201)
     case 'GET members':
       return json(await listMembers(env, classId))
+    case 'GET notices':
+      return json(await listMessages(env, classId))
+    case 'POST notices':
+      return json(await sendMessage(env, classId, await readBody(request)), 201)
     case 'PATCH feedback':
       return json(await reviewFeedback(env, classId, await readBody(request)))
     case 'GET settings':
@@ -182,6 +192,10 @@ async function classRoute(
   }
   if (method === 'DELETE' && resource === 'members' && item) {
     await removeMember(env, classId, item)
+    return done()
+  }
+  if (method === 'DELETE' && resource === 'notices' && item) {
+    await deleteMessage(env, classId, item)
     return done()
   }
   if (method === 'PUT' && resource === 'guidelines' && item) {

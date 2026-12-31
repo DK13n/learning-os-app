@@ -58,6 +58,16 @@ Worker chỉ có file tĩnh không nhận được khóa, nên các khóa này n
 - [ ] Tài khoản thứ hai vào lớp bằng link mời và nộp được bài.
 - [ ] Trang `/privacy` có phần lớp học online.
 
+## Mỗi lần có bảng dữ liệu mới
+
+Khi `worker/migrations/` có file mới, chạy lệnh này **trước** khi đẩy code lên GitHub. Lệnh deploy không tự làm việc này, và code mới báo lỗi khi thiếu bảng.
+
+```powershell
+npx wrangler d1 migrations apply learningosapp --remote -c worker/wrangler.production.jsonc
+```
+
+Chờ áp dụng: `0007_notices.sql` (chuông thông báo). File này chỉ thêm bảng và cột, bản đang chạy không bị ảnh hưởng.
+
 ## Quay lại bản cũ
 
 1. Cloudflare → Worker `learningosapp` → **Deployments**, chọn bản ngay trước khi phát hành → **Rollback**.

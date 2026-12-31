@@ -12,12 +12,15 @@ export function ManageNotifications({
   config,
   learners,
   canSwitchOff = false,
+  hidesLearners = false,
   onSave,
 }: {
   config: NotificationConfig
   learners: RegisteredLearner[]
   /** Elsewhere only the manifest turns alerts off. */
   canSwitchOff?: boolean
+  /** When the list of members already offers the choice. */
+  hidesLearners?: boolean
   /** Applies the change to the latest settings and stores them. */
   onSave: (change: (config: NotificationConfig) => NotificationConfig) => Promise<void>
 }) {
@@ -59,10 +62,12 @@ export function ManageNotifications({
     if (isValid) await save((c) => ({ ...c, app_url: text }))
   }
 
-  const list = recipients(config, learners)
+  const list = recipients(config, learners).filter(
+    ({ email }) => !hidesLearners || !learners.some((l) => normalizeEmail(l.email) === email),
+  )
   const isSaved = (config.app_url ?? '') === url.trim().replace(/\/+$/, '')
   return (
-    <Section title="Quản lý thông báo của lớp">
+    <Section title={hidesLearners ? 'Gmail nhắc bài của lớp' : 'Quản lý thông báo của lớp'}>
       {!config.enabled && (
         <p className="text-sm text-muted">
           Email nhắc bài của lớp đang tắt.
@@ -115,7 +120,7 @@ export function ManageNotifications({
       </ul>
       <form noValidate onSubmit={(e) => void add(e)} className="space-y-2">
         <label className="block text-sm font-medium">
-          Thêm người nhận
+          {hidesLearners ? 'Thêm người nhận ngoài lớp' : 'Thêm người nhận'}
           <input
             type="email"
             value={email}

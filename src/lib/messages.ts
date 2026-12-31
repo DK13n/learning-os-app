@@ -112,6 +112,9 @@ export function timeAgo(iso: string, now = Date.now()): string {
   return relative.format(Math.round(minutes / 60 / 24), 'day')
 }
 
+/** Within the last seven days. */
+export const isRecent = (iso: string) => Date.now() - Date.parse(iso) < 7 * 86_400_000
+
 export const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString('vi', { dateStyle: 'short', timeStyle: 'short' })
 

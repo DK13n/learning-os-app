@@ -10,6 +10,7 @@ import type { Env } from './env'
 import { saveDecisions } from './feedback'
 import { GoogleError, type Drive, type DriveFile } from './google'
 import type { Writes } from './lock'
+import { announceLesson } from './notices'
 import { iso, isFile, nextRunSql, SOON_MS, type ClassRow, type SlotRow } from './rows'
 
 /** Finds what Gemini changed, and publishes it if it is good. One file is read in each run. */
@@ -210,6 +211,9 @@ class Scan {
          WHERE class_id = ? AND slot_key = ?`,
       ).bind(iso(Date.now()), hash, JSON.stringify(ids), this.row.class_id, slot.slot_key),
     )
+    if (slot.file_type === 'lesson' && slot.published_at === null) {
+      this.writes.push(announceLesson(this.env, this.row.class_id, slot.slot_key, slot.title))
+    }
     if (slot.slot_key === 'log:guidelines') {
       const { decisions } = data as Guidelines
       this.writes.push(...saveDecisions(this.env, this.row.class_id, decisions))

@@ -146,10 +146,10 @@ function OnlineClasses() {
       <ul className="list-disc space-y-2 pl-5">
         <li>
           <strong>Của mọi thành viên:</strong> mã tài khoản Google, email, tên, lớp đã vào, kết quả
-          học, góp ý và lựa chọn nhận nhắc bài.
+          học, góp ý, lựa chọn nhận thông báo và lần cuối xem chuông.
         </li>
         <li>
-          <strong>Thêm với chủ lớp:</strong> nội dung lớp, cài đặt thông báo và quyền truy cập Drive ở
+          <strong>Thêm với chủ lớp:</strong> nội dung lớp, cài đặt thông báo, tin gửi cho lớp và quyền truy cập Drive ở
           dạng mã hóa, để máy chủ đọc bài mới khi bạn đã đóng ứng dụng. Quyền này chỉ gồm file do ứng
           dụng tạo hoặc file bạn tự chọn. Học viên không phải cho quyền Drive.
         </li>

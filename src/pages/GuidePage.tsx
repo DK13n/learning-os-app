@@ -2,6 +2,7 @@ import { Check, Download, ExternalLink } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CopyPrompt } from '../components/CopyPrompt'
+import { Fold } from '../components/guide/Fold'
 import {
   AttachPicture,
   ChatPicture,
@@ -48,7 +49,12 @@ export function GuidePage() {
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold">Hướng dẫn tạo lớp</h1>
       <p className="mt-1 text-sm text-muted">
-        AI của bạn soạn bài, Learning OS mở thành lớp học. Người chỉ vào học bằng link mời không cần làm.
+        AI của bạn soạn bài, Learning OS mở thành lớp học. Người chỉ vào học bằng link mời không cần làm,
+        hãy xem{' '}
+        <Link to="/guide/features" className={linkClass}>
+          hướng dẫn dùng app
+        </Link>
+        .
       </p>
       <div role="group" aria-label="Cách cài" className="mt-4 flex gap-2">
         {ways.map(({ value, label }) => (
@@ -419,15 +425,6 @@ function PlanForm() {
       ))}
       <CopyPrompt text={planPrompt(course)} />
     </div>
-  )
-}
-
-function Fold({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <details className="rounded-xl border border-line bg-card px-3">
-      <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">{title}</summary>
-      <div className="space-y-3 pb-3 text-sm">{children}</div>
-    </details>
   )
 }
 

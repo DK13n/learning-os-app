@@ -3,11 +3,14 @@ import { errorMessage } from '../lib/messages'
 import { normalizeConfig } from '../lib/notifications'
 import { useAuthState } from '../lib/sync'
 import type { ClassroomView } from '../lib/useClassroom'
+import { useAction } from '../lib/useRemote'
+import type { Classroom } from '../services/cache/db'
 import { setNotify } from '../services/cloud/classes'
+import { hasBell, setBell, useNotices } from '../services/cloud/notices'
 import { openNotificationSettings, updateNotificationConfig } from '../services/drive/manifestSync'
 import { syncLearnerProgress, syncsProgress } from '../services/drive/progressSync'
 import { ManageNotifications } from './ManageNotifications'
-import { ErrorNote, Section } from './ui'
+import { ErrorNote, Section, Switch } from './ui'
 
 /** Whether this learner wants study alerts. */
 export function LearnerNotifications({ view }: { view: ClassroomView }) {
@@ -38,23 +41,12 @@ function AlertSwitch({ view, email }: { view: ClassroomView; email: string }) {
     }
   }
   return (
-    <Section title="Nhắc bài qua Gmail">
+    <Section title={isCloud ? 'Thông báo cho bạn' : 'Nhắc bài qua Gmail'}>
       <p className="text-sm break-all text-muted">{email}</p>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={notify}
-        onClick={() => void toggle()}
-        className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-medium"
-      >
+      <Switch isOn={notify} onClick={() => void toggle()} className="font-medium">
         Nhận Gmail nhắc bài mới
-        <span
-          aria-hidden
-          className={`flex h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors ${notify ? 'justify-end bg-accent' : 'bg-muted'}`}
-        >
-          <span className="size-5 rounded-full bg-white" />
-        </span>
-      </button>
+      </Switch>
+      {isCloud && <BellSwitch classroom={view.classroom} />}
       {isExcluded && (
         <p className="text-sm text-muted">Chủ lớp đang tắt email nhắc bài cho địa chỉ này.</p>
       )}
@@ -70,6 +62,25 @@ function AlertSwitch({ view, email }: { view: ClassroomView; email: string }) {
           : 'Gmail của bạn được ghi vào file tiến độ của lớp. Ai mở được thư mục lớp đều có thể thấy.'}
       </p>
     </Section>
+  )
+}
+
+/** Whether the bell shows this class. Only its member decides, never the owner. */
+function BellSwitch({ classroom }: { classroom: Classroom }) {
+  const isOn = hasBell(classroom, useNotices(classroom.cloud!.userId))
+  const { busy, error, run } = useAction()
+  return (
+    <>
+      <Switch
+        isOn={isOn}
+        disabled={busy}
+        onClick={() => void run(() => setBell(classroom, !isOn))}
+        className="font-medium"
+      >
+        Nhận thông báo ở chuông
+      </Switch>
+      {error !== undefined && <ErrorNote>{errorMessage(error)}</ErrorNote>}
+    </>
   )
 }
 

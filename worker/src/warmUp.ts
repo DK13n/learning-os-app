@@ -1,6 +1,7 @@
 import { checkCoursePlan, checkFile } from './content/check'
 import type { CoursePlan } from './content/coursePlan'
 import { checkFeedback } from './feedback'
+import { checkMessage } from './notices'
 import { checkSettings } from './settings'
 import { readOp } from './progress'
 
@@ -392,6 +393,8 @@ const SETTINGS = {
   },
 }
 
+const MESSAGE = { notice_id: 'warm-up-1', body: 'a', user_ids: ['a'] }
+
 const ROUNDS = 10
 
 /** Returns the last results, so that a test can tell when the samples no longer fit the schemas. */
@@ -411,6 +414,7 @@ export function warmUp() {
     progress: PROGRESS.map((op) => readOp(op, [], [])),
     feedback: checkFeedback(FEEDBACK).success,
     settings: checkSettings(SETTINGS).success,
+    message: checkMessage(MESSAGE).success,
     others: others.map((file) => check(file.slot_key, file.file_type, file.text)),
   })
   let results = run()

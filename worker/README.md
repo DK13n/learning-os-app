@@ -16,6 +16,7 @@ Worker này tách khỏi app đang chạy: có tên riêng, cơ sở dữ liệu
 | `src/learn.ts` | Registry và nội dung đã đăng cho thành viên |
 | `src/progress.ts` | Nhận và trả tiến độ, ghi `learner_progress.json` |
 | `src/feedback.ts` | Gửi và duyệt feedback, định hướng, ghi `feedback_inbox.json` |
+| `src/notices.ts` | Chuông thông báo và tin nhắn của chủ lớp |
 | `src/warmUp.ts` | Chạy thử mọi schema lúc khởi động. Thêm schema thì phải thêm ở đây |
 | `src/account.ts`, `src/google.ts` | Đăng nhập, refresh token đã mã hóa, gọi Google |
 | `src/settings.ts` | Cài đặt thông báo và tạm dừng lớp |

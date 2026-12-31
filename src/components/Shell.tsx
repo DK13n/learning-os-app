@@ -20,6 +20,7 @@ import { AddClassroomDialog } from './AddClassroomDialog'
 import { Backdrop } from './Art'
 import { ClassroomDetails } from './ClassroomDetails'
 import { ClassroomSwitcher } from './ClassroomSwitcher'
+import { Bell } from './cloud/Bell'
 import { CloudBanner } from './cloud/CloudAccount'
 import { JoinDialog } from './cloud/JoinDialog'
 import { ReconnectBanner } from './GoogleConnect'
@@ -72,6 +73,7 @@ export function Shell() {
         <div className="min-w-0 flex-1">
           <ClassroomSwitcher classrooms={classrooms} current={current} section={section} />
         </div>
+        <Bell className={iconButtonClass} />
         <Link to="/settings" aria-label="Cài đặt" className={iconButtonClass}>
           <Settings size={20} aria-hidden />
         </Link>
@@ -89,7 +91,7 @@ export function Shell() {
             <Outlet />
           </div>
         </main>
-        {pathname !== '/guide' && <ToolboxButton />}
+        {!pathname.startsWith('/guide') && <ToolboxButton />}
       </div>
       <ClassroomDetails />
       <Toolbox />
@@ -216,6 +218,10 @@ function Sidebar({ workspace }: { workspace: Workspace }) {
               <SyncStatus view={active} />
             </div>
           )}
+          <Bell
+            label={collapsed ? undefined : 'Thông báo'}
+            className={`flex w-full items-center rounded-lg text-muted hover:bg-soft hover:text-ink ${tabClass}`}
+          />
           <Tab
             to="/settings"
             label="Cài đặt"

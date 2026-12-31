@@ -52,6 +52,32 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   )
 }
 
+/** An on/off switch; its children say what it is for. */
+export function Switch({
+  isOn,
+  children,
+  className = '',
+  ...props
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'role'> & { isOn: boolean }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isOn}
+      {...props}
+      className={`flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm disabled:opacity-60 ${className}`}
+    >
+      {children}
+      <span
+        aria-hidden
+        className={`flex h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors ${isOn ? 'justify-end bg-accent' : 'bg-muted'}`}
+      >
+        <span className="size-5 rounded-full bg-white" />
+      </span>
+    </button>
+  )
+}
+
 /** A titled group in a side pane. */
 export function Section({
   title,

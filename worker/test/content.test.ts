@@ -240,8 +240,8 @@ describe('visual_lab', () => {
 
 describe('warmUp', () => {
   it('uses valid samples: a plan, and a lesson to repair with every block type', () => {
-    const { lesson, coursePlan, others, progress, feedback, settings } = warmUp()
-    expect([...progress, feedback, settings]).toEqual([undefined, undefined, true, true])
+    const { lesson, coursePlan, others, progress, feedback, settings, message } = warmUp()
+    expect([...progress, feedback, settings, message]).toEqual([undefined, undefined, true, true, true])
     expect([coursePlan, ...others].map((result) => result.status)).toEqual(Array(7).fill('published'))
     expect(lesson).toMatchObject({ status: 'draft', repaired: true })
     const used = 'data' in lesson && (lesson.data as Lesson).sections[0]!.blocks.map((block) => block.block_type)

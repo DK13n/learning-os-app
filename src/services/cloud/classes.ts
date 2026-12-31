@@ -104,6 +104,9 @@ export const switchGuideline = (classroom: Classroom, id: string, enabled: boole
 
 export interface Member extends RegisteredLearner {
   user_id: string
+  /** Whether their bell shows this class. They decide, and so they do for `notify`. */
+  bell: boolean
+  joined_at: string
   last_active_at: string
   lessons_completed: number
   exercises_attempted: number
