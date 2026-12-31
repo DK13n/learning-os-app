@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
+import { celebrated } from '../lib/effects'
 import type { ClassroomView } from '../lib/useClassroom'
 import { StreakCard } from './Streak'
 
@@ -19,6 +20,7 @@ const exercises = (count: number, attempted_at: string) =>
 
 const viewWith = (streak: number, days: string[]) =>
   ({
+    classroom: { id: 'C1' },
     streak,
     progress: {
       lesson_logs: [],
@@ -67,4 +69,14 @@ it('counts down the exercises left today', () => {
 it('invites to start when there is no streak', () => {
   renderOn(NOW, viewWith(0, []))
   screen.getByText('Làm 5 bài tập hôm nay để bắt đầu chuỗi')
+})
+
+it('celebrates a finished day once, and not the days before it', () => {
+  celebrated.update({ C1: 0 })
+  const isNew = (day: HTMLElement) => day.querySelector('.piece-new') !== null
+  expect(renderOn(NOW, viewWith(1, [at(29)])).some(isNew)).toBe(false)
+  cleanup()
+  expect(renderOn(NOW, viewWith(2, [at(29), at(30)])).map(isNew).indexOf(true)).toBe(2)
+  cleanup()
+  expect(renderOn(NOW, viewWith(2, [at(29), at(30)])).some(isNew)).toBe(false)
 })

@@ -4,6 +4,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { Hero } from '../components/Art'
 import { BlockRenderer } from '../components/blocks/BlockRenderer'
 import { Markdown } from '../components/Markdown'
+import { BarFill } from '../components/Effects'
 import { Badge, Button, buttonClass } from '../components/ui'
 import { PASS_PCT, type AttemptResult } from '../lib/grading/score'
 import { meanScore } from '../lib/lessonProgress'
@@ -132,10 +133,7 @@ function Session({
             aria-valuemax={queue.length}
             className="bar flex-1"
           >
-            <div
-              className="bar-fill"
-              style={{ width: `${((index + (isDone ? 1 : 0)) / queue.length) * 100}%` }}
-            />
+            <BarFill percent={((index + (isDone ? 1 : 0)) / queue.length) * 100} />
           </div>
           <span className="tabular-nums">
             Câu {index + 1}/{queue.length}

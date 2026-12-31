@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { calendarWeeks } from '../lib/dashboard'
-import { DAILY_GOAL } from '../services/drive/progressMerge'
+import { celebrated } from '../lib/effects'
+import { DAILY_GOAL, dayNumber } from '../services/drive/progressMerge'
 import { useLook, type Look } from '../lib/look'
 import type { ClassroomView } from '../lib/useClassroom'
 
@@ -37,11 +38,21 @@ const pieces: Record<Look, ReactNode[]> = {
 
 const fills = ['#ffc24b', '#ff7f6b', '#8fb8ff', '#3cc4a4', '#ff9ec2', '#ffc24b', '#ff7f6b']
 
-function DayPiece({ day, isDone }: { day: number; isDone: boolean }) {
+/** Today's piece moves into place the first time it is seen filled in. */
+function TodayPiece({ classId, today, ...piece }: { classId: string; today: number; day: number; isDone: boolean }) {
+  const [last] = useState(() => celebrated.get()[classId])
+  const isNew = piece.isDone && last !== today
+  useEffect(() => {
+    if (isNew) celebrated.update({ [classId]: today })
+  }, [isNew, classId, today])
+  return <DayPiece {...piece} isNew={isNew} />
+}
+
+function DayPiece({ day, isDone, isNew = false }: { day: number; isDone: boolean; isNew?: boolean }) {
   const look = useLook()
   const fill = look === 'contour' ? 'var(--color-progress)' : fills[day]
   return (
-    <svg viewBox="-2 -2 52 52" aria-hidden className="size-9 overflow-visible sm:size-11">
+    <svg viewBox="-2 -2 52 52" aria-hidden className={`size-9 overflow-visible sm:size-11 ${isNew ? 'piece-new' : ''}`}>
       <g
         className={isDone ? 'text-ink' : 'text-muted'}
         fill={isDone ? fill : 'var(--color-soft)'}
@@ -56,10 +67,13 @@ function DayPiece({ day, isDone }: { day: number; isDone: boolean }) {
         {pieces[look][day]}
       </g>
       {isDone && look === 'shapes' && (
-        <path d="M16 27l6 6 11-13" fill="none" stroke="#1b2050" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+        <path className="piece-tick" pathLength={1} d="M16 27l6 6 11-13" fill="none" stroke="#1b2050" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
       )}
       {isDone && look === 'contour' && (
-        <circle cx={10} cy={8} r={5} fill="#ffb066" />
+        // A flag on the summit.
+        <g className="piece-flag" transform={`translate(${17 + (day % 3) * 3} ${24 - day * 3})`}>
+          <path d="M0 1v-14l11 4-11 4" fill="#ffb066" stroke="#e8893a" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        </g>
       )}
     </svg>
   )
@@ -101,7 +115,7 @@ export function Flame({ isLit, className }: { isLit: boolean; className: string 
 
 /** Days in a row, how far today is, and which days of this week reached the daily goal. */
 export function StreakCard({ view }: { view: ClassroomView }) {
-  const { streak, progress } = view
+  const { classroom, streak, progress } = view
   const week = calendarWeeks(progress, 1)[0]!
   const today = week.find((d) => d.isToday)!
   const left = DAILY_GOAL - today.exercises
@@ -129,7 +143,17 @@ export function StreakCard({ view }: { view: ClassroomView }) {
               aria-current={isToday ? 'date' : undefined}
               className={`flex flex-col items-center gap-1 rounded-lg py-1.5 text-xs ${isToday ? 'bg-accent-soft font-semibold text-accent-ink' : 'text-muted'}`}
             >
-              <DayPiece day={day} isDone={metGoal} />
+              {isToday ? (
+                <TodayPiece
+                  key={`${classroom.id}/${dayNumber(date.getTime())}`}
+                  classId={classroom.id}
+                  today={dayNumber(date.getTime())}
+                  day={day}
+                  isDone={metGoal}
+                />
+              ) : (
+                <DayPiece day={day} isDone={metGoal} />
+              )}
               {weekdays[day]}
               <span className="sr-only">{metGoal ? ', đã đủ bài' : ', chưa đủ bài'}</span>
             </li>

@@ -15,6 +15,7 @@ import { CoverArt, Tile } from '../components/Art'
 import { ClassroomHeader, NoContent, useOpenClassroom } from '../components/ClassroomHeader'
 import { Markdown } from '../components/Markdown'
 import { InfoTip } from '../components/Popover'
+import { BarFill } from '../components/Effects'
 import { Badge, Button, buttonClass } from '../components/ui'
 import { PASS_PCT } from '../lib/grading/score'
 import { blockTypeLabels, tagLabel, timeAgo } from '../lib/messages'
@@ -293,10 +294,7 @@ const setPath = (classroomId: string, set: PracticeSet) =>
 function SetProgress({ set }: { set: PracticeSet }) {
   return (
     <div aria-hidden className="bar">
-      <div
-        className="bar-fill"
-        style={{ width: `${(set.passed / set.items.length) * 100}%` }}
-      />
+      <BarFill percent={(set.passed / set.items.length) * 100} />
     </div>
   )
 }

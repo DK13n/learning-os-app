@@ -1,8 +1,9 @@
-import { CheckCircle2, Lightbulb, RotateCcw, XCircle } from 'lucide-react'
+import { Lightbulb, RotateCcw, XCircle } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { AttemptResult } from '../../lib/grading/score'
 import { blockTypeLabels } from '../../lib/messages'
 import type { InteractiveBlockType } from '../../schemas'
+import { CorrectMark } from '../Effects'
 import { Markdown } from '../Markdown'
 import { Badge, Button } from '../ui'
 
@@ -80,13 +81,12 @@ export function ExerciseFrame({
 }
 
 function Result({ result, explanation }: { result: AttemptResult; explanation?: string }) {
-  const Icon = result.isCorrect ? CheckCircle2 : XCircle
   return (
     <div className={`rounded-lg p-3 ${result.isCorrect ? 'bg-good-soft' : 'bg-bad-soft'}`}>
       <p
         className={`flex items-center gap-2 font-semibold ${result.isCorrect ? 'text-good-ink' : 'text-bad-ink'}`}
       >
-        <Icon size={18} aria-hidden />
+        {result.isCorrect ? <CorrectMark /> : <XCircle size={18} aria-hidden />}
         {result.isCorrect ? 'Đạt' : 'Chưa đúng'}, {result.scorePct}%
       </p>
       {explanation && (

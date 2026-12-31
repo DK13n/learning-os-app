@@ -6,6 +6,7 @@ import { ClassroomBadges } from '../components/ClassroomBadges'
 import { CloudSignIn, CreateOnline } from '../components/cloud/CloudAccount'
 import { Flame } from '../components/Streak'
 import { SyncStatus } from '../components/SyncStatus'
+import { BarFill } from '../components/Effects'
 import { Button, buttonClass, ErrorNote, iconButtonClass } from '../components/ui'
 import { classColor } from '../lib/look'
 import { errorMessage } from '../lib/messages'
@@ -106,10 +107,7 @@ function ClassroomCard({ id }: { id: string }) {
             aria-valuemax={100}
             className="mt-2 bar"
           >
-            <div
-              className="bar-fill"
-              style={{ width: `${percent}%` }}
-            />
+            <BarFill percent={percent} />
           </div>
         </div>
         <div className="mt-auto">

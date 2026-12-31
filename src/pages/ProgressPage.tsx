@@ -5,6 +5,7 @@ import { Tile } from '../components/Art'
 import { ClassroomHeader, useOpenClassroom } from '../components/ClassroomHeader'
 import { LogInspector } from '../components/LogInspector'
 import { StreakCard } from '../components/Streak'
+import { BarFill } from '../components/Effects'
 import { Badge, buttonClass } from '../components/ui'
 import { calendarWeeks, conceptMastery } from '../lib/dashboard'
 import { DAILY_GOAL } from '../services/drive/progressMerge'
@@ -119,7 +120,7 @@ function Mastery({ view }: { view: ClassroomView }) {
                 <span className="ml-auto font-semibold tabular-nums">{score}%</span>
               </div>
               <div aria-hidden className="bar relative mt-2">
-                <div className="bar-fill" style={{ width: `${score}%` }} />
+                <BarFill percent={score} />
                 <div
                   className="absolute inset-y-0 w-0.75 bg-ink"
                   style={{ left: `${PASS_PCT}%` }}

@@ -9,6 +9,7 @@ import {
   Music,
   Palette,
   Shapes,
+  Sparkles,
   SunMoon,
   UserRound,
   Volume2,
@@ -21,6 +22,7 @@ import { GoogleConnectButton } from '../components/GoogleConnect'
 import { InfoTip } from '../components/Popover'
 import { AiSettings } from '../components/settings/AiSettings'
 import { ClassroomListSettings } from '../components/settings/ClassroomListSettings'
+import { EffectSettings } from '../components/settings/EffectSettings'
 import { LookSettings } from '../components/settings/LookSettings'
 import { SoundSettings } from '../components/settings/SoundSettings'
 import { SpeechSettings } from '../components/settings/SpeechSettings'
@@ -129,6 +131,22 @@ function DisplayGroup() {
         tip={<p>Theo máy nghĩa là app tự đổi sáng hoặc tối cùng điện thoại hay máy tính của bạn.</p>}
       >
         <ThemeToggle />
+      </Section>
+      <Section
+        Icon={Sparkles}
+        tone={1}
+        title="Hiệu ứng"
+        tip={
+          <>
+            <p>
+              Chuyển động ngắn khi bạn trả lời đúng, tiến thêm một bước và đủ bài trong ngày. Mỗi
+              phong cách có kiểu riêng.
+            </p>
+            <p>Nhẹ chỉ giữ các chuyển động nhỏ. Tắt thì mọi thứ đứng yên.</p>
+          </>
+        }
+      >
+        <EffectSettings />
       </Section>
       <Section
         Icon={Music}

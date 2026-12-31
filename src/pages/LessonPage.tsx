@@ -5,6 +5,7 @@ import { BlockRenderer } from '../components/blocks/BlockRenderer'
 import { FeedbackForm } from '../components/cloud/FeedbackForm'
 import type { ClassroomContext } from '../components/blocks/types'
 import { FileProblem } from '../components/FileProblem'
+import { BarFill } from '../components/Effects'
 import { Badge, Button, buttonClass, ErrorNote } from '../components/ui'
 import type { AttemptResult } from '../lib/grading/score'
 import {
@@ -182,10 +183,7 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
               aria-valuemax={exercises.length}
               className="bar flex-1"
             >
-              <div
-                className="bar-fill"
-                style={{ width: `${(done / exercises.length) * 100}%` }}
-              />
+              <BarFill percent={(done / exercises.length) * 100} />
             </div>
             <span className="tabular-nums">
               {done}/{exercises.length} bài tập
