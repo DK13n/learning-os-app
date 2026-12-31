@@ -12,7 +12,7 @@ export function PrivacyPage() {
       <header>
         <h1 className="text-2xl font-bold">Chính sách quyền riêng tư</h1>
         <p className="mt-2 text-sm text-muted">
-          Cập nhật ngày {hasCloud ? '30/12/2026' : '26/12/2026'}
+          Cập nhật ngày 31/12/2026
         </p>
         <p className="mt-4">
           {hasCloud
@@ -64,6 +64,10 @@ export function PrivacyPage() {
         <p>
           Trình duyệt lưu bài học đã tải, tiến độ, từ đã tra, cài đặt, phiên đăng nhập Google và khóa
           AI nếu bạn nhập. Khóa AI không được ghi lên Drive và không nằm trong file bạn xuất ra.
+        </p>
+        <p>
+          Sổ tay cá nhân chỉ nằm trên máy này, chủ lớp không xem được. Sổ tay vẫn còn trên máy khi
+          bạn gỡ lớp hoặc đăng xuất, và bạn xóa được trong Cài đặt.
         </p>
       </Part>
 

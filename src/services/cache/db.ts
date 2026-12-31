@@ -90,11 +90,31 @@ export interface ToolCacheEntry {
   fetchedAt: string
 }
 
+export type NoteKind = 'note' | 'word' | 'question'
+
+/** What a learner wrote for themself. It stays on this device and never enters a class file. */
+export interface Note {
+  id: string
+  /** Empty for a note made outside a class. */
+  classroomId: string
+  lessonId?: string
+  kind: NoteKind
+  /** Markdown, or the word itself. */
+  text: string
+  /** The meaning of a word. */
+  meaning?: string
+  /** A question that has been answered. */
+  isDone?: boolean
+  createdAt: string
+  updatedAt: string
+}
+
 export const db = new Dexie('learning-os') as Dexie & {
   classrooms: EntityTable<Classroom, 'id'>
   cachedFiles: Table<CachedFile, [string, string]>
   pendingProgressOps: EntityTable<PendingProgressOp, 'id'>
   toolCache: EntityTable<ToolCacheEntry, 'key'>
+  notes: EntityTable<Note, 'id'>
 }
 
 db.version(1).stores({
@@ -105,6 +125,7 @@ db.version(1).stores({
 })
 // The date index finds the oldest lookups to drop.
 db.version(2).stores({ toolCache: 'key, fetchedAt' })
+db.version(3).stores({ notes: 'id, classroomId' })
 
 export async function getCachedFiles<T extends FileType>(classroomId: string, fileType: T) {
   const rows = await db.cachedFiles.where({ classroomId, fileType }).toArray()
@@ -124,7 +145,10 @@ export async function clearCachedContent(classroomId: string): Promise<void> {
     .delete()
 }
 
-/** Forgets the classroom on this device, including progress that was never uploaded. */
+/**
+ * Forgets the classroom on this device, including progress that was never uploaded. The learner's
+ * notes stay: there is no other copy, and they show again when the class is opened again.
+ */
 export async function removeClassroom(classroomId: string): Promise<void> {
   await db.transaction('rw', db.classrooms, db.cachedFiles, db.pendingProgressOps, async () => {
     await db.classrooms.delete(classroomId)

@@ -6,6 +6,7 @@ import type { Learner } from '../../lib/study'
 import { lookUp, type DictionaryResult } from '../../services/tools/dictionary'
 import { SpeakButton } from '../SpeakButton'
 import { Button, ErrorNote } from '../ui'
+import { SaveWordButton } from './SaveWordButton'
 import { dictionaryWord, translateInput } from './state'
 
 export function DictionaryTool({ learner }: { learner: Learner }) {
@@ -115,7 +116,13 @@ function Entry({ word, learner }: { word: string; learner: Learner }) {
         </div>
         <SpeakButton text={result.word} lang="en-US" audioUrl={result.audioUrl} />
       </div>
-      {translateButton}
+      <div className="flex flex-wrap gap-2">
+        {translateButton}
+        <SaveWordButton
+          text={result.word}
+          meaning={result.meanings[0]?.definitions[0]?.definition ?? ''}
+        />
+      </div>
       {result.meanings.map((meaning, i) => (
         <section key={i} lang="en">
           <h3 className="text-sm font-semibold text-accent-ink">{meaning.partOfSpeech}</h3>

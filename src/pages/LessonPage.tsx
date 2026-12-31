@@ -1,4 +1,5 @@
-import { ArrowLeft, BadgeCheck, CheckCircle2, Clock, Star } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ArrowLeft, BadgeCheck, CheckCircle2, Clock, NotebookPen, Star } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { BlockRenderer } from '../components/blocks/BlockRenderer'
@@ -16,12 +17,14 @@ import {
   toLessonAttempt,
 } from '../lib/lessonProgress'
 import { errorMessage } from '../lib/messages'
+import { useOpenTool } from '../lib/panels'
 import { useProvideStudy } from '../lib/study'
 import { playSound } from '../lib/sound'
 import { runSync } from '../lib/sync'
 import { rememberClassroom, useClassroom, type ClassroomView } from '../lib/useClassroom'
 import { useStudyTime } from '../lib/useStudyTime'
 import type { Block, Lesson, LessonLog } from '../schemas'
+import { countNotes } from '../services/cache/notes'
 import { prefetchWeek } from '../services/drive/classroomSync'
 import { recordAttempt, recordLessonLog, scheduleFlush } from '../services/drive/progressSync'
 import { takesFeedback } from '../services/feedback'
@@ -92,6 +95,8 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
   const { classroom, progress, manifest } = view
   const { lesson_id: lessonId } = lesson
   const studyTime = useStudyTime()
+  const openTool = useOpenTool()
+  const notes = useLiveQuery(() => countNotes(classroom.id), [classroom.id])?.get(lessonId) ?? 0
   const lastMark = useRef(0)
   const log = progress.lesson_logs.find((l) => l.lesson_id === lessonId)
   /** What was stored when the page opened; this visit is added on top of it. */
@@ -209,6 +214,10 @@ function LessonView({ view, lesson }: { view: ClassroomView; lesson: Lesson }) {
             </Badge>
           )}
         </div>
+        <Button variant="secondary" onClick={() => openTool('notes')}>
+          <NotebookPen size={16} aria-hidden />
+          {notes ? `Sổ tay (${notes} ghi chú)` : 'Ghi vào sổ tay'}
+        </Button>
         {lesson.learning_objectives.length > 0 && (
           <div className="rounded-2xl bg-soft p-4 text-sm">
             <h2 className="font-semibold">Sau bài này bạn sẽ</h2>

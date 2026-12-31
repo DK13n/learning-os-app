@@ -1,13 +1,13 @@
-import { BookA, Languages, MessageCircleQuestion, Square, Volume2 } from 'lucide-react'
+import { BookA, Languages, MessageCircleQuestion, NotebookPen, Square, Volume2 } from 'lucide-react'
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import { useOpenTool } from '../../lib/panels'
 import { canSpeak, speak, stopSpeaking } from '../../lib/speech'
 import { blockIdOf, LESSON, setActiveBlock, useStudy, type Learner } from '../../lib/study'
-import { dictionaryWord, translateInput, tutorDraft } from './state'
+import { addToNote, dictionaryWord, translateInput, tutorDraft } from './state'
 import { selectionLang, selectionText, translationPair } from './selection'
 
 const MAX_LENGTH = 2000
-const WIDTH = 344
+const WIDTH = 440
 const HEIGHT = 52
 
 interface Selected {
@@ -124,6 +124,19 @@ export function SelectionPopover({ learner }: { learner: Learner }) {
         />
       )}
       <Action
+        icon={<NotebookPen size={16} aria-hidden />}
+        label="Ghi lại"
+        onClick={() => {
+          addToNote(
+            isWord
+              ? { kind: 'word', text, meaning: '' }
+              : { kind: 'note', text: `> ${text.replaceAll('\n', '\n> ')}\n\n`, meaning: '' },
+          )
+          openTool('notes')
+          done()
+        }}
+      />
+      <Action
         icon={<MessageCircleQuestion size={16} aria-hidden />}
         label="Hỏi AI"
         onClick={() => {
@@ -142,7 +155,7 @@ function Action({ icon, label, onClick }: { icon: ReactNode; label: string; onCl
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm whitespace-nowrap hover:bg-soft"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-sm whitespace-nowrap hover:bg-soft max-md:[&>svg]:hidden"
     >
       {icon}
       {label}

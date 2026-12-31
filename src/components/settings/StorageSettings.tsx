@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatBytes } from '../../lib/messages'
 import { withParam } from '../../lib/panels'
@@ -13,8 +14,10 @@ export function StorageSettings() {
         classrooms.map(async ({ id, title }) => ({ id, title, bytes: await cacheBytes(id) })),
       ),
       lookups: await db.toolCache.count(),
+      notes: await db.notes.count(),
     }
   })
+  const [confirming, setConfirming] = useState(false)
   if (!usage) return null
   return (
     <ul className="divide-y divide-line rounded-lg border border-line bg-card px-3 text-sm">
@@ -46,6 +49,38 @@ export function StorageSettings() {
         >
           Xóa
         </Button>
+      </li>
+      <li className="flex flex-wrap items-center justify-between gap-3 py-2">
+        <span className="min-w-0">
+          Sổ tay
+          <span className="block text-muted">
+            {confirming
+              ? 'Xóa hết sổ tay của mọi lớp? Không lấy lại được.'
+              : `${usage.notes} mục, gồm cả của lớp đã gỡ`}
+          </span>
+        </span>
+        {confirming ? (
+          <span className="flex gap-2">
+            <Button
+              variant="danger"
+              onClick={() => void db.notes.clear().then(() => setConfirming(false))}
+            >
+              Xóa hết
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirming(false)}>
+              Giữ lại
+            </Button>
+          </span>
+        ) : (
+          <Button
+            variant="secondary"
+            disabled={!usage.notes}
+            aria-label="Xóa sổ tay"
+            onClick={() => setConfirming(true)}
+          >
+            Xóa
+          </Button>
+        )}
       </li>
     </ul>
   )

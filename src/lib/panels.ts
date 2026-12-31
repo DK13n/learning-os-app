@@ -10,7 +10,7 @@ export function withParam(search: string, key: 'details' | 'add' | 'tool', value
   return `?${params}`
 }
 
-export type Tool = 'dictionary' | 'translate' | 'tutor' | 'reference'
+export type Tool = 'dictionary' | 'translate' | 'tutor' | 'reference' | 'notes'
 
 /** Opens the study toolbox at a tool, or switches to it when the toolbox is open. */
 export function useOpenTool() {

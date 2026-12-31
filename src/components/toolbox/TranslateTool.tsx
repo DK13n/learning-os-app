@@ -6,6 +6,7 @@ import type { Learner } from '../../lib/study'
 import { translate } from '../../services/tools/translate'
 import { SpeakButton } from '../SpeakButton'
 import { Button, ErrorNote, iconButtonClass } from '../ui'
+import { SaveWordButton } from './SaveWordButton'
 import { translateInput, type TranslateInput } from './state'
 
 export function TranslateTool({ learner }: { learner: Learner }) {
@@ -101,11 +102,14 @@ function Result({ input: { text, from, to } }: { input: TranslateInput }) {
   }
   if (result === undefined) return <p className="text-muted">Đang dịch.</p>
   return (
-    <div className="flex items-start gap-1 rounded-lg bg-soft p-3">
-      <p lang={to} role="status" className="min-w-0 flex-1 py-2 break-words whitespace-pre-wrap">
-        {result}
-      </p>
-      <SpeakButton text={result} lang={to} label="Nghe bản dịch" />
+    <div className="space-y-3">
+      <div className="flex items-start gap-1 rounded-lg bg-soft p-3">
+        <p lang={to} role="status" className="min-w-0 flex-1 py-2 break-words whitespace-pre-wrap">
+          {result}
+        </p>
+        <SpeakButton text={result} lang={to} label="Nghe bản dịch" />
+      </div>
+      <SaveWordButton text={text} meaning={result} />
     </div>
   )
 }

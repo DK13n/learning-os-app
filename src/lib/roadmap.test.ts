@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { learnerProgressSchema, projectManifestSchema, registryIndexSchema, weeklyPlanSchema } from '../schemas'
-import { courseCompletion, pickWeek, weekSessions } from './roadmap'
+import { courseCompletion, pickWeek, roadmapWeeks, weekSessions } from './roadmap'
 
 const read = (name: string) =>
   JSON.parse(readFileSync(`fixtures/demo_english/${name}`, 'utf8')) as unknown
@@ -32,6 +32,51 @@ describe('weekSessions', () => {
 
   it('falls back to registry lessons without a plan', () => {
     expect(statuses(1, undefined, registry, fresh)).toEqual([['W01_S01', 'published']])
+  })
+})
+
+describe('roadmapWeeks', () => {
+  // Monday 28 December to Sunday 3 January; one lesson a day from Monday.
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+  const id = (i: number) => `W01_S0${i + 1}`
+  const week = { ...plan, sessions: days.map((scheduled_day, i) => ({
+    ...plan.sessions[0]!, lesson_id: id(i), session_number: i + 1, scheduled_day, status: 'published' as const,
+  })) }
+  const out = structuredClone(registry)
+  out.weeks[0]!.lessons = days.map((_, i) => ({
+    lesson_id: id(i), session_number: i + 1, title: 'x', file_id: `F${i}`, status: 'published',
+  }))
+  const done = (...lessons: number[]) => ({
+    ...fresh,
+    lesson_logs: lessons.map((i) => ({
+      ...progress.lesson_logs[0]!, lesson_id: id(i), status: 'completed' as const, completed_at: '2026-12-29T03:00:00Z',
+    })),
+  })
+  const on = (month: number, day: number) => new Date(2026, month - 1, day, 9).getTime()
+  const waits = (learned: typeof progress, now: number, joined?: string, index = out) =>
+    roadmapWeeks(index, [week], learned, joined, now)[0]!.sessions.map((s) => s.wait && [s.wait.days, s.wait.level])
+
+  it('waits from the day after the one in the plan', () => {
+    expect(waits(fresh, on(12, 28))).toEqual([undefined, undefined, undefined, undefined, undefined])
+    expect(waits(fresh, on(12, 30))).toEqual([[2, 1], [1, 1], undefined, undefined, undefined])
+    expect(roadmapWeeks(out, [week], fresh, undefined, on(12, 30))[0]!.sessions[2]!.isToday).toBe(true)
+  })
+  it('grows to three marks, for the first three lessons only', () => {
+    expect(waits(done(0), on(12, 38))).toEqual([undefined, [9, 3], [8, 3], [7, 3], [6, 1]])
+    expect(waits(fresh, on(12, 34))).toEqual([[6, 2], [5, 2], [4, 2], [3, 1], [2, 1]])
+  })
+  it('shows a lesson that was passed over at once', () => {
+    expect(waits(done(1), on(12, 28))).toEqual([[0, 1], undefined, undefined, undefined, undefined])
+  })
+  it('counts from joining or publishing when that was later', () => {
+    expect(waits(fresh, on(12, 38), '2027-01-06T01:00:00Z')[0]).toEqual([1, 1])
+    const late = structuredClone(out)
+    late.weeks[0]!.lessons[0]!.updated_at = '2027-01-04T05:00:00Z'
+    expect(waits(fresh, on(12, 38), undefined, late)[0]).toEqual([3, 2])
+  })
+  it('makes no claim about lessons without any date', () => {
+    const sessions = roadmapWeeks(out, [], fresh, undefined, on(12, 38))[0]!.sessions
+    expect(sessions.every((s) => !s.wait)).toBe(true)
   })
 })
 

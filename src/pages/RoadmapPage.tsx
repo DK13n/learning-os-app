@@ -1,16 +1,19 @@
-import { Check, Clock, Download, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Clock, Download, NotebookPen, Sparkles } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { Tile } from '../components/Art'
 import { ClassroomHeader, NoContent, useOpenClassroom } from '../components/ClassroomHeader'
 import { PlannedPanel } from '../components/planned/PlannedPanel'
 import { StreakCard } from '../components/Streak'
-import { Badge } from '../components/ui'
+import { Badge, buttonClass } from '../components/ui'
+import { WaitMark } from '../components/WaitMark'
 import { tagLabel, weekdayLabel } from '../lib/messages'
-import { pickWeek, weekSessions, type SessionCard } from '../lib/roadmap'
+import { pickWeek, roadmapWeeks, type RoadmapSession, type Wait } from '../lib/roadmap'
 import { useAuthState, useSyncActivity } from '../lib/sync'
 import type { ClassroomView } from '../lib/useClassroom'
 import type { RegistryIndex } from '../schemas'
+import { countNotes } from '../services/cache/notes'
 import { prefetchWeek } from '../services/drive/classroomSync'
 import { DriveError } from '../services/drive/errors'
 
@@ -49,6 +52,9 @@ function Weeks({ view, registry }: { view: ClassroomView; registry: RegistryInde
   const auth = useAuthState()
   const week = pickWeek(registry, Number(params.get('week')))
   const { revision } = registry
+  const noteCounts = useLiveQuery(() => countNotes(id), [id])
+  const joinedAt =
+    view.learners.find((l) => l.email === view.learnerEmail)?.joined_at ?? view.classroom.addedAt
 
   useEffect(() => {
     if (week === undefined || syncing) return
@@ -64,7 +70,9 @@ function Weeks({ view, registry }: { view: ClassroomView; registry: RegistryInde
 
   const plan = view.plans.find((p) => p.week_number === week)
   const title = plan?.title ?? registry.weeks.find((w) => w.week_number === week)?.title
-  const sessions = weekSessions(week, plan, registry, view.progress)
+  const weeks = roadmapWeeks(registry, view.plans, view.progress, joinedAt)
+  const sessions = weeks.find((w) => w.week === week)?.sessions ?? []
+  const next = weeks.flatMap((w) => w.sessions).find((s) => s.wait)
   const done = sessions.filter((s) => s.status === 'completed').length
   const selectWeek = (n: number) =>
     setParams(
@@ -77,16 +85,18 @@ function Weeks({ view, registry }: { view: ClassroomView; registry: RegistryInde
 
   return (
     <>
+      <WhatWaits weeks={weeks} classroomId={id} />
       <div role="group" aria-label="Chọn tuần" className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 py-1">
-        {registry.weeks.map(({ week_number: n }) => (
+        {weeks.map(({ week: n, sessions: all }) => (
           <button
             key={n}
             type="button"
             aria-pressed={n === week}
             onClick={() => selectWeek(n)}
-            className="btn min-h-11 shrink-0 rounded-lg border border-line bg-card px-4 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+            className="btn inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-4 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
           >
             Tuần {n}
+            <WeekState sessions={all} />
           </button>
         ))}
       </div>
@@ -135,6 +145,8 @@ function Weeks({ view, registry }: { view: ClassroomView; registry: RegistryInde
             number={i + 1}
             key={session.lessonId}
             session={session}
+            isNext={session === next}
+            notes={noteCounts?.get(session.lessonId) ?? 0}
             href={`/classrooms/${id}/lessons/${session.lessonId}`}
             isOffline={session.fileId !== null && view.cachedIds.has(session.fileId)}
           />
@@ -144,30 +156,112 @@ function Weeks({ view, registry }: { view: ClassroomView; registry: RegistryInde
   )
 }
 
-const statuses = {
-  planned: { label: 'Sắp có', tone: 'neutral' },
-  published: { label: 'Đã có bài', tone: 'accent' },
-  completed: { label: 'Đã học', tone: 'good' },
-} as const
+type Weeks = ReturnType<typeof roadmapWeeks>
+
+/** What to learn first when lessons were left, in any week. */
+function WhatWaits({ weeks, classroomId }: { weeks: Weeks; classroomId: string }) {
+  const all = weeks.flatMap((w) => w.sessions)
+  const waiting = all.filter((s) => s.wait)
+  const [first] = waiting
+  if (!first) {
+    if (!all.some((s) => s.status === 'completed') || all.some((s) => s.status === 'published')) return null
+    return (
+      <p className="mt-6 flex items-center gap-2 text-sm font-medium text-good-ink">
+        <Check size={18} aria-hidden />
+        Bạn đã học hết các buổi đang có
+      </p>
+    )
+  }
+  const week = weeks.find((w) => w.sessions.includes(first))!.week
+  return (
+    <section
+      aria-label="Buổi chưa học"
+      className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 panel p-4 md:p-5"
+    >
+      <div className="min-w-0 flex-1 basis-56">
+        <h2 className="text-lg font-semibold">{waiting.length} buổi đang chờ bạn</h2>
+        <p className="mt-1 text-sm break-words text-muted">
+          Nên học trước: {first.title} (tuần {week})
+        </p>
+      </div>
+      <Link
+        to={`/classrooms/${classroomId}/lessons/${first.lessonId}`}
+        className={buttonClass()}
+      >
+        {first.isStarted ? 'Học tiếp' : 'Học buổi này'}
+        <ArrowRight size={16} aria-hidden />
+      </Link>
+    </section>
+  )
+}
+
+/** On the button of a week: how many lessons wait there, or that all of it is done. */
+function WeekState({ sessions }: { sessions: RoadmapSession[] }) {
+  const waiting = sessions.filter((s) => s.wait).length
+  if (waiting > 0) {
+    return (
+      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warn-soft px-1.5 text-xs text-warn-ink tabular-nums">
+        {waiting}
+        <span className="sr-only"> buổi chưa học</span>
+      </span>
+    )
+  }
+  if (!sessions.length || sessions.some((s) => s.status !== 'completed')) return null
+  return (
+    <>
+      <Check size={16} strokeWidth={3} aria-hidden />
+      <span className="sr-only">đã học hết</span>
+    </>
+  )
+}
+
+const waitLabel = ({ days }: Wait) =>
+  days === 0 ? 'Bị bỏ qua' : days < 14 ? `Chờ ${days} ngày` : `Chờ ${Math.floor(days / 7)} tuần`
+
+function SessionState({ session: { status, wait, isStarted, isToday } }: { session: RoadmapSession }) {
+  if (status === 'completed') return <Badge tone="good">Đã học</Badge>
+  if (status === 'planned') return <Badge>Sắp có</Badge>
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {isStarted && <Badge tone="accent">Đang học dở</Badge>}
+      {wait ? (
+        <Badge tone="warn">
+          <WaitMark level={wait.level} /> {waitLabel(wait)}
+        </Badge>
+      ) : (
+        !isStarted && <Badge tone="accent">{isToday ? 'Học hôm nay' : 'Đã có bài'}</Badge>
+      )}
+    </span>
+  )
+}
 
 function Session({
   number,
   session,
+  isNext,
+  notes,
   href,
   isOffline,
 }: {
   number: number
-  session: SessionCard
+  session: RoadmapSession
+  /** The first lesson to catch up on. */
+  isNext: boolean
+  notes: number
   href: string
   isOffline: boolean
 }) {
-  const { status, title, day, minutes, objectives, tags, isRemedial } = session
+  const { status, title, day, minutes, objectives, tags, isRemedial, wait, isFresh } = session
+  const isDone = status === 'completed'
   return (
     <li
-      className={`relative flex gap-3 panel p-4 ${session.fileId ? 'panel-link' : ''}`}
+      data-done={isDone || undefined}
+      data-wait={wait?.level}
+      data-next={isNext || undefined}
+      className={`session relative flex gap-3 panel p-4 ${session.fileId ? 'panel-link' : ''}`}
     >
-      <Tile tone={number} className={status === 'planned' ? 'opacity-75' : ''}>
-        {status === 'completed' ? <Check size={20} strokeWidth={3} aria-hidden /> : number}
+      <Tile tone={number} className={`${status === 'planned' ? 'opacity-75' : ''} ${isDone ? 'tile-done' : ''} ${isFresh ? 'tile-fresh' : ''}`}>
+        {isDone ? <Check size={20} strokeWidth={3} aria-hidden /> : number}
       </Tile>
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -180,7 +274,7 @@ function Session({
               title
             )}
           </h3>
-          <Badge tone={statuses[status].tone}>{statuses[status].label}</Badge>
+          <SessionState session={session} />
         </div>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
           {day && <span>{weekdayLabel(day)}</span>}
@@ -194,15 +288,21 @@ function Session({
               <Download size={14} aria-hidden /> Đã tải
             </span>
           )}
+          {notes > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <NotebookPen size={14} aria-hidden /> {notes} ghi chú
+            </span>
+          )}
         </p>
-        {objectives.length > 0 && (
+        {/* A finished lesson takes less room, so what is left stands out. */}
+        {!isDone && objectives.length > 0 && (
           <ul className="list-disc space-y-1 pl-5 text-sm">
             {objectives.map((objective) => (
               <li key={objective}>{objective}</li>
             ))}
           </ul>
         )}
-        {(isRemedial || tags.length > 0) && (
+        {!isDone && (isRemedial || tags.length > 0) && (
           <div className="flex flex-wrap gap-1.5">
             {isRemedial && <Badge tone="warn">Ôn tập</Badge>}
             {tags.map((tag) => (

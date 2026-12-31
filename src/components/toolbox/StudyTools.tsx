@@ -8,7 +8,7 @@ import { SelectionPopover } from './SelectionPopover'
 
 const loadPanel = () => import('./ToolboxPanel')
 const ToolboxPanel = lazy(loadPanel)
-const tools: string[] = ['dictionary', 'translate', 'tutor', 'reference'] satisfies Tool[]
+const tools: string[] = ['dictionary', 'translate', 'tutor', 'reference', 'notes'] satisfies Tool[]
 
 /** Languages, subject and level of the open classroom, or of the last one. */
 function useLearner() {

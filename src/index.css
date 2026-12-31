@@ -509,6 +509,64 @@
     border-left: 3px dashed var(--color-progress);
   }
 
+  .trail > li[data-done]:not(:last-child)::before {
+    border-left-style: solid;
+  }
+
+  .tile-done {
+    --tile-bg: var(--color-good-soft) !important;
+    --tile-ink: var(--color-good-ink) !important;
+  }
+  .session[data-done] {
+    box-shadow: none;
+  }
+  /*
+   * A lesson that waits collects marks, up to three: blocks, page flags or rising water. The
+   * number is in `--wait`; the label beside it says the same in words.
+   */
+  .session[data-wait] {
+    isolation: isolate;
+
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+    }
+  }
+  .session[data-wait="1"] {
+    --wait: 1;
+  }
+  .session[data-wait="2"] {
+    --wait: 2;
+  }
+  .session[data-wait="3"] {
+    --wait: 3;
+  }
+  [data-look="shapes"] .session[data-wait]::after {
+    left: -5px;
+    bottom: 18px;
+    width: 9px;
+    height: calc(var(--wait) * 22px - 4px);
+    background: repeating-linear-gradient(to top, #ffc24b 0 18px, transparent 18px 22px);
+  }
+  [data-look="notebook"] .session[data-wait]::after {
+    top: 40px;
+    right: -9px;
+    width: 14px;
+    height: calc(var(--wait) * 17px - 4px);
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(to bottom, var(--doodle-1) 0 13px, transparent 13px 17px);
+  }
+  [data-look="contour"] .session[data-wait]::after {
+    inset: auto 5px 5px;
+    height: calc(var(--wait) * 16%);
+    border-top: 2px solid var(--doodle-4);
+    border-radius: 0 0 15px 15px;
+    background: var(--color-marker);
+    opacity: 0.45;
+  }
+
   /* Summaries with their own arrow. */
   details > summary:has(.fold) {
     list-style: none;
@@ -734,7 +792,7 @@
     display: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-effects="light"] .piece-new {
+    [data-effects="light"] :is(.piece-new, .tile-fresh, .session[data-wait]::after) {
       animation: fade-in 0.4s 0.2s ease-out backwards;
     }
     :is([data-effects="full"], [data-effects="light"]) .correct-tick {
@@ -742,6 +800,14 @@
     }
 
     [data-effects="full"] {
+      /* The marks pile up once, and only the lesson to start with moves. */
+      & .session[data-wait]::after {
+        transform-origin: bottom;
+        animation: pile-up 0.5s 0.3s ease-out backwards;
+      }
+      & .session[data-next][data-wait="3"] .tile {
+        animation: nudge 0.6s 0.8s ease-in-out;
+      }
       & .burst {
         display: block;
       }
@@ -786,7 +852,7 @@
         background: #ffc24b;
         animation: edge-out 0.6s linear;
       }
-      & .piece-new {
+      & :is(.piece-new, .tile-fresh) {
         animation: piece-turn 0.8s 0.25s ease-out backwards;
       }
       & .piece-new .piece-tick {
@@ -808,7 +874,10 @@
         transform: skewX(-18deg);
         animation: edge-out 0.65s linear;
       }
-      & .piece-new {
+      & .session[data-wait]::after {
+        transform-origin: top;
+      }
+      & :is(.piece-new, .tile-fresh) {
         animation: piece-stamp 0.6s 0.25s ease-in backwards;
       }
     }
@@ -826,7 +895,7 @@
         background: var(--color-progress);
         animation: edge-swell 0.7s ease-in-out;
       }
-      & .piece-new {
+      & :is(.piece-new, .tile-fresh) {
         animation: fade-in 0.4s 0.2s ease-out backwards;
       }
       & .piece-new .piece-flag > path {
@@ -839,6 +908,19 @@
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes pile-up {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes nudge {
+    25% {
+      transform: rotate(-7deg);
+    }
+    60% {
+      transform: rotate(5deg);
     }
   }
   @keyframes tick-in {
