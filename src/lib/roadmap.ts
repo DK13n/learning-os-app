@@ -91,10 +91,10 @@ function scheduledDay(range: WeeklyPlan['date_range'], day: string): number | un
   return start + ((weekday - (start % 7) + 7) % 7)
 }
 
-/** How long a lesson that can be opened has been left. Stops growing at 3. */
+/** How long a lesson that can be opened has been left: from 1, 3, 7 and 14 days. */
 export interface Wait {
   days: number
-  level: 1 | 2 | 3
+  level: 1 | 2 | 3 | 4
 }
 export interface RoadmapSession extends SessionCard {
   wait?: Wait
@@ -103,8 +103,6 @@ export interface RoadmapSession extends SessionCard {
   isFresh: boolean
 }
 
-/** Only so many lessons get more noticeable, or a late start would make the whole page shout. */
-const GROWING = 3
 const FRESH_MS = 3 * 60_000
 
 /**
@@ -129,7 +127,6 @@ export function roadmapWeeks(
     .sort((a, b) => a.week - b.week)
   const all = weeks.flatMap((w) => w.sessions)
   const lastDone = all.findLastIndex((s) => s.status === 'completed')
-  let waiting = 0
   const waits = new Map<SessionCard, Wait>()
   all.forEach((s, i) => {
     if (s.status !== 'published') return
@@ -137,8 +134,7 @@ export function roadmapWeeks(
     const from = Math.max(s.dueDay ?? 0, s.publishedDay ?? 0, joined)
     const days = hasDate ? Math.max(0, today - from) : 0
     if (days === 0 && i > lastDone) return
-    waiting += 1
-    const level = waiting > GROWING || days < 3 ? 1 : days < 7 ? 2 : 3
+    const level = days < 3 ? 1 : days < 7 ? 2 : days < 14 ? 3 : 4
     waits.set(s, { days, level })
   })
   return weeks.map(({ week, sessions }) => ({

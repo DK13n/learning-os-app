@@ -9,6 +9,7 @@ export const taskLabels = {
   lesson: 'Soạn bài học tiếp theo',
   check: 'Kiểm định bài nháp',
   publish: 'Đăng bài đã kiểm định',
+  schedule: 'Lấy bộ lịch chạy tự động',
 }
 export type Task = keyof typeof taskLabels
 
@@ -47,5 +48,12 @@ ${inPlace}`
       return review('KIỂM ĐỊNH BÀI HỌC')
     case 'publish':
       return review('ĐĂNG BÀI HỌC')
+    case 'schedule':
+      return `Dùng skill learning-pipeline-orchestrator-v2.
+${open}
+Tôi sẽ đặt lịch bằng: Gemini web
+Hỏi tôi ngày học, giờ học và múi giờ nếu chưa biết.
+Xuất đủ 4 thẻ lịch A, B, C1, C2 và chuỗi lệnh chạy thử, đã điền sẵn ID thật.
+Chỉ xuất lệnh để tôi tự dán. Không tự tạo, bật hay tắt lịch nào.`
   }
 }

@@ -89,7 +89,7 @@ export function Shell() {
             <Outlet />
           </div>
         </main>
-        <ToolboxButton />
+        {pathname !== '/guide' && <ToolboxButton />}
       </div>
       <ClassroomDetails />
       <Toolbox />

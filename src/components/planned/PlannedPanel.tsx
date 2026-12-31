@@ -1,5 +1,6 @@
 import { Check, ChevronRight, Copy, ExternalLink, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { runSync, useAuthState, useSyncActivity } from '../../lib/sync'
 import type { Classroom } from '../../services/cache/db'
 import { nextTask, promptFor, taskLabels, type Task } from '../../services/planned/prompts'
@@ -66,7 +67,11 @@ export function PlannedPanel({ classroom }: { classroom: Classroom }) {
         </a>
       </div>
       <p className="text-muted">
-        Ứng dụng đọc bài mới và cập nhật danh sách cho Gemini mỗi khi bạn mở lớp này.
+        Ứng dụng đọc bài mới và cập nhật danh sách cho Gemini mỗi khi bạn mở lớp này. Chưa cài skill
+        hoặc chưa đặt lịch?{' '}
+        <Link to="/guide" className="font-medium text-accent-ink underline">
+          Xem hướng dẫn
+        </Link>
       </p>
     </div>
   )

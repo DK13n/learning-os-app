@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { cpSync } from 'node:fs'
 import { defineConfig } from 'vitest/config'
+import { skillPack } from './build/skillPack'
 
 /** `--mode cloud` builds the app that the online store serves, see worker/README.md. */
 const CLOUD_DIR = 'dist-cloud'
@@ -17,6 +18,7 @@ export default defineConfig(({ mode }) => ({
       name: 'owner-page',
       closeBundle: () => cpSync('worker/public', `${CLOUD_DIR}/owner`, { recursive: true }),
     },
+    skillPack(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -40,8 +42,8 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         navigateFallback: '/index.html',
-        // Answered by the server: signing in, and the page for creating classes.
-        navigateFallbackDenylist: [/^\/api\//, /^\/owner\//],
+        // Answered by the server: signing in, the page for creating classes and the skills.
+        navigateFallbackDenylist: [/^\/api\//, /^\/owner\//, /^\/skills\//],
         // Lessons must render offline, so the lazy chunks, math fonts and SQL engine are included.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm}'],
         // For owners, who need a connection there anyway.
@@ -50,5 +52,5 @@ export default defineConfig(({ mode }) => ({
       },
     }),
   ],
-  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}', 'worker/test/*.test.ts'] },
+  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}', 'worker/test/*.test.ts', 'build/*.test.ts'] },
 }))

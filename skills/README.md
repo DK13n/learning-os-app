@@ -27,16 +27,43 @@ Các MCP Google Workspace khác nhau nhiều. Có bản chỉ đọc, có bản 
 
 ## Cài
 
-Tải repo về bằng **Code → Download ZIP** hoặc `git clone`. Giữ nguyên tên thư mục của từng skill.
+Người mới nên mở trang **Hướng dẫn tạo lớp** trong app (`/guide`): có hình minh họa và file tải sẵn.
+
+Lấy bộ skill bằng một trong hai cách, và giữ nguyên tên thư mục của từng skill:
+
+- Trang `/guide` của app: một file `.zip` cho mỗi skill, hoặc file trọn bộ `learning-os-skills.zip`.
+- Repo: **Code → Download ZIP** hoặc `git clone`, rồi dùng thư mục `skills/`.
 
 | Agent | Cách cài |
 |---|---|
-| Gemini | Mở [Gemini](https://gemini.google.com) trên máy tính, vào trang **Skills**, tải lên từng thư mục skill, rồi kết nối Google Workspace. Xem [hướng dẫn của Google](https://support.google.com/gemini?p=pn_skills) |
-| Claude Code | Chép các thư mục skill vào `~/.claude/skills/`, rồi thêm MCP Google Workspace |
+| Gemini | Mở [Gemini](https://gemini.google.com) trên máy tính, vào **More → Customize → Skills → Create → Upload** (Thêm → Tuỳ chỉnh → Kỹ năng → Tạo → Tải lên), tải lên từng file `.zip` hoặc từng thư mục skill. Kết nối Google Workspace ở thẻ **Connectors** (Trình kết nối). Xem [hướng dẫn của Google](https://support.google.com/gemini?p=pn_skills) |
+| Claude trên web | Bật chạy code, rồi tải lên từng file `.zip` ở **Plugins → Add → Upload plugin**. Thử khả năng ghi đè Google Docs trước khi dùng |
+| Claude Code | Chép vào `~/.claude/skills/`. Chưa thấy skill thì gõ `/reload-skills` |
+| Antigravity | Chép vào `~/.gemini/config/skills/`. Chưa thấy skill thì gõ `/skills reload` hoặc mở cuộc trò chuyện mới |
+| Codex | Chép vào `~/.agents/skills/`. Chưa thấy skill thì mở lại Codex |
 | Agent khác có hỗ trợ skill | Chép vào thư mục skill của agent đó |
 | Agent không hỗ trợ skill | Thêm vào đầu lệnh: "Đọc và làm đúng theo file `<đường dẫn>/SKILL.md`" |
 
-Khi skill trong repo thay đổi, hãy cài lại bản mới ở **mọi** nơi bạn dùng. Gemini trên web giữ bản riêng, không tự cập nhật theo repo: xóa skill cũ rồi tải lên lại thư mục mới. Agent trên máy thì chép đè thư mục cũ.
+Dấu `~` là thư mục người dùng, trên Windows là `C:\Users\<tên>`. Lệnh chép, chạy trong thư mục chứa 7 skill. Đổi `.claude/skills` thành thư mục của agent bạn dùng. **Lệnh này thay các skill trùng tên**, nên sao lưu trước nếu bạn đã tự sửa chúng.
+
+Windows (PowerShell):
+
+```powershell
+$dich = "$HOME/.claude/skills"
+New-Item -ItemType Directory -Force $dich | Out-Null
+Copy-Item -Recurse -Force learning-*-v2 $dich
+```
+
+macOS và Linux:
+
+```bash
+mkdir -p ~/.claude/skills
+cp -R learning-*-v2 ~/.claude/skills/
+```
+
+Agent chạy trên máy còn cần một MCP Google Workspace có đủ khả năng ở bảng trên. Cách thêm MCP tùy từng agent. Kiểm tra bằng cách nhờ agent liệt kê các skill `learning-*-v2` và ghi đè thử một Google Docs nháp.
+
+Khi skill thay đổi (xem bảng dưới), hãy cài lại bản mới ở **mọi** nơi bạn dùng. Gemini trên web giữ bản riêng, không tự cập nhật: mở skill, chọn **Replace skill** rồi tải lên bản mới. Agent trên máy thì chép đè thư mục cũ.
 
 | Ngày | Skill cần cài lại | Thay đổi |
 |---|---|---|
@@ -65,7 +92,7 @@ Mở file 00_Write_Map.json trên Google Drive có ID: ...
 Tôi sẽ đặt lịch bằng: ... (Gemini, Task Scheduler, cron, công cụ khác)
 ```
 
-Skill trả về ngày, giờ và lệnh cho 4 lịch. Bạn tự đặt chúng vào công cụ lịch của mình.
+Skill trả về ngày, giờ và lệnh cho 4 lịch. Bạn tự đặt chúng vào công cụ lịch của mình. Trong Gemini: mở **Scheduled**, bấm nút hình bút và sổ, dán lệnh vào **Plan**, chọn **Repeat: Weekly**, ngày, giờ rồi bấm **Create**.
 
 | Lịch | Ví dụ | Việc |
 |---|---|---|

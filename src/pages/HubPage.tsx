@@ -1,4 +1,4 @@
-import { Plus, SlidersHorizontal } from 'lucide-react'
+import { BookOpenCheck, Plus, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Hero } from '../components/Art'
@@ -45,6 +45,18 @@ export function HubPage() {
           ))}
         </div>
       </div>
+      <section className="panel mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
+        <div className="min-w-0 flex-1 basis-56">
+          <h2 className="title text-lg font-semibold">Tự tạo lớp với AI</h2>
+          <p className="mt-1 text-sm">
+            Tải bộ skill, cài vào Gemini và đặt lịch soạn bài. Có hình minh họa từng bước.
+          </p>
+        </div>
+        <Link to="/guide" className={buttonClass('secondary')}>
+          <BookOpenCheck size={18} aria-hidden />
+          Xem hướng dẫn
+        </Link>
+      </section>
       <CloudSignIn />
       <CreateOnline />
       {!classrooms.some((c) => c.mode === 'demo') && <DemoBanner />}

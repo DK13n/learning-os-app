@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { errorMessage } from '../../lib/messages'
 import { useAccountEmail, useAuthState } from '../../lib/sync'
 import { useAction, useRemote } from '../../lib/useRemote'
@@ -36,6 +37,12 @@ export function PrivateClassSection(props: Props) {
           Chọn thư mục Drive có course_plan.json do Gemini soạn. Ứng dụng tạo các file còn lại ngay
           trong thư mục đó. Nếu thư mục đã có lớp, ứng dụng mở lớp đó và giữ nguyên mọi file. Bài học
           và kết quả không gửi lên máy chủ của ứng dụng.
+        </p>
+        <p className="mt-2 text-sm">
+          Chưa có file này?{' '}
+          <Link to="/guide" className="font-medium text-accent-ink underline">
+            Xem hướng dẫn từng bước
+          </Link>
         </p>
       </div>
       {auth === 'connected' ? (

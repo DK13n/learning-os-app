@@ -521,50 +521,130 @@
     box-shadow: none;
   }
   /*
-   * A lesson that waits collects marks, up to three: blocks, page flags or rising water. The
-   * number is in `--wait`; the label beside it says the same in words.
+   * A lesson that waits: the card warms up from yellow to orange-red and more gathers on it, see
+   * WaitScene.tsx. `--n` is the level, from 1 to 4.
    */
-  .session[data-wait] {
-    isolation: isolate;
+  [data-wait="1"] {
+    --n: 1;
+    --heat: #e0a100;
+    --heat-fill: #fbd66b;
+    --heat-ink: #4a3400;
+  }
+  [data-wait="2"] {
+    --n: 2;
+    --heat: #ea8a12;
+    --heat-fill: #ffb454;
+    --heat-ink: #472300;
+  }
+  [data-wait="3"] {
+    --n: 3;
+    --heat: #dd5a14;
+    --heat-fill: #b8430a;
+    --heat-ink: #ffffff;
+  }
+  [data-wait="4"] {
+    --n: 4;
+    --heat: #cf3a1c;
+    --heat-fill: #a92c12;
+    --heat-ink: #ffffff;
+  }
+  :is(.wait-badge, .wait-count) {
+    background: var(--heat-fill);
+    color: var(--heat-ink);
+  }
+  .waits {
+    border: 2px solid var(--heat);
+    background: color-mix(in oklab, var(--heat) calc(var(--n) * 4%), var(--color-card));
+  }
+  .wait-scene {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* A strip along the bottom of the card, in room made for it. */
+  .wait-band {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    height: calc(var(--n) * 16px);
+  }
+  [data-look="shapes"] .waits {
+    /* Stronger than the utilities on the same element, here and below. */
+    padding-bottom: calc(1rem + var(--n) * 16px) !important;
+    box-shadow: 5px 5px 0 color-mix(in oklab, var(--heat) 55%, var(--color-card));
+  }
+  :is([data-look="shapes"], [data-look="contour"]) .wait-scene {
+    overflow: hidden;
+  }
 
-    &::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      pointer-events: none;
+  [data-look="notebook"] .waits {
+    margin-bottom: calc(1.25rem + var(--n) * 6px) !important;
+    box-shadow: none;
+
+    & h3 {
+      text-decoration: underline 0.3em color-mix(in oklab, var(--heat) 40%, transparent);
+      text-decoration-skip-ink: none;
+      text-underline-offset: 0.02em;
     }
   }
-  .session[data-wait="1"] {
-    --wait: 1;
+  .wait-sheet {
+    position: absolute;
+    height: 7px;
+    border: 1.5px solid var(--heat);
+    border-top: 0;
+    border-radius: 0 0 12px 9px;
   }
-  .session[data-wait="2"] {
-    --wait: 2;
+  /* Around the number, which is 2.5rem wide and 1rem from the corner. */
+  .wait-rings {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 64px;
+    height: 64px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--heat);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    opacity: 0.85;
   }
-  .session[data-wait="3"] {
-    --wait: 3;
+  .waits:not(.session) .wait-rings {
+    display: none;
   }
-  [data-look="shapes"] .session[data-wait]::after {
-    left: -5px;
-    bottom: 18px;
-    width: 9px;
-    height: calc(var(--wait) * 22px - 4px);
-    background: repeating-linear-gradient(to top, #ffc24b 0 18px, transparent 18px 22px);
+
+  [data-look="contour"] .waits {
+    padding-bottom: calc(1.25rem + var(--n) * 16px) !important;
+    box-shadow: none;
   }
-  [data-look="notebook"] .session[data-wait]::after {
-    top: 40px;
-    right: -9px;
-    width: 14px;
-    height: calc(var(--wait) * 17px - 4px);
-    border-radius: 0 3px 3px 0;
-    background: repeating-linear-gradient(to bottom, var(--doodle-1) 0 13px, transparent 13px 17px);
+  .wait-wave {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% + 96px);
+    fill: color-mix(in oklab, #143f73 calc(var(--n) * 22%), #45b8b0);
+
+    &[data-layer="0"] {
+      left: -40px;
+      width: calc(100% + 136px);
+      opacity: 0.45;
+    }
+    &[data-layer="1"] {
+      top: 6px;
+      opacity: 0.8;
+    }
   }
-  [data-look="contour"] .session[data-wait]::after {
-    inset: auto 5px 5px;
-    height: calc(var(--wait) * 16%);
-    border-top: 2px solid var(--doodle-4);
-    border-radius: 0 0 15px 15px;
-    background: var(--color-marker);
-    opacity: 0.45;
+  .wait-boat {
+    position: absolute;
+    top: -16px;
+    right: 14%;
+  }
+
+  .session.waits:not(:last-child)::before {
+    border-color: var(--heat);
+  }
+  [data-look="notebook"] .session.waits:not(:last-child)::before {
+    height: calc(1.25rem + var(--n) * 6px);
   }
 
   /* Summaries with their own arrow. */
@@ -792,7 +872,7 @@
     display: none;
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-effects="light"] :is(.piece-new, .tile-fresh, .session[data-wait]::after) {
+    [data-effects="light"] :is(.piece-new, .tile-fresh, .wait-scene) {
       animation: fade-in 0.4s 0.2s ease-out backwards;
     }
     :is([data-effects="full"], [data-effects="light"]) .correct-tick {
@@ -800,13 +880,32 @@
     }
 
     [data-effects="full"] {
-      /* The marks pile up once, and only the lesson to start with moves. */
-      & .session[data-wait]::after {
-        transform-origin: bottom;
-        animation: pile-up 0.5s 0.3s ease-out backwards;
+      /* What gathered arrives once. Only the lesson to start with keeps moving, slowly. */
+      & .wait-row {
+        animation: wait-drop 0.45s ease-in backwards;
       }
-      & .session[data-next][data-wait="3"] .tile {
-        animation: nudge 0.6s 0.8s ease-in-out;
+      & .wait-sheet {
+        animation: wait-slide 0.4s ease-out backwards;
+      }
+      & .wait-rings path {
+        animation: draw 0.5s ease-in-out backwards;
+      }
+      & .wait-water {
+        animation: wait-rise 1s 0.15s ease-out backwards;
+      }
+      & [data-next] .wait-wave {
+        animation: wait-drift 9s linear infinite;
+
+        &[data-layer="0"] {
+          animation-duration: 14s;
+          animation-direction: reverse;
+        }
+      }
+      & [data-next] .wait-boat {
+        animation: wait-bob 4s ease-in-out infinite;
+      }
+      & .session[data-next] .tile {
+        animation: wait-nudge 6s 1.2s ease-in-out infinite;
       }
       & .burst {
         display: block;
@@ -874,9 +973,6 @@
         transform: skewX(-18deg);
         animation: edge-out 0.65s linear;
       }
-      & .session[data-wait]::after {
-        transform-origin: top;
-      }
       & :is(.piece-new, .tile-fresh) {
         animation: piece-stamp 0.6s 0.25s ease-in backwards;
       }
@@ -910,17 +1006,49 @@
       opacity: 0;
     }
   }
-  @keyframes pile-up {
+  @keyframes wait-drop {
     from {
-      transform: scaleY(0);
+      opacity: 0;
+      transform: translateY(-40px);
+    }
+    85% {
+      transform: translateY(2px);
     }
   }
-  @keyframes nudge {
-    25% {
-      transform: rotate(-7deg);
+  @keyframes wait-slide {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
     }
-    60% {
-      transform: rotate(5deg);
+  }
+  @keyframes wait-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes wait-drift {
+    to {
+      transform: translateX(-96px);
+    }
+  }
+  @keyframes wait-bob {
+    50% {
+      transform: translateY(3px) rotate(-5deg);
+    }
+  }
+  /* A short shake, then still for most of the time. */
+  @keyframes wait-nudge {
+    3% {
+      rotate: -9deg;
+    }
+    6% {
+      rotate: 7deg;
+    }
+    9% {
+      rotate: -3deg;
+    }
+    12% {
+      rotate: 0deg;
     }
   }
   @keyframes tick-in {

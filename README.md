@@ -18,6 +18,7 @@ Có hai kiểu lớp: **lớp riêng tư**, nằm trong thư mục Drive của b
 
 Bài học do agent AI của bạn soạn bằng bộ skill trong [skills/](skills/README.md). Cả lớp riêng tư và lớp online đều dùng bộ này. Bạn có thể dùng Gemini, Claude hoặc agent khác, kể cả agent chạy theo lịch trên máy, miễn là nó **ghi đè được Google Docs có sẵn** qua kết nối Google Workspace.
 
+- **Người mới:** mở trang **Hướng dẫn tạo lớp** trong app (`/guide`) để tải skill và làm theo hình minh họa.
 - **Cài đặt và yêu cầu:** [skills/README.md](skills/README.md)
 - **Chạy tự động:** [Chạy theo lịch](skills/README.md#chạy-theo-lịch)
 

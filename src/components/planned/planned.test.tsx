@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { DriveError, InvalidFileError } from '../../services/drive/errors'
 import { pickClassFolder, pickCoursePlan } from '../../services/drive/picker'
@@ -37,7 +38,7 @@ const chosen = {
   plan: { title: 'Tiếng Anh B1', weeks: [{ sessions: [{}, {}] }, { sessions: [{}] }] },
 } as unknown as ChosenPlan
 const onOpened = vi.fn()
-const show = () => render(<PrivateClassSection onOpened={onOpened} aside={(work) => work()} />)
+const show = () => render(<PrivateClassSection onOpened={onOpened} aside={(work) => work()} />, { wrapper: MemoryRouter })
 const click = async (name: string) =>
   userEvent.click(await screen.findByRole('button', { name }))
 
@@ -121,4 +122,5 @@ it('opens a class made on another device', async () => {
 it('writes commands that name the write map and the skill', () => {
   expect(promptFor('lesson', 'MAP')).toMatch(/learning-lesson-author-v2[\s\S]*ID: MAP/)
   expect(promptFor('fix', 'MAP')).toContain('next.fix')
+  expect(promptFor('schedule', 'MAP')).toMatch(/learning-pipeline-orchestrator-v2[\s\S]*ID: MAP/)
 })

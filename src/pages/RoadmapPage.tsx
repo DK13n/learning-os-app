@@ -8,6 +8,7 @@ import { PlannedPanel } from '../components/planned/PlannedPanel'
 import { StreakCard } from '../components/Streak'
 import { Badge, buttonClass } from '../components/ui'
 import { WaitMark } from '../components/WaitMark'
+import { WaitScene } from '../components/WaitScene'
 import { tagLabel, weekdayLabel } from '../lib/messages'
 import { pickWeek, roadmapWeeks, type RoadmapSession, type Wait } from '../lib/roadmap'
 import { useAuthState, useSyncActivity } from '../lib/sync'
@@ -173,15 +174,18 @@ function WhatWaits({ weeks, classroomId }: { weeks: Weeks; classroomId: string }
     )
   }
   const week = weeks.find((w) => w.sessions.includes(first))!.week
+  const longest = waiting.map((s) => s.wait!).reduce((a, b) => (b.days > a.days ? b : a))
   return (
     <section
       aria-label="Buổi chưa học"
-      className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 panel p-4 md:p-5"
+      data-wait={longest.level}
+      className="waits relative mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 panel p-4 md:p-5"
     >
       <div className="min-w-0 flex-1 basis-56">
         <h2 className="text-lg font-semibold">{waiting.length} buổi đang chờ bạn</h2>
-        <p className="mt-1 text-sm break-words text-muted">
-          Nên học trước: {first.title} (tuần {week})
+        <p className="mt-1 text-sm break-words">
+          {longest.days > 0 && `Lâu nhất đã ${span(longest.days)}. `}
+          Nên học trước: <b className="font-semibold">{first.title}</b> (tuần {week})
         </p>
       </div>
       <Link
@@ -191,16 +195,21 @@ function WhatWaits({ weeks, classroomId }: { weeks: Weeks; classroomId: string }
         {first.isStarted ? 'Học tiếp' : 'Học buổi này'}
         <ArrowRight size={16} aria-hidden />
       </Link>
+      <WaitScene level={longest.level} />
     </section>
   )
 }
 
 /** On the button of a week: how many lessons wait there, or that all of it is done. */
 function WeekState({ sessions }: { sessions: RoadmapSession[] }) {
-  const waiting = sessions.filter((s) => s.wait).length
+  const levels = sessions.flatMap((s) => s.wait?.level ?? [])
+  const waiting = levels.length
   if (waiting > 0) {
     return (
-      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warn-soft px-1.5 text-xs text-warn-ink tabular-nums">
+      <span
+        data-wait={Math.max(...levels)}
+        className="wait-count inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums"
+      >
         {waiting}
         <span className="sr-only"> buổi chưa học</span>
       </span>
@@ -215,8 +224,8 @@ function WeekState({ sessions }: { sessions: RoadmapSession[] }) {
   )
 }
 
-const waitLabel = ({ days }: Wait) =>
-  days === 0 ? 'Bị bỏ qua' : days < 14 ? `Chờ ${days} ngày` : `Chờ ${Math.floor(days / 7)} tuần`
+const span = (days: number) => (days < 14 ? `${days} ngày` : `${Math.floor(days / 7)} tuần`)
+const waitLabel = ({ days }: Wait) => (days === 0 ? 'Bị bỏ qua' : `Chờ ${span(days)}`)
 
 function SessionState({ session: { status, wait, isStarted, isToday } }: { session: RoadmapSession }) {
   if (status === 'completed') return <Badge tone="good">Đã học</Badge>
@@ -225,9 +234,9 @@ function SessionState({ session: { status, wait, isStarted, isToday } }: { sessi
     <span className="flex flex-wrap gap-1.5">
       {isStarted && <Badge tone="accent">Đang học dở</Badge>}
       {wait ? (
-        <Badge tone="warn">
+        <span className="wait-badge badge inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold">
           <WaitMark level={wait.level} /> {waitLabel(wait)}
-        </Badge>
+        </span>
       ) : (
         !isStarted && <Badge tone="accent">{isToday ? 'Học hôm nay' : 'Đã có bài'}</Badge>
       )}
@@ -258,7 +267,7 @@ function Session({
       data-done={isDone || undefined}
       data-wait={wait?.level}
       data-next={isNext || undefined}
-      className={`session relative flex gap-3 panel p-4 ${session.fileId ? 'panel-link' : ''}`}
+      className={`session relative flex gap-3 panel p-4 ${wait ? 'waits' : ''} ${session.fileId ? 'panel-link' : ''}`}
     >
       <Tile tone={number} className={`${status === 'planned' ? 'opacity-75' : ''} ${isDone ? 'tile-done' : ''} ${isFresh ? 'tile-fresh' : ''}`}>
         {isDone ? <Check size={20} strokeWidth={3} aria-hidden /> : number}
@@ -311,6 +320,7 @@ function Session({
           </div>
         )}
       </div>
+      {wait && <WaitScene level={wait.level} />}
     </li>
   )
 }

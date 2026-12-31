@@ -61,9 +61,10 @@ describe('roadmapWeeks', () => {
     expect(waits(fresh, on(12, 30))).toEqual([[2, 1], [1, 1], undefined, undefined, undefined])
     expect(roadmapWeeks(out, [week], fresh, undefined, on(12, 30))[0]!.sessions[2]!.isToday).toBe(true)
   })
-  it('grows to three marks, for the first three lessons only', () => {
-    expect(waits(done(0), on(12, 38))).toEqual([undefined, [9, 3], [8, 3], [7, 3], [6, 1]])
-    expect(waits(fresh, on(12, 34))).toEqual([[6, 2], [5, 2], [4, 2], [3, 1], [2, 1]])
+  it('grows after 3, 7 and 14 days', () => {
+    expect(waits(done(0), on(12, 38))).toEqual([undefined, [9, 3], [8, 3], [7, 3], [6, 2]])
+    expect(waits(fresh, on(12, 34))).toEqual([[6, 2], [5, 2], [4, 2], [3, 2], [2, 1]])
+    expect(waits(fresh, on(12, 42)).map((w) => w?.[1])).toEqual([4, 3, 3, 3, 3])
   })
   it('shows a lesson that was passed over at once', () => {
     expect(waits(done(1), on(12, 28))).toEqual([[0, 1], undefined, undefined, undefined, undefined])

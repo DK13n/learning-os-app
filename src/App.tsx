@@ -13,6 +13,7 @@ import { SettingsPage } from './pages/SettingsPage'
 
 // These carry KaTeX and the exercise code, which the other pages do not need.
 const LessonPage = lazy(() => import('./pages/LessonPage').then((m) => ({ default: m.LessonPage })))
+const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })))
 const PracticePage = lazy(() =>
   import('./pages/PracticePage').then((m) => ({ default: m.PracticePage })),
 )
@@ -41,6 +42,7 @@ const router = createBrowserRouter([
       { path: '/classrooms/:id/manage', element: <ManagePage /> },
       { path: '/settings', element: <Navigate replace to="/settings/account" /> },
       { path: '/settings/:group', element: <SettingsPage /> },
+      { path: '/guide', element: loading(<GuidePage />) },
       { path: '/privacy', element: <PrivacyPage /> },
       { path: '*', element: <Navigate replace to="/" /> },
     ],

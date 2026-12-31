@@ -1,4 +1,4 @@
-import { Check, ChevronsUpDown, LayoutGrid, Plus } from 'lucide-react'
+import { BookOpenCheck, Check, ChevronsUpDown, LayoutGrid, Plus } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { classKind } from '../lib/classKind'
 import { withParam } from '../lib/panels'
@@ -72,6 +72,10 @@ export function ClassroomSwitcher({
         <Link to="/classrooms" className={rowClass}>
           <LayoutGrid size={18} aria-hidden className="mx-1.5 shrink-0 text-muted" />
           Tất cả lớp
+        </Link>
+        <Link to="/guide" className={rowClass}>
+          <BookOpenCheck size={18} aria-hidden className="mx-1.5 shrink-0 text-muted" />
+          Hướng dẫn tạo lớp
         </Link>
       </nav>
     </Popover>
